@@ -127,6 +127,7 @@ static zend_object *php_crypto_mac_object_clone(php_crypto_handler_object *handl
 	new_intern->block_size = old_intern->block_size;
 	if (old_intern->ctx) {
 		/* it is not supported by all algorithms (e.g. GMAC in older OpenSSL versions) */
+		php_crypto_clear_openssl_errors();
 		new_intern->ctx = EVP_MAC_CTX_dup(old_intern->ctx);
 		if (!new_intern->ctx) {
 			php_crypto_error(PHP_CRYPTO_ERROR_ARGS(MAC, CLONE_FAILED));
@@ -270,6 +271,7 @@ PHP_METHOD(Crypto_MAC, __construct)
 			&algorithm, &algorithm_len, &key, &key_len, &params) == FAILURE) {
 		return;
 	}
+	php_crypto_clear_openssl_errors();
 
 	ctx = php_crypto_mac_init(algorithm, key, key_len, params);
 	if (!ctx) {
@@ -319,6 +321,7 @@ PHP_METHOD(Crypto_MAC, update)
 	if (zend_parse_parameters(ZEND_NUM_ARGS(), "s", &data, &data_len) == FAILURE) {
 		return;
 	}
+	php_crypto_clear_openssl_errors();
 
 	intern = Z_CRYPTO_MAC_P(ZEND_THIS);
 	if (!intern->ctx) {
@@ -374,6 +377,7 @@ PHP_METHOD(Crypto_MAC, digest)
 	if (zend_parse_parameters_none() == FAILURE) {
 		return;
 	}
+	php_crypto_clear_openssl_errors();
 
 	digest = php_crypto_mac_digest(Z_CRYPTO_MAC_P(ZEND_THIS));
 	if (digest) {
@@ -391,6 +395,7 @@ PHP_METHOD(Crypto_MAC, hexdigest)
 	if (zend_parse_parameters_none() == FAILURE) {
 		return;
 	}
+	php_crypto_clear_openssl_errors();
 
 	digest = php_crypto_mac_digest(Z_CRYPTO_MAC_P(ZEND_THIS));
 	if (digest) {

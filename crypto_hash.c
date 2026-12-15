@@ -214,6 +214,7 @@ static inline void php_crypto_hash_digest(INTERNAL_FUNCTION_PARAMETERS, int enco
 	if (zend_parse_parameters_none() == FAILURE) {
 		return;
 	}
+	php_crypto_clear_openssl_errors();
 
 	intern = Z_CRYPTO_HASH_P(ZEND_THIS);
 
@@ -287,6 +288,7 @@ PHP_METHOD(Crypto_Hash, __callStatic)
 			&algorithm, &algorithm_len, &args) == FAILURE) {
 		return;
 	}
+	php_crypto_clear_openssl_errors();
 
 	argc = zend_hash_num_elements(Z_ARRVAL_P(args));
 	if (argc > 1) {
@@ -335,6 +337,7 @@ PHP_METHOD(Crypto_Hash, __construct)
 			&algorithm, &algorithm_len) == FAILURE) {
 		return;
 	}
+	php_crypto_clear_openssl_errors();
 
 	algorithm_uc = estrdup(algorithm);
 	php_crypto_hash_set_algorithm_name(ZEND_THIS, algorithm_uc, strlen(algorithm_uc));
@@ -374,6 +377,7 @@ PHP_METHOD(Crypto_Hash, update)
 	if (zend_parse_parameters(ZEND_NUM_ARGS(), "s", &data, &data_len) == FAILURE) {
 		return;
 	}
+	php_crypto_clear_openssl_errors();
 
 	intern = Z_CRYPTO_HASH_P(ZEND_THIS);
 	php_crypto_hash_update(intern, data, data_len);

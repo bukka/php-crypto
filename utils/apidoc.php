@@ -9,6 +9,26 @@ class Apidoc {
 	private $conf = array(
 		'classes' => array(
 			array(
+				'name' => 'Crypto\CryptoException',
+				'parent' => 'Exception',
+				'description' => 'Base exception class',
+			),
+			array(
+				'name' => 'Crypto\OpenSSLError',
+				'prefix' => 'final',
+				'description' => 'Class for errors emitted by OpenSSL',
+				'vars' => array(
+					array( 'prefix' => 'public', 'name' => '$code', 'type' => 'int', 'description' => 'Error code that contains library and reason codes' ),
+					array( 'prefix' => 'public', 'name' => '$message', 'type' => 'string', 'description' => 'Error formatted by OpenSSL' ),
+					array( 'prefix' => 'public', 'name' => '$library', 'type' => 'string', 'description' => 'Name of the OpenSSL library' ),
+					array( 'prefix' => 'public', 'name' => '$reason', 'type' => 'string', 'description' => 'Reason of the error' ),
+					array( 'prefix' => 'public', 'name' => '$data', 'type' => 'string', 'description' => 'Additional data' ),
+					array( 'prefix' => 'public', 'name' => '$function', 'type' => 'string', 'description' => 'Name of the OpenSSL function' ),
+					array( 'prefix' => 'public', 'name' => '$file', 'type' => 'string', 'description' => 'OpenSSL source file' ),
+					array( 'prefix' => 'public', 'name' => '$line', 'type' => 'int', 'description' => 'Line in the OpenSSL source file' ),
+				),
+			),
+			array(
 				'name' => 'Crypto\Cipher',
 				'prefix' => 'final',
 				'description' => 'Class providing cipher algorithms',
@@ -25,7 +45,7 @@ class Apidoc {
 			),
 			array(
 				'name' => 'Crypto\CipherException',
-				'parent' => 'Exception',
+				'parent' => 'Crypto\CryptoException',
 				'description' => 'Exception class for cipher errors',
 			),
 			array(
@@ -35,7 +55,7 @@ class Apidoc {
 			),
 			array(
 				'name' => 'Crypto\HashException',
-				'parent' => 'Exception',
+				'parent' => 'Crypto\CryptoException',
 				'description' => 'Exception class for hash errors',
 			),
 			array(
@@ -45,7 +65,7 @@ class Apidoc {
 			),
 			array(
 				'name' => 'Crypto\MACException',
-				'parent' => 'Exception',
+				'parent' => 'Crypto\CryptoException',
 				'description' => 'Exception class for MAC errors',
 			),
 			array(
@@ -55,7 +75,7 @@ class Apidoc {
 			),
 			array(
 				'name' => 'Crypto\KDFException',
-				'parent' => 'Exception',
+				'parent' => 'Crypto\CryptoException',
 				'description' => 'Exception class for KDF errors',
 			),
 			array(
@@ -65,7 +85,7 @@ class Apidoc {
 			),
 			array(
 				'name' => 'Crypto\Base64Exception',
-				'parent' => 'Exception',
+				'parent' => 'Crypto\CryptoException',
 				'description' => 'Exception class for base64 errors',
 			),
 			array(
@@ -75,12 +95,13 @@ class Apidoc {
 			),
 			array(
 				'name' => 'Crypto\RandException',
-				'parent' => 'Exception',
+				'parent' => 'Crypto\CryptoException',
 				'description' => 'Exception class for rand errors',
 			),
 		),
 		'methods' => array(
 			'files' => array(
+				'/crypto.c',
 				'/crypto_cipher.c',
 				'/crypto_hash.c',
 				'/crypto_mac.c',
@@ -319,7 +340,6 @@ class Apidoc {
 			if ($this->ckey_exists('vars', $c)) {
 				foreach ($c['vars'] as $v) {
 					$this->out('/**');
-					$this->out(' * %s', $v['description']);
 					$this->outDescriptionPHP($v['description']);
 					$this->out(' * @var %s', $v['type']);
 					$this->out(' */');

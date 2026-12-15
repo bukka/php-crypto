@@ -218,6 +218,7 @@ PHP_METHOD(Crypto_Base64, encode)
 	if (zend_parse_parameters(ZEND_NUM_ARGS(), "s", &in, &in_len) == FAILURE) {
 		return;
 	}
+	php_crypto_clear_openssl_errors();
 
 	ctx = EVP_ENCODE_CTX_new();
 	php_crypto_base64_encode_init(ctx);
@@ -252,6 +253,7 @@ PHP_METHOD(Crypto_Base64, decode)
 	if (zend_parse_parameters(ZEND_NUM_ARGS(), "s", &in, &in_len) == FAILURE) {
 		return;
 	}
+	php_crypto_clear_openssl_errors();
 
 	ctx = EVP_ENCODE_CTX_new();
 	php_crypto_base64_decode_init(ctx);
@@ -296,6 +298,7 @@ PHP_METHOD(Crypto_Base64, encodeUpdate)
 	if (zend_parse_parameters(ZEND_NUM_ARGS(), "s", &in, &in_len) == FAILURE) {
 		return;
 	}
+	php_crypto_clear_openssl_errors();
 
 	intern = Z_CRYPTO_BASE64_P(ZEND_THIS);
 
@@ -333,6 +336,7 @@ PHP_METHOD(Crypto_Base64, encodeFinish)
 	if (zend_parse_parameters_none() == FAILURE) {
 		return;
 	}
+	php_crypto_clear_openssl_errors();
 
 	intern = Z_CRYPTO_BASE64_P(ZEND_THIS);
 
@@ -363,6 +367,7 @@ PHP_METHOD(Crypto_Base64, decodeUpdate)
 	if (zend_parse_parameters(ZEND_NUM_ARGS(), "s", &in, &in_len) == FAILURE) {
 		return;
 	}
+	php_crypto_clear_openssl_errors();
 
 	intern = Z_CRYPTO_BASE64_P(ZEND_THIS);
 
@@ -400,6 +405,7 @@ PHP_METHOD(Crypto_Base64, decodeFinish)
 	if (zend_parse_parameters_none() == FAILURE) {
 		return;
 	}
+	php_crypto_clear_openssl_errors();
 
 	intern = Z_CRYPTO_BASE64_P(ZEND_THIS);
 

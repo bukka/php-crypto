@@ -3,6 +3,72 @@
 namespace Crypto;
 
 /**
+ * Base exception class
+ */
+class CryptoException extends \Exception {
+    /**
+     * Returns OpenSSL errors that were emitted when the exception was thrown
+     * @return array
+     */
+    public function getOpenSSLErrors() {}
+    
+}
+
+/**
+ * Class for errors emitted by OpenSSL
+ */
+final class OpenSSLError {
+    /**
+     * Error code that contains library and reason codes
+     * @var int
+     */
+    public $code;
+    
+    /**
+     * Error formatted by OpenSSL
+     * @var string
+     */
+    public $message;
+    
+    /**
+     * Name of the OpenSSL library
+     * @var string
+     */
+    public $library;
+    
+    /**
+     * Reason of the error
+     * @var string
+     */
+    public $reason;
+    
+    /**
+     * Additional data
+     * @var string
+     */
+    public $data;
+    
+    /**
+     * Name of the OpenSSL function
+     * @var string
+     */
+    public $function;
+    
+    /**
+     * OpenSSL source file
+     * @var string
+     */
+    public $file;
+    
+    /**
+     * Line in the OpenSSL source file
+     * @var int
+     */
+    public $line;
+    
+}
+
+/**
  * Class providing cipher algorithms
  */
 final class Cipher {
@@ -174,7 +240,7 @@ final class Cipher {
 /**
  * Exception class for cipher errors
  */
-class CipherException extends \Exception {
+class CipherException extends CryptoException {
     
     /**
      * Cipher '%s' algorithm not found
@@ -402,7 +468,7 @@ final class Hash {
 /**
  * Exception class for hash errors
  */
-class HashException extends \Exception {
+class HashException extends CryptoException {
     
     /**
      * Hash algorithm '%s' not found
@@ -510,7 +576,7 @@ final class MAC {
 /**
  * Exception class for MAC errors
  */
-class MACException extends \Exception {
+class MACException extends CryptoException {
     
     /**
      * MAC algorithm '%s' not found
@@ -609,7 +675,7 @@ final class KDF {
 /**
  * Exception class for KDF errors
  */
-class KDFException extends \Exception {
+class KDFException extends CryptoException {
     
     /**
      * KDF algorithm '%s' not found
@@ -705,7 +771,7 @@ final class Base64 {
 /**
  * Exception class for base64 errors
  */
-class Base64Exception extends \Exception {
+class Base64Exception extends CryptoException {
     
     /**
      * The object is already used for decoding
@@ -789,7 +855,7 @@ final class Rand {
 /**
  * Exception class for rand errors
  */
-class RandException extends \Exception {
+class RandException extends CryptoException {
     
     /**
      * The PRNG state is not yet unpredictable

@@ -44,9 +44,6 @@
   - Use exception when cloning fails
 - Setting input and output stream based filters (hex, base64...)
 
-## KDF
-- Include reason of the failure (OpenSSL error) in the exception message
-
 ## Hash
 - Test context for Hash resuming
   - it happens when calling `update` after `digest`
@@ -56,7 +53,6 @@
 
 ## MAC
 - Add verification function for MAC
-- Include reason of the failure (OpenSSL error) in the exception message
 
 ## Rand
 - Check if file supplied in Rand::loadFile exists and is readable
@@ -70,8 +66,6 @@
 
 ## General
 - Add generic API deprecation support
-- Clear OpenSSL errors
-  - Separate OpenSSL emitted errors and PHP Crypto extenstion errors
 - Add file for utility functions
   - Containing `{prefix}_strtoupper_dup` for algorithm name conversion
 - Improve overflow handling

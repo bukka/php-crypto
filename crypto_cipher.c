@@ -647,6 +647,7 @@ static inline void php_crypto_cipher_init(INTERNAL_FUNCTION_PARAMETERS, int enc)
 			&key, &key_len, &iv, &iv_len) == FAILURE) {
 		return;
 	}
+	php_crypto_clear_openssl_errors();
 
 	if (php_crypto_cipher_init_ex(ZEND_THIS, key, key_len, iv, iv_len, enc)) {
 		RETURN_TRUE;
@@ -734,6 +735,7 @@ static inline void php_crypto_cipher_update(INTERNAL_FUNCTION_PARAMETERS, int en
 	if (zend_parse_parameters(ZEND_NUM_ARGS(), "s", &data, &data_str_size) == FAILURE) {
 		return;
 	}
+	php_crypto_clear_openssl_errors();
 
 	if (php_crypto_str_size_to_int(data_str_size, &data_len)) {
 		php_crypto_error(PHP_CRYPTO_ERROR_ARGS(Cipher, INPUT_DATA_LENGTH_HIGH));
@@ -797,6 +799,7 @@ static inline void php_crypto_cipher_finish(INTERNAL_FUNCTION_PARAMETERS, int en
 	if (zend_parse_parameters_none() == FAILURE) {
 		return;
 	}
+	php_crypto_clear_openssl_errors();
 
 	intern = Z_CRYPTO_CIPHER_P(ZEND_THIS);
 
@@ -849,6 +852,7 @@ static inline void php_crypto_cipher_crypt(INTERNAL_FUNCTION_PARAMETERS, int enc
 			&data, &data_str_size, &key, &key_len, &iv, &iv_len) == FAILURE) {
 		return;
 	}
+	php_crypto_clear_openssl_errors();
 
 	if (php_crypto_str_size_to_int(data_str_size, &data_len)) {
 		php_crypto_error(PHP_CRYPTO_ERROR_ARGS(Cipher, INPUT_DATA_LENGTH_HIGH));
@@ -964,6 +968,7 @@ PHP_METHOD(Crypto_Cipher, __callStatic)
 			&algorithm, &algorithm_len, &args) == FAILURE) {
 		return;
 	}
+	php_crypto_clear_openssl_errors();
 
 	argc = zend_hash_num_elements(Z_ARRVAL_P(args));
 	if (argc > 2) {
@@ -1004,6 +1009,7 @@ PHP_METHOD(Crypto_Cipher, __construct)
 			&algorithm, &algorithm_len, &mode, &key_size) == FAILURE) {
 		return;
 	}
+	php_crypto_clear_openssl_errors();
 
 	algorithm_uc = estrdup(algorithm);
 	php_crypto_set_cipher_algorithm_from_params(
@@ -1149,6 +1155,7 @@ PHP_METHOD(Crypto_Cipher, getTag)
 	if (zend_parse_parameters_none() == FAILURE) {
 		return;
 	}
+	php_crypto_clear_openssl_errors();
 
 	intern = Z_CRYPTO_CIPHER_P(ZEND_THIS);
 	mode = php_crypto_get_cipher_mode_ex(PHP_CRYPTO_CIPHER_MODE_VALUE(intern));
@@ -1188,6 +1195,7 @@ PHP_METHOD(Crypto_Cipher, setTag)
 	if (zend_parse_parameters(ZEND_NUM_ARGS(), "s", &tag, &tag_str_size) == FAILURE) {
 		return;
 	}
+	php_crypto_clear_openssl_errors();
 
 	intern = Z_CRYPTO_CIPHER_P(ZEND_THIS);
 	mode = php_crypto_get_cipher_mode_ex(PHP_CRYPTO_CIPHER_MODE_VALUE(intern));
@@ -1229,6 +1237,7 @@ PHP_METHOD(Crypto_Cipher, setTagLength)
 	if (zend_parse_parameters(ZEND_NUM_ARGS(), "l", &tag_len_long) == FAILURE) {
 		return;
 	}
+	php_crypto_clear_openssl_errors();
 
 	intern = Z_CRYPTO_CIPHER_P(ZEND_THIS);
 	mode = php_crypto_get_cipher_mode_ex(PHP_CRYPTO_CIPHER_MODE_VALUE(intern));
@@ -1263,6 +1272,7 @@ PHP_METHOD(Crypto_Cipher, setAAD)
 	if (zend_parse_parameters(ZEND_NUM_ARGS(), "s", &aad, &aad_str_size) == FAILURE) {
 		return;
 	}
+	php_crypto_clear_openssl_errors();
 
 	intern = Z_CRYPTO_CIPHER_P(ZEND_THIS);
 	if (php_crypto_cipher_is_mode_authenticated(intern) == FAILURE) {

@@ -84,6 +84,7 @@
     <file role="doc" name="Crypto.php"/>
     <file role="doc" name="base64.md"/>
     <file role="doc" name="cipher.md"/>
+    <file role="doc" name="exceptions.md"/>
     <file role="doc" name="hash.md"/>
     <file role="doc" name="kdf.md"/>
     <file role="doc" name="mac.md"/>
@@ -141,6 +142,8 @@
     <file role="test" name="Cipher_setTagLength_gcm_basic.phpt"/>
     <file role="test" name="Cipher_setTag_ccm_basic.phpt"/>
     <file role="test" name="Cipher_setTag_gcm_basic.phpt"/>
+    <file role="test" name="CryptoException_getOpenSSLErrors_basic.phpt"/>
+    <file role="test" name="CryptoException_getOpenSSLErrors_cipher.phpt"/>
     <file role="test" name="Hash___callStatic_basic.phpt"/>
     <file role="test" name="Hash___clone_basic.phpt"/>
     <file role="test" name="Hash___clone_early.phpt"/>
@@ -181,6 +184,7 @@
     <file role="test" name="MAC_hasAlgorithm_basic.phpt"/>
     <file role="test" name="MAC_hexdigest_basic.phpt"/>
     <file role="test" name="MAC_update_basic.phpt"/>
+    <file role="test" name="OpenSSLError_readonly.phpt"/>
     <file role="test" name="Rand_cleanup_basic.phpt"/>
     <file role="test" name="Rand_generate_basic.phpt"/>
     <file role="test" name="Rand_loadFile_basic.phpt"/>

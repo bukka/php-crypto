@@ -128,6 +128,13 @@ PHP_CRYPTO_API void php_crypto_error(
 		php_crypto_error_action action, int ignore_args,
 		const char *name);
 
+/* OpenSSL errors
+ * The OpenSSL error queue is shared with other extensions so it has to be cleared before calling
+ * any function that can emit error. It makes sure that the errors come from the current call. */
+PHP_CRYPTO_API void php_crypto_clear_openssl_errors(void);
+/* Moves errors from the OpenSSL error queue to the array of Crypto\OpenSSLError objects */
+PHP_CRYPTO_API void php_crypto_fetch_openssl_errors(zval *errors);
+
 /* Macros for crypto exceptions info */
 
 #define PHP_CRYPTO_EXCEPTION_CE(ename) \
@@ -178,6 +185,9 @@ PHP_CRYPTO_API void php_crypto_error(
 
 /* Base exception class */
 PHP_CRYPTO_EXCEPTION_EXPORT(Crypto)
+
+/* OpenSSL error class */
+extern PHP_CRYPTO_API zend_class_entry *php_crypto_openssl_error_ce;
 
 
 /* GLOBALS */

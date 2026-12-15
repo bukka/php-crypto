@@ -82,6 +82,7 @@ PHP_METHOD(Crypto_Rand, generate)
 				&num_long, &must_be_strong, &zstrong_result) == FAILURE) {
 		return;
 	}
+	php_crypto_clear_openssl_errors();
 
 	if (php_crypto_long_to_int(num_long, &num) == FAILURE) {
 		php_crypto_error(PHP_CRYPTO_ERROR_ARGS(Rand, REQUESTED_BYTES_NUMBER_TOO_HIGH));
@@ -118,6 +119,7 @@ PHP_METHOD(Crypto_Rand, seed)
 				&buf, &buf_str_size, &entropy) == FAILURE) {
 		return;
 	}
+	php_crypto_clear_openssl_errors();
 
 	if (php_crypto_str_size_to_int(buf_str_size, &buf_len) == FAILURE) {
 		php_crypto_error(PHP_CRYPTO_ERROR_ARGS(Rand, SEED_LENGTH_TOO_HIGH));
@@ -159,6 +161,7 @@ PHP_METHOD(Crypto_Rand, loadFile)
 			&path, &path_len, &max_bytes_len) == FAILURE) {
 		return;
 	}
+	php_crypto_clear_openssl_errors();
 
 	if (php_crypto_long_to_int(max_bytes_len, &max_bytes) == FAILURE) {
 		php_crypto_error(PHP_CRYPTO_ERROR_ARGS(Rand, REQUESTED_BYTES_NUMBER_TOO_HIGH));
@@ -188,6 +191,7 @@ PHP_METHOD(Crypto_Rand, writeFile)
 			&path, &path_len) == FAILURE) {
 		return;
 	}
+	php_crypto_clear_openssl_errors();
 
 	bytes_written = RAND_write_file(path);
 	if (bytes_written < 0) {

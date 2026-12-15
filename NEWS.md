@@ -17,9 +17,12 @@ List of all features for the release
 - Changed KDF class to be a wrapper of the OpenSSL EVP_KDF API supporting all KDF
   algorithms (e.g. HKDF, scrypt, Argon2)
   - Removed PBKDF2 and PBKDF2Exception classes (see docs/kdf.md for migration)
+- Added CryptoException::getOpenSSLErrors method returning OpenSSL errors that caused
+  the exception as OpenSSLError objects
 - Changed all classes except exceptions to be final
 - Added return types to all methods (since PHP 8.0)
 - Disallowed serialization of all classes except exceptions
+- Fixed OpenSSL errors being left in the queue shared with other extensions
 - Fixed crash when cloning Cipher object with AAD set
 - Fixed fatal error when cloning Cipher object before initialization
 - Fixed lost tag length when cloning Cipher object

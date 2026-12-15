@@ -32,6 +32,7 @@
 #include "php_crypto_kdf.h"
 
 #include <openssl/crypto.h>
+#include <openssl/err.h>
 #include <openssl/evp.h>
 
 #if PHP_VERSION_ID < 80000
@@ -72,10 +73,16 @@ ZEND_GET_MODULE(crypto)
 /* Base exception */
 PHP_CRYPTO_EXCEPTION_DEFINE(Crypto)
 
+/* OpenSSL error */
+PHP_CRYPTO_API zend_class_entry *php_crypto_openssl_error_ce;
+
 /* {{{ PHP_MINIT_FUNCTION
  */
 PHP_MINIT_FUNCTION(crypto)
 {
+	/* Register OpenSSL error */
+	php_crypto_openssl_error_ce = register_class_Crypto_OpenSSLError();
+
 	/* Register base exception */
 	PHP_CRYPTO_EXCEPTION_CE(Crypto) = register_class_Crypto_CryptoException(zend_ce_exception);
 
@@ -166,6 +173,103 @@ PHP_CRYPTO_API int php_crypto_long_to_int(
 }
 /* }}} */
 
+/* {{{ php_crypto_clear_openssl_errors */
+PHP_CRYPTO_API void php_crypto_clear_openssl_errors(void)
+{
+	ERR_clear_error();
+}
+/* }}} */
+
+/* {{{ php_crypto_openssl_error_reason */
+static const char *php_crypto_openssl_error_reason(unsigned long code)
+{
+	const char *reason;
+
+	/* OpenSSL does not return the reason for system errors */
+	if (ERR_SYSTEM_ERROR(code)) {
+		return strerror(ERR_GET_REASON(code));
+	}
+	reason = ERR_reason_error_string(code);
+
+	return reason ? reason : "";
+}
+/* }}} */
+
+/* {{{ php_crypto_fetch_openssl_errors */
+PHP_CRYPTO_API void php_crypto_fetch_openssl_errors(zval *errors)
+{
+	unsigned long code;
+	const char *file, *function, *data, *library;
+	int line, flags;
+
+	array_init(errors);
+	while ((code = ERR_get_error_all(&file, &line, &function, &data, &flags)) != 0) {
+		zval error;
+		char message[256];
+
+		ERR_error_string_n(code, message, sizeof(message));
+		library = ERR_lib_error_string(code);
+
+		object_init_ex(&error, php_crypto_openssl_error_ce);
+#define PHP_CRYPTO_OPENSSL_ERROR_SET_STRING(name, value) \
+		zend_update_property_string(php_crypto_openssl_error_ce, \
+				PHP_CRYPTO_OBJ_FOR_PROP(&error), name, sizeof(name) - 1, value)
+#define PHP_CRYPTO_OPENSSL_ERROR_SET_LONG(name, value) \
+		zend_update_property_long(php_crypto_openssl_error_ce, \
+				PHP_CRYPTO_OBJ_FOR_PROP(&error), name, sizeof(name) - 1, value)
+
+		PHP_CRYPTO_OPENSSL_ERROR_SET_LONG("code", (zend_long) code);
+		PHP_CRYPTO_OPENSSL_ERROR_SET_STRING("message", message);
+		PHP_CRYPTO_OPENSSL_ERROR_SET_STRING("library", library ? library : "");
+		PHP_CRYPTO_OPENSSL_ERROR_SET_STRING("reason", php_crypto_openssl_error_reason(code));
+		PHP_CRYPTO_OPENSSL_ERROR_SET_STRING("data", data && (flags & ERR_TXT_STRING) ? data : "");
+		PHP_CRYPTO_OPENSSL_ERROR_SET_STRING("function", function ? function : "");
+		PHP_CRYPTO_OPENSSL_ERROR_SET_STRING("file", file ? file : "");
+		PHP_CRYPTO_OPENSSL_ERROR_SET_LONG("line", line);
+
+#undef PHP_CRYPTO_OPENSSL_ERROR_SET_STRING
+#undef PHP_CRYPTO_OPENSSL_ERROR_SET_LONG
+
+		add_next_index_zval(errors, &error);
+	}
+}
+/* }}} */
+
+/* {{{ proto array Crypto\CryptoException::getOpenSSLErrors()
+	Returns OpenSSL errors that were emitted when the exception was thrown */
+PHP_METHOD(Crypto_CryptoException, getOpenSSLErrors)
+{
+	zval *errors;
+	zval rv;
+
+	if (zend_parse_parameters_none() == FAILURE) {
+		return;
+	}
+
+	errors = zend_read_property(PHP_CRYPTO_EXCEPTION_CE(Crypto), PHP_CRYPTO_OBJ_FOR_PROP(ZEND_THIS),
+			"openSSLErrors", sizeof("openSSLErrors")-1, 0, &rv);
+	if (Z_TYPE_P(errors) != IS_ARRAY) {
+		RETURN_EMPTY_ARRAY();
+	}
+	RETURN_ZVAL(errors, 1, 0);
+}
+/* }}} */
+
+/* {{{ php_crypto_throw */
+static void php_crypto_throw(zend_class_entry *exc_ce, const char *message, long code)
+{
+	zval errors, exception;
+
+	php_crypto_fetch_openssl_errors(&errors);
+	ZVAL_OBJ(&exception, zend_throw_exception(exc_ce, message, code));
+	if (zend_hash_num_elements(Z_ARRVAL(errors)) > 0) {
+		zend_update_property(PHP_CRYPTO_EXCEPTION_CE(Crypto), PHP_CRYPTO_OBJ_FOR_PROP(&exception),
+				"openSSLErrors", sizeof("openSSLErrors")-1, &errors);
+	}
+	zval_ptr_dtor(&errors);
+}
+/* }}} */
+
 /* {{{ php_crypto_verror */
 PHP_CRYPTO_API void php_crypto_verror(const php_crypto_error_info *info, zend_class_entry *exc_ce,
 		php_crypto_error_action action, int ignore_args, const char *name, va_list args)
@@ -177,6 +281,7 @@ PHP_CRYPTO_API void php_crypto_verror(const php_crypto_error_info *info, zend_cl
 	if (action == PHP_CRYPTO_ERROR_ACTION_GLOBAL) {
 		action = PHP_CRYPTO_G(error_action);
 	} else if (action == PHP_CRYPTO_ERROR_ACTION_SILENT) {
+		php_crypto_clear_openssl_errors();
 		return;
 	}
 
@@ -198,10 +303,11 @@ PHP_CRYPTO_API void php_crypto_verror(const php_crypto_error_info *info, zend_cl
 	}
 	switch (action) {
 		case PHP_CRYPTO_ERROR_ACTION_ERROR:
+			php_crypto_clear_openssl_errors();
 			php_error_docref(NULL, ei->level, "%s", message ? message : ei->msg);
 			break;
 		case PHP_CRYPTO_ERROR_ACTION_EXCEPTION:
-			zend_throw_exception(exc_ce, message ? message : ei->msg, code);
+			php_crypto_throw(exc_ce, message ? message : ei->msg, code);
 			break;
 		default:
 			break;

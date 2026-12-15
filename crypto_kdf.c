@@ -246,6 +246,7 @@ PHP_METHOD(Crypto_KDF, __construct)
 			&algorithm, &algorithm_len, &param_values) == FAILURE) {
 		return;
 	}
+	php_crypto_clear_openssl_errors();
 
 	kdf = EVP_KDF_fetch(NULL, algorithm, NULL);
 	if (!kdf) {
@@ -318,6 +319,7 @@ PHP_METHOD(Crypto_KDF, derive)
 	if (zend_parse_parameters(ZEND_NUM_ARGS(), "l|h", &key_len, &param_values) == FAILURE) {
 		return;
 	}
+	php_crypto_clear_openssl_errors();
 
 	intern = Z_CRYPTO_KDF_P(ZEND_THIS);
 	if (!intern->kdf) {
