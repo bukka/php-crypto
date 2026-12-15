@@ -197,7 +197,9 @@ extern PHP_CRYPTO_API zend_class_entry *php_crypto_openssl_error_ce;
 /* GLOBALS */
 
 ZEND_BEGIN_MODULE_GLOBALS(crypto)
-	php_crypto_error_action error_action;  
+	php_crypto_error_action error_action;
+	/* context of the currently processed stream (used only for errors) */
+	php_stream_context *stream_context;
 ZEND_END_MODULE_GLOBALS(crypto)
 
 ZEND_EXTERN_MODULE_GLOBALS(crypto)

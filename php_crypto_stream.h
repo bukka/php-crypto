@@ -44,6 +44,9 @@ PHP_CRYPTO_ERROR_INFO_EXPORT(Stream)
 #define PHP_CRYPTO_STREAM_ERROR_ARGS(einame) \
 	PHP_CRYPTO_ERROR_ARGS_EX(Stream, NULL, PHP_CRYPTO_STREAM_ERROR_ACTION, einame)
 
+/* Emits error for PHP_CRYPTO_ERROR_ACTION_ERROR that is used only by streams */
+void php_crypto_stream_emit_error(const php_crypto_error_info *ei, const char *message);
+
 /* Module init and shut down callbacks */
 PHP_MINIT_FUNCTION(crypto_stream);
 PHP_MSHUTDOWN_FUNCTION(crypto_stream);

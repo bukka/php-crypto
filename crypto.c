@@ -109,6 +109,7 @@ PHP_GINIT_FUNCTION(crypto)
 	ZEND_TSRMLS_CACHE_UPDATE();
 #endif
 	crypto_globals->error_action = PHP_CRYPTO_ERROR_ACTION_EXCEPTION;
+	crypto_globals->stream_context = NULL;
 }
 /* }}} */
 
@@ -121,6 +122,7 @@ PHP_RINIT_FUNCTION(crypto)
 #endif
 	/* the previous request might have bailed out before the action was restored */
 	PHP_CRYPTO_G(error_action) = PHP_CRYPTO_ERROR_ACTION_EXCEPTION;
+	PHP_CRYPTO_G(stream_context) = NULL;
 
 	return SUCCESS;
 }
@@ -319,7 +321,7 @@ PHP_CRYPTO_API void php_crypto_verror(const php_crypto_error_info *info, zend_cl
 	switch (action) {
 		case PHP_CRYPTO_ERROR_ACTION_ERROR:
 			full_message = php_crypto_openssl_error_message(message ? message : ei->msg);
-			php_error_docref(NULL, ei->level, "%s", ZSTR_VAL(full_message));
+			php_crypto_stream_emit_error(ei, ZSTR_VAL(full_message));
 			zend_string_release(full_message);
 			break;
 		case PHP_CRYPTO_ERROR_ACTION_EXCEPTION:

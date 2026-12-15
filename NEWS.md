@@ -25,7 +25,12 @@ List of all features for the release
 - Fixed OpenSSL errors being left in the queue shared with other extensions
 - Fixed stream ignoring failed decryption, reading, writing and flushing
 - Fixed stream authentication result being changed to success by the second flush
+- Changed failed authentication in stream to be reported as an error and to not return
+  the last read data
+- Changed stream tag option to be required for decryption in authenticated mode
+- Added check of the type and length of the stream tag and type of the stream AAD
 - Added reason of the failure to the stream warnings
+- Added support for stream errors API in PHP 8.6
 - Fixed Rand::loadFile returning -1 instead of throwing exception if the file cannot
   be loaded
 - Fixed misleading exception in Rand::writeFile if the file cannot be written

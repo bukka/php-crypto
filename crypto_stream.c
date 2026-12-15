@@ -107,7 +107,19 @@ PHP_CRYPTO_ERROR_INFO_ENTRY(
 )
 PHP_CRYPTO_ERROR_INFO_ENTRY(
 	CIPHER_TAG_FORBIDDEN,
-	"The cipher tag can be set only for encryption"
+	"The cipher tag can be set only for decryption"
+)
+PHP_CRYPTO_ERROR_INFO_ENTRY(
+	CIPHER_TAG_NOT_SUPPLIED,
+	"The cipher context parameter 'tag' is required for decryption in authenticated mode"
+)
+PHP_CRYPTO_ERROR_INFO_ENTRY(
+	CIPHER_TAG_TYPE_INVALID,
+	"The cipher tag has to be a string"
+)
+PHP_CRYPTO_ERROR_INFO_ENTRY(
+	CIPHER_AAD_TYPE_INVALID,
+	"The cipher AAD has to be a string"
 )
 PHP_CRYPTO_ERROR_INFO_ENTRY_EX(
 	CIPHER_TAG_FAILED,
@@ -130,7 +142,6 @@ PHP_CRYPTO_ERROR_INFO_END()
 typedef struct {
 	BIO *bio;
 	bool auth_enc;
-	bool is_encrypting;
 	bool cipher_failed;
 } php_crypto_stream_data;
 
@@ -144,34 +155,36 @@ typedef struct {
 	php_error_docref(NULL, E_WARNING, "%s", _message)
 #endif
 
-#define PHP_CRYPTO_STREAM_OPERATION_ERROR(_stream, _code, _message) do { \
-	zend_string *_full_message = php_crypto_openssl_error_message(_message); \
+/* The failed authentication is used as a reason if there is no OpenSSL error */
+#define PHP_CRYPTO_STREAM_OPERATION_ERROR(_stream, _code, _message, _auth_failed) do { \
+	zend_string *_full_message = php_crypto_openssl_error_message( \
+			(_auth_failed) && ERR_peek_error() == 0 ? _message " (authentication failed)" : _message); \
 	PHP_CRYPTO_STREAM_EMIT_ERROR(_stream, _code, ZSTR_VAL(_full_message)); \
 	zend_string_release(_full_message); \
 } while (0)
 
 /* {{{ php_crypto_stream_check_ciphers
-	Checks whether any cipher in the stream failed. The failed authentication is not an error
-	because it is saved to the stream meta data. */
+	Checks whether any cipher in the stream failed */
 static bool php_crypto_stream_check_ciphers(BIO *bio, bool *auth_failed)
 {
-	*auth_failed = false;
+	bool ok = true;
 
+	*auth_failed = false;
 	while (bio && (bio = BIO_find_type(bio, BIO_TYPE_CIPHER))) {
-		if (!BIO_get_cipher_status(bio)) {
+		if (BIO_get_cipher_status(bio) <= 0) {
 			EVP_CIPHER_CTX *cipher_ctx;
 
+			ok = false;
 			BIO_get_cipher_ctx(bio, &cipher_ctx);
-			if (EVP_CIPHER_CTX_is_encrypting(cipher_ctx) ||
-					!php_crypto_get_cipher_mode(EVP_CIPHER_CTX_get0_cipher(cipher_ctx))->auth_enc) {
-				return false;
+			if (!EVP_CIPHER_CTX_is_encrypting(cipher_ctx) &&
+					php_crypto_get_cipher_mode(EVP_CIPHER_CTX_get0_cipher(cipher_ctx))->auth_enc) {
+				*auth_failed = true;
 			}
-			*auth_failed = true;
 		}
 		bio = BIO_next(bio);
 	}
 
-	return true;
+	return ok;
 }
 /* }}} */
 
@@ -189,7 +202,7 @@ static ssize_t php_crypto_stream_write(php_stream *stream,
 	php_crypto_clear_openssl_errors();
 	bytes_written = BIO_write(data->bio, buf, count > INT_MAX ? INT_MAX : count);
 	if (bytes_written <= 0) {
-		PHP_CRYPTO_STREAM_OPERATION_ERROR(stream, WriteFailed, "Writing to the crypto stream failed");
+		PHP_CRYPTO_STREAM_OPERATION_ERROR(stream, WriteFailed, "Writing to the crypto stream failed", false);
 		return -1;
 	}
 
@@ -262,7 +275,9 @@ static void php_crypto_stream_auth_save_tag(php_stream *stream,
 		php_crypto_hash_bin2hex(&hex_tag[0], &bin_tag[0], PHP_CRYPTO_CIPHER_AUTH_TAG_LENGTH_MAX);
 		php_crypto_stream_set_meta(stream, PHP_CRYPTO_STREAM_META_AUTH_TAG, &hex_tag[0]);
 	} else {
+		PHP_CRYPTO_G(stream_context) = PHP_STREAM_CONTEXT(stream);
 		php_crypto_error(PHP_CRYPTO_STREAM_ERROR_ARGS(CIPHER_TAG_FAILED));
+		PHP_CRYPTO_G(stream_context) = NULL;
 	}
 }
 /* }}} */
@@ -274,6 +289,27 @@ static void php_crypto_stream_auth_save_result(php_stream *stream, int ok)
 			stream,
 			PHP_CRYPTO_STREAM_META_AUTH_RESULT,
 			ok ? "success" : "failure");
+}
+/* }}} */
+
+/* {{{ php_crypto_stream_auth_save
+	Saves the tag (encryption) or the authentication result (decryption) after the cipher is finalized */
+static void php_crypto_stream_auth_save(php_stream *stream, bool ok)
+{
+	php_crypto_stream_data *data = (php_crypto_stream_data *) stream->abstract;
+	EVP_CIPHER_CTX *cipher_ctx;
+	BIO *auth_bio;
+
+	if (!data->auth_enc ||
+			php_crypto_stream_auth_get_first_bio(data->bio, &auth_bio, &cipher_ctx) == FAILURE) {
+		return;
+	}
+	if (!EVP_CIPHER_CTX_is_encrypting(cipher_ctx)) {
+		/* the cipher is finalized just once so its status has to be always checked */
+		php_crypto_stream_auth_save_result(stream, ok && BIO_get_cipher_status(auth_bio) > 0);
+	} else if (ok) {
+		php_crypto_stream_auth_save_tag(stream, cipher_ctx);
+	}
 }
 /* }}} */
 
@@ -292,33 +328,29 @@ static ssize_t php_crypto_stream_read(php_stream *stream, char *buf, size_t coun
 
 	/* the cipher can fail in the same call that returns the last data */
 	ciphers_ok = php_crypto_stream_check_ciphers(data->bio, &auth_failed);
-	failed = !ciphers_ok || (!auth_failed && (bytes_read < 0 || ERR_peek_error() != 0));
+	failed = !ciphers_ok || bytes_read < 0 || ERR_peek_error() != 0;
+	if (auth_failed) {
+		/* do not return data that are already known to be forged */
+		if (bytes_read > 0) {
+			OPENSSL_cleanse(buf, bytes_read);
+			bytes_read = -1;
+		}
+		stream->eof = 1;
+	}
+	if (stream->eof) {
+		php_crypto_stream_auth_save(stream, !failed);
+	}
 	if (failed && !data->cipher_failed) {
 		data->cipher_failed = !ciphers_ok;
-		PHP_CRYPTO_STREAM_OPERATION_ERROR(stream, ReadFailed, "Reading from the crypto stream failed");
+		PHP_CRYPTO_STREAM_OPERATION_ERROR(
+				stream, ReadFailed, "Reading from the crypto stream failed", auth_failed);
 	}
 	php_crypto_clear_openssl_errors();
 
 	if (bytes_read > 0) {
 		return bytes_read;
 	}
-	if (failed) {
-		return -1;
-	}
-	if (data->auth_enc && stream->eof) {
-		EVP_CIPHER_CTX *cipher_ctx;
-		BIO *auth_bio;
-		if (php_crypto_stream_auth_get_first_bio(data->bio, &auth_bio, &cipher_ctx) == SUCCESS) {
-			if (data->is_encrypting) {
-				/* encryption - save auth tag */
-				php_crypto_stream_auth_save_tag(stream, cipher_ctx);
-			} else {
-				/* decryption - save auth result */
-				php_crypto_stream_auth_save_result(stream, BIO_get_cipher_status(auth_bio) > 0);
-			}
-		}
-	}
-	return 0;
+	return failed ? -1 : 0;
 }
 /* }}} */
 
@@ -336,43 +368,27 @@ static int php_crypto_stream_close(php_stream *stream, int close_handle)
 static int php_crypto_stream_flush(php_stream *stream)
 {
 	php_crypto_stream_data *data = (php_crypto_stream_data *) stream->abstract;
-	int result = 0;
+	bool flushed, ciphers_ok, auth_failed, failed;
 
 	/* eof is set when the last read is done (this prevents infinite loop in cipher bio) */
-	if (!stream->eof) {
-		bool ciphers_ok, auth_failed, flushed;
-
-		php_crypto_clear_openssl_errors();
-		flushed = BIO_flush(data->bio) > 0;
-		ciphers_ok = php_crypto_stream_check_ciphers(data->bio, &auth_failed);
-		if (!ciphers_ok || (!auth_failed && !flushed)) {
-			result = -1;
-			if (!data->cipher_failed) {
-				data->cipher_failed = !ciphers_ok;
-				PHP_CRYPTO_STREAM_OPERATION_ERROR(
-						stream, FlushFailed, "Flushing of the crypto stream failed");
-			}
-		}
-		if (data->auth_enc) {
-			EVP_CIPHER_CTX *cipher_ctx;
-			BIO *auth_bio;
-			if (php_crypto_stream_auth_get_first_bio(data->bio, &auth_bio, &cipher_ctx) == SUCCESS) {
-				if (data->is_encrypting) {
-					/* encryption - save auth tag */
-					if (result == 0) {
-						php_crypto_stream_auth_save_tag(stream, cipher_ctx);
-					}
-				} else {
-					/* decryption - save auth result (the cipher is finalized only by the first flush
-					 * so the result of the next one does not say anything about authentication) */
-					php_crypto_stream_auth_save_result(
-							stream, flushed && BIO_get_cipher_status(auth_bio) > 0);
-				}
-			}
-		}
-		php_crypto_clear_openssl_errors();
+	if (stream->eof) {
+		return 0;
 	}
-	return result;
+
+	php_crypto_clear_openssl_errors();
+	flushed = BIO_flush(data->bio) > 0;
+	ciphers_ok = php_crypto_stream_check_ciphers(data->bio, &auth_failed);
+	failed = !flushed || !ciphers_ok;
+
+	php_crypto_stream_auth_save(stream, !failed);
+	if (failed && !data->cipher_failed) {
+		data->cipher_failed = !ciphers_ok;
+		PHP_CRYPTO_STREAM_OPERATION_ERROR(
+				stream, FlushFailed, "Flushing of the crypto stream failed", auth_failed);
+	}
+	php_crypto_clear_openssl_errors();
+
+	return failed ? -1 : 0;
 }
 /* }}} */
 
@@ -385,12 +401,16 @@ static int php_crypto_stream_seek(php_stream *stream,
 
 	/* The only supported value in OpenSSL */
 	if (whence != SEEK_SET) {
+		PHP_CRYPTO_G(stream_context) = PHP_STREAM_CONTEXT(stream);
 		php_crypto_error(PHP_CRYPTO_STREAM_ERROR_ARGS(SEEK_OPERATION_FORBIDDEN));
+		PHP_CRYPTO_G(stream_context) = NULL;
 		return -1;
 	}
 	/* Don't allow offset greater than INT_MAX due to BIO_ctrl return value casting */
 	if (offset > INT_MAX) {
+		PHP_CRYPTO_G(stream_context) = PHP_STREAM_CONTEXT(stream);
 		php_crypto_error_ex(PHP_CRYPTO_STREAM_ERROR_ARGS(SEEK_OFFSET_HIGH), INT_MAX);
+		PHP_CRYPTO_G(stream_context) = NULL;
 		return -1;
 	}
 
@@ -444,7 +464,6 @@ static int php_crypto_stream_set_cipher(php_crypto_stream_data *data,
 		php_crypto_error(PHP_CRYPTO_STREAM_ERROR_ARGS(CIPHER_ACTION_INVALID));
 		return FAILURE;
 	}
-	data->is_encrypting = enc;
 
 	pz_alg = zend_hash_str_find(cipher_options, ZEND_STRL("algorithm"));
 	if (!pz_alg) {
@@ -498,10 +517,26 @@ static int php_crypto_stream_set_cipher(php_crypto_stream_data *data,
 	} else if (pz_tag && enc) {
 		php_crypto_error(PHP_CRYPTO_STREAM_ERROR_ARGS(CIPHER_TAG_FORBIDDEN));
 		return FAILURE;
+	} else if (!pz_tag && mode->auth_enc && !enc) {
+		/* the tag cannot be set later so the authentication would always fail */
+		php_crypto_error(PHP_CRYPTO_STREAM_ERROR_ARGS(CIPHER_TAG_NOT_SUPPLIED));
+		return FAILURE;
+	}
+	if (pz_tag && mode->auth_enc) {
+		if (Z_TYPE_P(pz_tag) != IS_STRING) {
+			php_crypto_error(PHP_CRYPTO_STREAM_ERROR_ARGS(CIPHER_TAG_TYPE_INVALID));
+			return FAILURE;
+		}
+		if (php_crypto_cipher_check_tag_len(Z_STRLEN_P(pz_tag)) == FAILURE) {
+			return FAILURE;
+		}
 	}
 	pz_aad = zend_hash_str_find(cipher_options, ZEND_STRL("aad"));
 	if (pz_aad && !mode->auth_enc) {
 		php_crypto_error(PHP_CRYPTO_STREAM_ERROR_ARGS(CIPHER_AAD_USELESS));
+	} else if (pz_aad && Z_TYPE_P(pz_aad) != IS_STRING) {
+		php_crypto_error(PHP_CRYPTO_STREAM_ERROR_ARGS(CIPHER_AAD_TYPE_INVALID));
+		return FAILURE;
 	}
 
 	cipher_bio = BIO_new(BIO_f_cipher());
@@ -565,6 +600,44 @@ static int php_crypto_stream_set_cipher(php_crypto_stream_data *data,
 }
 /* }}} */
 
+/* {{{ php_crypto_stream_set_filters */
+static int php_crypto_stream_set_filters(php_crypto_stream_data *data, zval *pz_filters)
+{
+	zval *pz_filter, *pz_type;
+
+	if (Z_TYPE_P(pz_filters) != IS_ARRAY) {
+		php_crypto_error(PHP_CRYPTO_STREAM_ERROR_ARGS(FILTERS_CONTEXT_TYPE_INVALID));
+		return FAILURE;
+	}
+	ZEND_HASH_FOREACH_VAL(Z_ARRVAL_P(pz_filters), pz_filter) {
+		if (Z_TYPE_P(pz_filter) != IS_ARRAY) {
+			php_crypto_error(PHP_CRYPTO_STREAM_ERROR_ARGS(FILTERS_ITEM_CONTEXT_TYPE_INVALID));
+			return FAILURE;
+		}
+		pz_type = zend_hash_str_find(Z_ARRVAL_P(pz_filter), ZEND_STRL("type"));
+		if (!pz_type) {
+			php_crypto_error(PHP_CRYPTO_STREAM_ERROR_ARGS(FILTER_TYPE_NOT_SUPPLIED));
+			return FAILURE;
+		}
+		if (Z_TYPE_P(pz_type) != IS_STRING) {
+			php_crypto_error(PHP_CRYPTO_STREAM_ERROR_ARGS(FILTER_TYPE_INVALID));
+			return FAILURE;
+		}
+		/* call filter handler for supplied type */
+		if (strncmp(Z_STRVAL_P(pz_type), "cipher", sizeof("cipher") - 1) == 0) {
+			if (php_crypto_stream_set_cipher(data, pz_filter) == FAILURE) {
+				return FAILURE;
+			}
+		} else {
+			php_crypto_error_ex(PHP_CRYPTO_STREAM_ERROR_ARGS(FILTER_TYPE_UNKNOWN), Z_STRVAL_P(pz_type));
+			return FAILURE;
+		}
+	} ZEND_HASH_FOREACH_END();
+
+	return SUCCESS;
+}
+/* }}} */
+
 /* {{{ php_crypto_stream_opener */
 static php_stream *php_crypto_stream_opener(php_stream_wrapper *wrapper,
 		const char *path, const char *mode, int options,
@@ -604,49 +677,23 @@ static php_stream *php_crypto_stream_opener(php_stream_wrapper *wrapper,
 		goto opener_error_on_bio_init;
 	}
 	self->auth_enc = 0;
-	self->is_encrypting = 0;
 	self->cipher_failed = 0;
 
 	/* the context is not set if the file is included */
 	if (context && (pz_filter = php_stream_context_get_option(
 			context, PHP_CRYPTO_STREAM_WRAPPER_NAME, "filters")) != NULL) {
-		zval *pz_filter_item, *pz_type;
+		/* cipher errors have to be emitted as stream errors instead of exceptions */
+		php_crypto_error_action initial_error_action = PHP_CRYPTO_G(error_action);
+		int result;
 
-		if (Z_TYPE_P(pz_filter) != IS_ARRAY) {
-			php_crypto_error(PHP_CRYPTO_STREAM_ERROR_ARGS(FILTERS_CONTEXT_TYPE_INVALID));
+		PHP_CRYPTO_G(error_action) = PHP_CRYPTO_STREAM_ERROR_ACTION;
+		PHP_CRYPTO_G(stream_context) = context;
+		result = php_crypto_stream_set_filters(self, pz_filter);
+		PHP_CRYPTO_G(stream_context) = NULL;
+		PHP_CRYPTO_G(error_action) = initial_error_action;
+		if (result == FAILURE) {
 			goto opener_error;
 		}
-		ZEND_HASH_FOREACH_VAL(Z_ARRVAL_P(pz_filter), pz_filter_item) {
-			if (Z_TYPE_P(pz_filter_item) != IS_ARRAY) {
-				php_crypto_error(PHP_CRYPTO_STREAM_ERROR_ARGS(FILTERS_ITEM_CONTEXT_TYPE_INVALID));
-				goto opener_error;
-			}
-			pz_type = zend_hash_str_find(Z_ARRVAL_P(pz_filter_item), ZEND_STRL("type"));
-			if (!pz_type) {
-				php_crypto_error(PHP_CRYPTO_STREAM_ERROR_ARGS(FILTER_TYPE_NOT_SUPPLIED));
-				goto opener_error;
-			}
-			if (Z_TYPE_P(pz_type) != IS_STRING) {
-				php_crypto_error(PHP_CRYPTO_STREAM_ERROR_ARGS(FILTER_TYPE_INVALID));
-				goto opener_error;
-			}
-			/* call filter handler for supplied type */
-			if (strncmp(Z_STRVAL_P(pz_type), "cipher", sizeof("cipher") - 1) == 0) {
-				/* cipher errors have to be emitted as stream errors instead of exceptions */
-				php_crypto_error_action initial_error_action = PHP_CRYPTO_G(error_action);
-				int result;
-
-				PHP_CRYPTO_G(error_action) = PHP_CRYPTO_STREAM_ERROR_ACTION;
-				result = php_crypto_stream_set_cipher(self, pz_filter_item);
-				PHP_CRYPTO_G(error_action) = initial_error_action;
-				if (result == FAILURE) {
-					goto opener_error;
-				}
-			} else {
-				php_crypto_error_ex(PHP_CRYPTO_STREAM_ERROR_ARGS(FILTER_TYPE_UNKNOWN), Z_STRVAL_P(pz_type));
-				goto opener_error;
-			}
-		} ZEND_HASH_FOREACH_END();
 	}
 
 	stream = php_stream_alloc_rel(&php_crypto_stream_ops, self, 0, mode);
@@ -688,6 +735,21 @@ static php_stream_wrapper php_crypto_stream_wrapper = {
 	NULL,
 	0
 };
+
+/* {{{ php_crypto_stream_emit_error */
+void php_crypto_stream_emit_error(const php_crypto_error_info *ei, const char *message)
+{
+#if PHP_VERSION_ID >= 80600
+	zend_enum_StreamErrorCode code = strncmp(ei->name, "SEEK_", sizeof("SEEK_") - 1) == 0 ?
+			PHP_STREAM_EC(SeekFailed) : PHP_STREAM_EC(FilterFailed);
+
+	php_stream_wrapper_error(&php_crypto_stream_wrapper, PHP_CRYPTO_G(stream_context), NULL,
+			REPORT_ERRORS, ei->level, ei->level != E_NOTICE, code, "%s", message);
+#else
+	php_error_docref(NULL, ei->level, "%s", message);
+#endif
+}
+/* }}} */
 
 /* {{{ PHP_MINIT_FUNCTION */
 PHP_MINIT_FUNCTION(crypto_stream)

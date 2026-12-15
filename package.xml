@@ -208,6 +208,7 @@
     <file role="test" name="stream_filters_cipher_cbc_enc_read.phpt"/>
     <file role="test" name="stream_filters_cipher_cbc_enc_write.phpt"/>
     <file role="test" name="stream_filters_cipher_ccm_error.phpt"/>
+    <file role="test" name="stream_filters_cipher_gcm_dec_failed.phpt"/>
     <file role="test" name="stream_filters_cipher_gcm_dec_flush.phpt"/>
     <file role="test" name="stream_filters_cipher_gcm_dec_read.phpt"/>
     <file role="test" name="stream_filters_cipher_gcm_dec_write.phpt"/>

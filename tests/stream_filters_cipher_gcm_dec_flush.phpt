@@ -20,7 +20,7 @@ $context = stream_context_create(array(
 $stream = fopen("crypto.file://" . $filename, "w", false, $context);
 fwrite($stream, 'forged data');
 for ($i = 0; $i < 2; $i++) {
-	fflush($stream);
+	var_dump(fflush($stream));
 	$meta = stream_get_meta_data($stream);
 	var_dump($meta['wrapper_data']);
 }
@@ -30,11 +30,14 @@ fclose($stream);
 <?php
 @unlink(__DIR__ . "/stream_filters_cipher_gcm_dec_flush.tmp");
 ?>
---EXPECT--
+--EXPECTF--
+Warning: fflush(): Flushing of the crypto stream failed (authentication failed) in %s on line %d
+bool(false)
 array(1) {
   [0]=>
   string(33) "X-PHP-Crypto-Auth-Result: failure"
 }
+bool(false)
 array(1) {
   [0]=>
   string(33) "X-PHP-Crypto-Auth-Result: failure"

@@ -156,6 +156,7 @@ PHP_CRYPTO_API const php_crypto_cipher_mode *php_crypto_get_cipher_mode_ex(
 PHP_CRYPTO_API const php_crypto_cipher_mode *php_crypto_get_cipher_mode(
 		const EVP_CIPHER *cipher);
 
+PHP_CRYPTO_API int php_crypto_cipher_check_tag_len(zend_long tag_len);
 PHP_CRYPTO_API int php_crypto_cipher_set_tag(
 		EVP_CIPHER_CTX *cipher_ctx,
 		const php_crypto_cipher_mode *mode,

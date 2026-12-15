@@ -53,8 +53,9 @@ then it must be part of algorithm name)
 - `key` => *string* - key string
 - `iv` => *string* - initial vector string (optional for ECB
 mode and ciphers that does not require IV)
-- `tag` => *string* - authentication tag (optional and only
-for auth modes and action `decrypt`)
+- `tag` => *string* - authentication tag in raw format that has from 4 to 16
+characters (required for auth modes if the action is `decrypt`, otherwise
+it must not be set)
 - `aad` => *string* - additional application data (optional only
 for auth modes)
 
@@ -64,16 +65,26 @@ tag can be found in stream meta as
 X-PHP-Crypto-Auth-Tag: <tag>
 ```
 
-If the action for GCM mode is `descrypt`, then the result can be
+If the action for GCM mode is `decrypt`, then the result can be
 found as
 ```
 X-PHP-Crypto-Auth-Result: <result>
 ```
-where `<result>` can be either `success` or `failure`. The failed
-authentication is not reported in any other way so the result always
-has to be checked before the decrypted data are used. If the stream is
+where `<result>` can be either `success` or `failure`. If the stream is
 used for writing, then `fflush` has to be called before getting
 the result.
+
+The failed authentication is also reported as an [error](#errors). The tag
+can be verified only after all data are decrypted which has got the following
+consequences:
+
+- If the file is larger than the size of one read (it is usually 8192 bytes), then
+the previous data have been already returned when the failure is reported. Only
+the last part is not returned. The data should not be used until everything is read.
+- If the reading is stopped before the end of the file, then the tag is not verified
+and no error is reported.
+- If the stream is used for writing, then the decrypted data are already
+in the file and it should be deleted.
 
 A CCM mode is not supported for stream because data can be updated
 just once which doesn't make sense for stream operations.
@@ -87,18 +98,41 @@ the message:
 ```
 Warning: fopen(crypto.file:///none): Failed to open stream: No such file or directory
 Warning: fread(): Reading from the crypto stream failed (bad decrypt)
+Warning: fread(): Reading from the crypto stream failed (authentication failed)
 ```
 
 A wrong key or corrupted data can be detected only when the last block is
 decrypted. It means that the previous data have been already returned
 when the failure is reported. If the stream is used for writing,
 then it is reported when the stream is flushed or closed. It is not possible
-to detect it for modes without padding (e.g. `CTR`).
+to detect it for modes without padding and authentication (e.g. `CTR`).
 
-Since PHP 8.6 the open, read, write and flush errors are passed to the PHP
-stream errors API so they can be also processed as configured in the `stream`
-context options (e.g. thrown as `StreamException` if the `error_mode` is
-`StreamErrorMode::Exception`).
+Since PHP 8.6 all stream errors are passed to the PHP stream errors API so they
+can be also processed as configured in the `stream` context options. It is
+especially useful for decryption because the functions like `file_get_contents`
+do not return any data if the exception is thrown:
+
+```php
+$context = stream_context_create(array(
+    'crypto' => array(
+        'filters' => $filters
+    ),
+    'stream' => array(
+        'error_mode' => StreamErrorMode::Exception,
+    ),
+));
+try {
+    $data = file_get_contents('crypto.file://' . $filename, false, $context);
+} catch (StreamException $e) {
+    foreach ($e->getErrors() as $error) {
+        // ReadFailed: Reading from the crypto stream failed (authentication failed)
+        echo $error->code->name . ': ' . $error->message . PHP_EOL;
+    }
+}
+```
+
+The used codes are `OpenFailed`, `ReadFailed`, `WriteFailed`, `FlushFailed`,
+`SeekFailed` and `FilterFailed` (invalid filter options).
 
 ### Example
 

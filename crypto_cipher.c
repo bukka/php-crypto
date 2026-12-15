@@ -516,7 +516,7 @@ PHP_CRYPTO_API int php_crypto_cipher_set_tag(EVP_CIPHER_CTX *cipher_ctx,
 /* }}} */
 
 /* {{{ php_crypto_cipher_check_tag_len */
-static int php_crypto_cipher_check_tag_len(int tag_len)
+PHP_CRYPTO_API int php_crypto_cipher_check_tag_len(zend_long tag_len)
 {
 	if (tag_len < PHP_CRYPTO_CIPHER_AUTH_TAG_LENGTH_MIN) {
 		php_crypto_error(PHP_CRYPTO_ERROR_ARGS(Cipher, TAG_LENGTH_LOW));
