@@ -129,7 +129,7 @@ static const zend_function_entry php_crypto_hash_object_methods[] = {
 		arginfo_crypto_hash_no_args,
 		ZEND_ACC_PUBLIC
 	)
-	PHPC_FE_END
+	PHP_FE_END
 };
 
 PHP_CRYPTO_EXCEPTION_DEFINE(MAC)
@@ -155,7 +155,7 @@ static const zend_function_entry php_crypto_mac_object_methods[] = {
 		arginfo_crypto_mac_construct,
 		ZEND_ACC_PUBLIC
 	)
-	PHPC_FE_END
+	PHP_FE_END
 };
 
 /* class entries */
@@ -315,7 +315,7 @@ PHP_MINIT_FUNCTION(crypto_hash)
 
 /* {{{ php_crypto_hash_set_algorithm_name */
 static inline void php_crypto_hash_set_algorithm_name(zval *object,
-		char *algorithm, phpc_str_size_t algorithm_len)
+		char *algorithm, size_t algorithm_len)
 {
 	php_crypto_str_toupper(algorithm, algorithm_len);
 	zend_update_property_stringl(php_crypto_hash_ce, PHP_CRYPTO_OBJ_FOR_PROP(object),
@@ -380,7 +380,7 @@ static inline int php_crypto_hash_init(php_crypto_hash_object *intern)
 
 /* {{{ php_crypto_hash_update */
 static inline int php_crypto_hash_update(php_crypto_hash_object *intern,
-		char *data, phpc_str_size_t data_len)
+		char *data, size_t data_len)
 {
 	int rc;
 
@@ -418,7 +418,7 @@ static inline int php_crypto_hash_update(php_crypto_hash_object *intern,
 static inline void php_crypto_hash_digest(INTERNAL_FUNCTION_PARAMETERS, int encode_to_hex)
 {
 	php_crypto_hash_object *intern;
-	PHPC_STR_DECLARE(hash);
+	zend_string *hash;
 	unsigned char hash_value[EVP_MAX_MD_SIZE + 1];
 	unsigned int hash_len;
 	size_t hash_len_size;
@@ -462,13 +462,13 @@ static inline void php_crypto_hash_digest(INTERNAL_FUNCTION_PARAMETERS, int enco
 
 	if (encode_to_hex) {
 		unsigned int hash_hex_len = hash_len * 2;
-		PHPC_STR_ALLOC(hash, hash_hex_len);
-		php_crypto_hash_bin2hex(PHPC_STR_VAL(hash), hash_value, hash_len);
+		hash = zend_string_alloc(hash_hex_len, 0);
+		php_crypto_hash_bin2hex(ZSTR_VAL(hash), hash_value, hash_len);
 	} else {
-		PHPC_STR_INIT(hash, (char *) hash_value, hash_len);
+		hash = zend_string_init((char *) hash_value, hash_len, 0);
 	}
 
-	PHPC_STR_RETURN(hash);
+	RETURN_STR(hash);
 }
 /* }}} */
 
@@ -486,7 +486,7 @@ PHP_CRYPTO_METHOD(Hash, getAlgorithms)
 PHP_CRYPTO_METHOD(Hash, hasAlgorithm)
 {
 	char *algorithm;
-	phpc_str_size_t algorithm_len;
+	size_t algorithm_len;
 
 	if (zend_parse_parameters(ZEND_NUM_ARGS(), "s",
 			&algorithm, &algorithm_len) == FAILURE) {
@@ -506,10 +506,9 @@ PHP_CRYPTO_METHOD(Hash, hasAlgorithm)
 PHP_CRYPTO_METHOD(Hash, __callStatic)
 {
 	char *algorithm;
-	phpc_str_size_t algorithm_len;
+	size_t algorithm_len;
 	int argc;
-	zval *args, *pz_arg;
-	phpc_val *ppv_arg;
+	zval *args;
 	const EVP_MD *digest;
 	php_crypto_hash_object *intern;
 
@@ -518,7 +517,7 @@ PHP_CRYPTO_METHOD(Hash, __callStatic)
 		return;
 	}
 
-	argc = PHPC_HASH_NUM_ELEMENTS(Z_ARRVAL_P(args));
+	argc = zend_hash_num_elements(Z_ARRVAL_P(args));
 	if (argc > 1) {
 		php_crypto_error_ex(PHP_CRYPTO_ERROR_ARGS(Hash, STATIC_METHOD_TOO_MANY_ARGS), algorithm);
 		RETURN_FALSE;
@@ -536,12 +535,16 @@ PHP_CRYPTO_METHOD(Hash, __callStatic)
 	PHP_CRYPTO_HASH_ALG(intern) = digest;
 
 	if (argc == 1) {
-		PHPC_HASH_INTERNAL_POINTER_RESET(Z_ARRVAL_P(args));
-		PHPC_HASH_GET_CURRENT_DATA(Z_ARRVAL_P(args), ppv_arg);
-		convert_to_string_ex(ppv_arg);
-		PHPC_PVAL_TO_PZVAL(ppv_arg, pz_arg);
-		if (php_crypto_hash_update(intern,
-				Z_STRVAL_P(pz_arg), Z_STRLEN_P(pz_arg)) == FAILURE) {
+		HashPosition pos;
+		zend_string *data;
+		int rc;
+
+		zend_hash_internal_pointer_reset_ex(Z_ARRVAL_P(args), &pos);
+		data = zval_get_string(zend_hash_get_current_data_ex(Z_ARRVAL_P(args), &pos));
+		rc = php_crypto_hash_update(intern, ZSTR_VAL(data), ZSTR_LEN(data));
+		zend_string_release(data);
+		if (rc == FAILURE) {
+			zval_ptr_dtor(return_value);
 			RETURN_NULL();
 		}
 	}
@@ -554,7 +557,7 @@ PHP_CRYPTO_METHOD(Hash, __construct)
 {
 	php_crypto_hash_object *intern;
 	char *algorithm, *algorithm_uc;
-	phpc_str_size_t algorithm_len;
+	size_t algorithm_len;
 	const EVP_MD *digest;
 
 	if (zend_parse_parameters(ZEND_NUM_ARGS(), "s",
@@ -595,7 +598,7 @@ PHP_CRYPTO_METHOD(Hash, update)
 {
 	php_crypto_hash_object *intern;
 	char *data;
-	phpc_str_size_t data_len;
+	size_t data_len;
 
 	if (zend_parse_parameters(ZEND_NUM_ARGS(), "s", &data, &data_len) == FAILURE) {
 		return;
@@ -691,7 +694,7 @@ PHP_CRYPTO_METHOD(MAC, __construct)
 {
 	php_crypto_hash_object *intern;
 	char *algorithm, *algorithm_uc, *key;
-	phpc_str_size_t algorithm_len, key_len;
+	size_t algorithm_len, key_len;
 	int key_len_int;
 
 	if (zend_parse_parameters(ZEND_NUM_ARGS(), "ss",

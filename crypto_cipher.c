@@ -14,13 +14,12 @@
   +----------------------------------------------------------------------+
 */
 
-#define PHPC_SMART_CSTR_INCLUDE 1
-
 #include "php.h"
 #include "php_crypto.h"
 #include "php_crypto_cipher.h"
 #include "php_crypto_object.h"
 #include "zend_exceptions.h"
+#include "zend_smart_string.h"
 
 #include <openssl/evp.h>
 
@@ -321,7 +320,7 @@ static const zend_function_entry php_crypto_cipher_object_methods[] = {
 		arginfo_crypto_cipher_set_aad,
 		ZEND_ACC_PUBLIC
 	)
-	PHPC_FE_END
+	PHP_FE_END
 };
 
 /* cipher modes lookup table */
@@ -472,7 +471,7 @@ PHP_MINIT_FUNCTION(crypto_cipher)
 
 /* {{{ php_crypto_get_algorithm_object_ex */
 static inline void php_crypto_cipher_set_algorithm_name(zval *object,
-		char *algorithm, phpc_str_size_t algorithm_len)
+		char *algorithm, size_t algorithm_len)
 {
 	php_crypto_str_toupper(algorithm, algorithm_len);
 	zend_update_property_stringl(php_crypto_cipher_ce, PHP_CRYPTO_OBJ_FOR_PROP(object),
@@ -482,7 +481,7 @@ static inline void php_crypto_cipher_set_algorithm_name(zval *object,
 
 /* {{{ php_crypto_get_cipher_algorithm */
 PHP_CRYPTO_API const EVP_CIPHER *php_crypto_get_cipher_algorithm(
-		char *algorithm, phpc_str_size_t algorithm_len)
+		char *algorithm, size_t algorithm_len)
 {
 	const EVP_CIPHER *cipher;
 
@@ -502,11 +501,11 @@ PHP_CRYPTO_API const EVP_CIPHER *php_crypto_get_cipher_algorithm(
 
 /* {{{ php_crypto_get_cipher_algorithm_from_params_ex */
 static const EVP_CIPHER *php_crypto_get_cipher_algorithm_from_params_ex(
-		zval *object, char *algorithm, phpc_str_size_t algorithm_len, zval *pz_mode,
+		zval *object, char *algorithm, size_t algorithm_len, zval *pz_mode,
 		zval *pz_key_size, bool is_static)
 {
 	const EVP_CIPHER *cipher;
-	phpc_smart_cstr alg_buf = {0};
+	smart_string alg_buf = {0};
 
 	/* if mode is not set, then it is already contained in the algorithm string */
 	if (!pz_mode || Z_TYPE_P(pz_mode) == IS_NULL) {
@@ -525,17 +524,17 @@ static const EVP_CIPHER *php_crypto_get_cipher_algorithm_from_params_ex(
 		return cipher;
 	}
 
-	phpc_smart_cstr_appendl(&alg_buf, algorithm, algorithm_len);
-	phpc_smart_cstr_appendc(&alg_buf, '-');
+	smart_string_appendl(&alg_buf, algorithm, algorithm_len);
+	smart_string_appendc(&alg_buf, '-');
 
 	/* copy key size if available */
 	if (pz_key_size && Z_TYPE_P(pz_key_size) != IS_NULL) {
 		if (Z_TYPE_P(pz_key_size) == IS_STRING) {
-			phpc_smart_cstr_appendl(&alg_buf, Z_STRVAL_P(pz_key_size), Z_STRLEN_P(pz_key_size));
+			smart_string_appendl(&alg_buf, Z_STRVAL_P(pz_key_size), Z_STRLEN_P(pz_key_size));
 		} else {
 			zend_string *key_size = zval_get_string(pz_key_size);
-			phpc_smart_cstr_appendl(&alg_buf, ZSTR_VAL(key_size), ZSTR_LEN(key_size));
-			phpc_smart_cstr_appendc(&alg_buf, '-');
+			smart_string_appendl(&alg_buf, ZSTR_VAL(key_size), ZSTR_LEN(key_size));
+			smart_string_appendc(&alg_buf, '-');
 			zend_string_release(key_size);
 		}
 	}
@@ -545,19 +544,19 @@ static const EVP_CIPHER *php_crypto_get_cipher_algorithm_from_params_ex(
 		const php_crypto_cipher_mode *mode = php_crypto_get_cipher_mode_ex(Z_LVAL_P(pz_mode));
 		if (!mode) {
 			php_crypto_error_ex(PHP_CRYPTO_ERROR_ARGS(Cipher, MODE_NOT_FOUND));
-			phpc_smart_cstr_free(&alg_buf);
+			smart_string_free(&alg_buf);
 			return NULL;
 		}
-		phpc_smart_cstr_appendl(&alg_buf, mode->name, PHP_CRYPTO_CIPHER_MODE_LEN);
+		smart_string_appendl(&alg_buf, mode->name, PHP_CRYPTO_CIPHER_MODE_LEN);
 	} else if (Z_TYPE_P(pz_mode) == IS_STRING) {
-		phpc_smart_cstr_appendl(&alg_buf, Z_STRVAL_P(pz_mode), Z_STRLEN_P(pz_mode));
+		smart_string_appendl(&alg_buf, Z_STRVAL_P(pz_mode), Z_STRLEN_P(pz_mode));
 	} else {
 		zend_string *mode_str = zval_get_string(pz_mode);
-		phpc_smart_cstr_appendl(&alg_buf, ZSTR_VAL(mode_str), ZSTR_LEN(mode_str));
+		smart_string_appendl(&alg_buf, ZSTR_VAL(mode_str), ZSTR_LEN(mode_str));
 		zend_string_release(mode_str);
 	}
 
-	phpc_smart_cstr_0(&alg_buf);
+	smart_string_0(&alg_buf);
 	cipher = php_crypto_get_cipher_algorithm(alg_buf.c, alg_buf.len);
 	if (!cipher) {
 		if (is_static) {
@@ -568,14 +567,14 @@ static const EVP_CIPHER *php_crypto_get_cipher_algorithm_from_params_ex(
 	} else if (object) {
 		php_crypto_cipher_set_algorithm_name(object, alg_buf.c, alg_buf.len);
 	}
-	phpc_smart_cstr_free(&alg_buf);
+	smart_string_free(&alg_buf);
 	return cipher;
 }
 /* }}} */
 
 /* {{{ php_crypto_get_cipher_algorithm_from_params */
 PHP_CRYPTO_API const EVP_CIPHER *php_crypto_get_cipher_algorithm_from_params(
-		char *algorithm, phpc_str_size_t algorithm_len, zval *pz_mode, zval *pz_key_size)
+		char *algorithm, size_t algorithm_len, zval *pz_mode, zval *pz_key_size)
 {
 	return php_crypto_get_cipher_algorithm_from_params_ex(
 			NULL, algorithm, algorithm_len, pz_mode, pz_key_size, 0);
@@ -584,7 +583,7 @@ PHP_CRYPTO_API const EVP_CIPHER *php_crypto_get_cipher_algorithm_from_params(
 
 /* {{{ php_crypto_set_cipher_algorithm_ex */
 static int php_crypto_set_cipher_algorithm_ex(php_crypto_cipher_object *intern,
-		char *algorithm, phpc_str_size_t algorithm_len)
+		char *algorithm, size_t algorithm_len)
 {
 	const EVP_CIPHER *cipher = php_crypto_get_cipher_algorithm(algorithm, algorithm_len);
 	if (!cipher) {
@@ -597,7 +596,7 @@ static int php_crypto_set_cipher_algorithm_ex(php_crypto_cipher_object *intern,
 
 /* {{{ php_crypto_set_cipher_algorithm */
 static int php_crypto_set_cipher_algorithm(zval *object,
-		char *algorithm, phpc_str_size_t algorithm_len)
+		char *algorithm, size_t algorithm_len)
 {
 	php_crypto_cipher_object *intern = Z_CRYPTO_CIPHER_P(object);
 	php_crypto_cipher_set_algorithm_name(object, algorithm, algorithm_len);
@@ -607,7 +606,7 @@ static int php_crypto_set_cipher_algorithm(zval *object,
 
 /* {{{ php_crypto_set_cipher_algorithm_from_params_ex */
 static int php_crypto_set_cipher_algorithm_from_params_ex(
-		zval *object, char *algorithm, phpc_str_size_t algorithm_len,
+		zval *object, char *algorithm, size_t algorithm_len,
 		zval *pz_mode, zval *pz_key_size, bool is_static)
 {
 	php_crypto_cipher_object *intern = Z_CRYPTO_CIPHER_P(object);
@@ -625,7 +624,7 @@ static int php_crypto_set_cipher_algorithm_from_params_ex(
 
 /* {{{ php_crypto_set_cipher_algorithm_from_params */
 static int php_crypto_set_cipher_algorithm_from_params(
-		zval *object, char *algorithm, phpc_str_size_t algorithm_len,
+		zval *object, char *algorithm, size_t algorithm_len,
 		zval *pz_mode, zval *pz_key_size)
 {
 	return php_crypto_set_cipher_algorithm_from_params_ex(
@@ -709,7 +708,7 @@ static int php_crypto_cipher_check_tag_len(int tag_len)
 
 /* {{{ php_crypto_cipher_check_key_len */
 static int php_crypto_cipher_check_key_len(zval *zobject, php_crypto_cipher_object *intern,
-		phpc_str_size_t key_len)
+		size_t key_len)
 {
 	int int_key_len, alg_key_len = EVP_CIPHER_get_key_length(PHP_CRYPTO_CIPHER_ALG(intern));
 	zval rv;
@@ -727,7 +726,7 @@ static int php_crypto_cipher_check_key_len(zval *zobject, php_crypto_cipher_obje
 
 /* {{{ php_crypto_cipher_check_iv_len */
 static int php_crypto_cipher_check_iv_len(zval *zobject, php_crypto_cipher_object *intern,
-		const php_crypto_cipher_mode *mode, phpc_str_size_t iv_len)
+		const php_crypto_cipher_mode *mode, size_t iv_len)
 {
 	int int_iv_len, alg_iv_len = EVP_CIPHER_get_iv_length(PHP_CRYPTO_CIPHER_ALG(intern));
 	zval rv;
@@ -753,8 +752,8 @@ static int php_crypto_cipher_check_iv_len(zval *zobject, php_crypto_cipher_objec
 
 /* {{{ php_crypto_cipher_init_ex */
 static php_crypto_cipher_object *php_crypto_cipher_init_ex(
-		zval *zobject, char *key, phpc_str_size_t key_len,
-		char *iv, phpc_str_size_t iv_len, int enc)
+		zval *zobject, char *key, size_t key_len,
+		char *iv, size_t iv_len, int enc)
 {
 	const php_crypto_cipher_mode *mode;
 	php_crypto_cipher_object *intern = Z_CRYPTO_CIPHER_P(zobject);
@@ -818,7 +817,7 @@ static php_crypto_cipher_object *php_crypto_cipher_init_ex(
 static inline void php_crypto_cipher_init(INTERNAL_FUNCTION_PARAMETERS, int enc)
 {
 	char *key, *iv = NULL;
-	phpc_str_size_t key_len, iv_len = 0;
+	size_t key_len, iv_len = 0;
 
 	if (zend_parse_parameters(ZEND_NUM_ARGS(), "s|s",
 			&key, &key_len, &iv, &iv_len) == FAILURE) {
@@ -903,9 +902,9 @@ static int php_crypto_cipher_auth_init(
 static inline void php_crypto_cipher_update(INTERNAL_FUNCTION_PARAMETERS, int enc)
 {
 	php_crypto_cipher_object *intern;
-	PHPC_STR_DECLARE(out);
+	zend_string *out;
 	char *data;
-	phpc_str_size_t data_str_size;
+	size_t data_str_size;
 	int out_len, update_len, data_len;
 
 	if (zend_parse_parameters(ZEND_NUM_ARGS(), "s", &data, &data_str_size) == FAILURE) {
@@ -936,11 +935,11 @@ static inline void php_crypto_cipher_update(INTERNAL_FUNCTION_PARAMETERS, int en
 
 	out_len = data_len + EVP_CIPHER_get_block_size(PHP_CRYPTO_CIPHER_ALG(intern));
 	update_len = out_len;
-	PHPC_STR_ALLOC(out, out_len);
+	out = zend_string_alloc(out_len, 0);
 
 	/* update encryption context */
 	if (!EVP_CipherUpdate(PHP_CRYPTO_CIPHER_CTX(intern),
-			(unsigned char *) PHPC_STR_VAL(out), &update_len,
+			(unsigned char *) ZSTR_VAL(out), &update_len,
 			(unsigned char *) data, data_len)) {
 		/* get mode info */
 		const php_crypto_cipher_mode *mode = php_crypto_get_cipher_mode_ex(
@@ -951,15 +950,15 @@ static inline void php_crypto_cipher_update(INTERNAL_FUNCTION_PARAMETERS, int en
 		} else {
 			php_crypto_error(PHP_CRYPTO_ERROR_ARGS(Cipher, UPDATE_FAILED));
 		}
-		PHPC_STR_RELEASE(out);
+		zend_string_release(out);
 		RETURN_FALSE;
 	}
 	PHP_CRYPTO_CIPHER_SET_STATUS(intern, enc, UPDATE);
 	if (out_len > update_len) {
-		PHPC_STR_REALLOC(out, update_len);
+		out = zend_string_realloc(out, update_len, 0);
 	}
-	PHPC_STR_VAL(out)[update_len] = 0;
-	PHPC_STR_RETURN(out);
+	ZSTR_VAL(out)[update_len] = 0;
+	RETURN_STR(out);
 }
 /* }}} */
 
@@ -967,7 +966,7 @@ static inline void php_crypto_cipher_update(INTERNAL_FUNCTION_PARAMETERS, int en
 static inline void php_crypto_cipher_finish(INTERNAL_FUNCTION_PARAMETERS, int enc)
 {
 	php_crypto_cipher_object *intern;
-	PHPC_STR_DECLARE(out);
+	zend_string *out;
 	const php_crypto_cipher_mode *mode;
 	int out_len, final_len = 0;
 
@@ -987,28 +986,28 @@ static inline void php_crypto_cipher_finish(INTERNAL_FUNCTION_PARAMETERS, int en
 	}
 
 	out_len = EVP_CIPHER_get_block_size(PHP_CRYPTO_CIPHER_ALG(intern));
-	PHPC_STR_ALLOC(out, out_len);
+	out = zend_string_alloc(out_len, 0);
 
 	/* get mode info */
 	mode = php_crypto_get_cipher_mode_ex(PHP_CRYPTO_CIPHER_MODE_VALUE(intern));
 
 	/* finalize cipher context */
 	if ((enc || !mode->auth_inlen_init) && !EVP_CipherFinal_ex(PHP_CRYPTO_CIPHER_CTX(intern),
-			(unsigned char *) PHPC_STR_VAL(out), &final_len)) {
+			(unsigned char *) ZSTR_VAL(out), &final_len)) {
 		if (!enc && mode->auth_enc) {
 			php_crypto_error(PHP_CRYPTO_ERROR_ARGS(Cipher, TAG_VERIFY_FAILED));
 		} else {
 			php_crypto_error(PHP_CRYPTO_ERROR_ARGS(Cipher, FINISH_FAILED));
 		}
-		PHPC_STR_RELEASE(out);
+		zend_string_release(out);
 		RETURN_FALSE;
 	}
 	PHP_CRYPTO_CIPHER_SET_STATUS(intern, enc, FINAL);
 	if (out_len > final_len) {
-		PHPC_STR_REALLOC(out, final_len);
+		out = zend_string_realloc(out, final_len, 0);
 	}
-	PHPC_STR_VAL(out)[final_len] = 0;
-	PHPC_STR_RETURN(out);
+	ZSTR_VAL(out)[final_len] = 0;
+	RETURN_STR(out);
 }
 /* }}} */
 
@@ -1016,10 +1015,10 @@ static inline void php_crypto_cipher_finish(INTERNAL_FUNCTION_PARAMETERS, int en
 static inline void php_crypto_cipher_crypt(INTERNAL_FUNCTION_PARAMETERS, int enc)
 {
 	php_crypto_cipher_object *intern;
-	PHPC_STR_DECLARE(out);
+	zend_string *out;
 	const php_crypto_cipher_mode *mode;
 	char *data, *key, *iv = NULL;
-	phpc_str_size_t data_str_size, key_len, iv_len = 0;
+	size_t data_str_size, key_len, iv_len = 0;
 	int data_len, update_len, out_len, final_len = 0;
 
 	if (zend_parse_parameters(ZEND_NUM_ARGS(), "ss|s",
@@ -1043,43 +1042,43 @@ static inline void php_crypto_cipher_crypt(INTERNAL_FUNCTION_PARAMETERS, int enc
 	}
 
 	out_len = data_len + EVP_CIPHER_get_block_size(PHP_CRYPTO_CIPHER_ALG(intern));
-	PHPC_STR_ALLOC(out, out_len);
+	out = zend_string_alloc(out_len, 0);
 
 	/* get mode info */
 	mode = php_crypto_get_cipher_mode_ex(PHP_CRYPTO_CIPHER_MODE_VALUE(intern));
 
 	/* update encryption context */
 	if (!EVP_CipherUpdate(PHP_CRYPTO_CIPHER_CTX(intern),
-			(unsigned char *) PHPC_STR_VAL(out), &update_len,
+			(unsigned char *) ZSTR_VAL(out), &update_len,
 			(unsigned char *) data, data_len)) {
 		if (!enc && mode->auth_inlen_init) {
 			php_crypto_error(PHP_CRYPTO_ERROR_ARGS(Cipher, TAG_VERIFY_FAILED));
 		} else {
 			php_crypto_error(PHP_CRYPTO_ERROR_ARGS(Cipher, UPDATE_FAILED));
 		}
-		PHPC_STR_RELEASE(out);
+		zend_string_release(out);
 		RETURN_FALSE;
 	}
 
 	/* finalize cipher context */
 	if ((enc || !mode->auth_inlen_init) && !EVP_CipherFinal_ex(PHP_CRYPTO_CIPHER_CTX(intern),
-			(unsigned char *) (PHPC_STR_VAL(out) + update_len), &final_len)) {
+			(unsigned char *) (ZSTR_VAL(out) + update_len), &final_len)) {
 		if (!enc && mode->auth_enc) {
 			php_crypto_error(PHP_CRYPTO_ERROR_ARGS(Cipher, TAG_VERIFY_FAILED));
 		} else {
 			php_crypto_error(PHP_CRYPTO_ERROR_ARGS(Cipher, FINISH_FAILED));
 		}
-		PHPC_STR_RELEASE(out);
+		zend_string_release(out);
 		RETURN_FALSE;
 	}
 	PHP_CRYPTO_CIPHER_SET_STATUS(intern, enc, FINAL);
 
 	final_len += update_len;
 	if (out_len > final_len) {
-		PHPC_STR_REALLOC(out, final_len);
+		out = zend_string_realloc(out, final_len, 0);
 	}
-	PHPC_STR_VAL(out)[final_len] = 0;
-	PHPC_STR_RETURN(out);
+	ZSTR_VAL(out)[final_len] = 0;
+	RETURN_STR(out);
 }
 /* }}} */
 
@@ -1098,7 +1097,7 @@ PHP_CRYPTO_METHOD(Cipher, getAlgorithms)
 PHP_CRYPTO_METHOD(Cipher, hasAlgorithm)
 {
 	char *algorithm;
-	phpc_str_size_t algorithm_len;
+	size_t algorithm_len;
 
 	if (zend_parse_parameters(ZEND_NUM_ARGS(), "s",
 			&algorithm, &algorithm_len) == FAILURE) {
@@ -1117,7 +1116,7 @@ PHP_CRYPTO_METHOD(Cipher, hasAlgorithm)
 	Finds out whether the cipher mode is defined */
 PHP_CRYPTO_METHOD(Cipher, hasMode)
 {
-	phpc_long_t mode;
+	zend_long mode;
 
 	if (zend_parse_parameters(ZEND_NUM_ARGS(), "l", &mode) == FAILURE) {
 		return;
@@ -1133,16 +1132,16 @@ PHP_CRYPTO_METHOD(Cipher, __callStatic)
 {
 	char *algorithm;
 	int argc;
-	phpc_str_size_t algorithm_len;
-	phpc_val *ppv_mode;
-	zval *pz_mode, *pz_key_size, *args;
+	size_t algorithm_len;
+	zval *pz_mode, *pz_key_size = NULL, *args;
+	HashPosition pos;
 
 	if (zend_parse_parameters(ZEND_NUM_ARGS(), "sa",
 			&algorithm, &algorithm_len, &args) == FAILURE) {
 		return;
 	}
 
-	argc = PHPC_HASH_NUM_ELEMENTS(Z_ARRVAL_P(args));
+	argc = zend_hash_num_elements(Z_ARRVAL_P(args));
 	if (argc > 2) {
 		php_crypto_error_ex(PHP_CRYPTO_ERROR_ARGS(Cipher, STATIC_METHOD_TOO_MANY_ARGS), algorithm);
 		return;
@@ -1158,16 +1157,11 @@ PHP_CRYPTO_METHOD(Cipher, __callStatic)
 		return;
 	}
 
-	PHPC_HASH_INTERNAL_POINTER_RESET(Z_ARRVAL_P(args));
-	PHPC_HASH_GET_CURRENT_DATA(Z_ARRVAL_P(args), ppv_mode);
-	PHPC_PVAL_TO_PZVAL(ppv_mode, pz_mode);
-	if (argc == 1) {
-		pz_key_size = NULL;
-	} else {
-		phpc_val *ppv_key_size;
-		PHPC_HASH_MOVE_FORWARD(Z_ARRVAL_P(args));
-		PHPC_HASH_GET_CURRENT_DATA(Z_ARRVAL_P(args), ppv_key_size);
-		PHPC_PVAL_TO_PZVAL(ppv_key_size, pz_key_size);
+	zend_hash_internal_pointer_reset_ex(Z_ARRVAL_P(args), &pos);
+	pz_mode = zend_hash_get_current_data_ex(Z_ARRVAL_P(args), &pos);
+	if (argc == 2) {
+		zend_hash_move_forward_ex(Z_ARRVAL_P(args), &pos);
+		pz_key_size = zend_hash_get_current_data_ex(Z_ARRVAL_P(args), &pos);
 	}
 	php_crypto_set_cipher_algorithm_from_params_ex(
 			return_value, algorithm, algorithm_len, pz_mode, pz_key_size, 1);
@@ -1179,7 +1173,7 @@ PHP_CRYPTO_METHOD(Cipher, __callStatic)
 PHP_CRYPTO_METHOD(Cipher, __construct)
 {
 	char *algorithm, *algorithm_uc;
-	phpc_str_size_t algorithm_len;
+	size_t algorithm_len;
 	zval *mode = NULL, *key_size = NULL;
 
 	if (zend_parse_parameters(ZEND_NUM_ARGS(), "s|zz",
@@ -1325,7 +1319,7 @@ PHP_CRYPTO_METHOD(Cipher, getTag)
 {
 	php_crypto_cipher_object *intern;
 	const php_crypto_cipher_mode *mode;
-	PHPC_STR_DECLARE(tag);
+	zend_string *tag;
 	int tag_len;
 
 	if (zend_parse_parameters_none() == FAILURE) {
@@ -1344,16 +1338,16 @@ PHP_CRYPTO_METHOD(Cipher, getTag)
 	}
 
 	tag_len = PHP_CRYPTO_CIPHER_TAG_LEN(intern);
-	PHPC_STR_ALLOC(tag, tag_len);
-	PHPC_STR_VAL(tag)[tag_len] = 0;
+	tag = zend_string_alloc(tag_len, 0);
+	ZSTR_VAL(tag)[tag_len] = 0;
 
 	if (!EVP_CIPHER_CTX_ctrl(PHP_CRYPTO_CIPHER_CTX(intern),
-			mode->auth_get_tag_flag, tag_len, PHPC_STR_VAL(tag))) {
+			mode->auth_get_tag_flag, tag_len, ZSTR_VAL(tag))) {
 		php_crypto_error(PHP_CRYPTO_ERROR_ARGS(Cipher, TAG_GETTER_FAILED));
 		RETURN_FALSE;
 	}
 
-	PHPC_STR_RETURN(tag);
+	RETURN_STR(tag);
 }
 /* }}} */
 
@@ -1364,7 +1358,7 @@ PHP_CRYPTO_METHOD(Cipher, setTag)
 	php_crypto_cipher_object *intern;
 	const php_crypto_cipher_mode *mode;
 	char *tag;
-	phpc_str_size_t tag_str_size;
+	size_t tag_str_size;
 	int tag_len;
 
 	if (zend_parse_parameters(ZEND_NUM_ARGS(), "s", &tag, &tag_str_size) == FAILURE) {
@@ -1405,7 +1399,7 @@ PHP_CRYPTO_METHOD(Cipher, setTagLength)
 {
 	php_crypto_cipher_object *intern;
 	const php_crypto_cipher_mode *mode;
-	phpc_long_t tag_len_long;
+	zend_long tag_len_long;
 	int tag_len;
 
 	if (zend_parse_parameters(ZEND_NUM_ARGS(), "l", &tag_len_long) == FAILURE) {
@@ -1439,7 +1433,7 @@ PHP_CRYPTO_METHOD(Cipher, setAAD)
 {
 	php_crypto_cipher_object *intern;
 	char *aad;
-	phpc_str_size_t aad_str_size;
+	size_t aad_str_size;
 	int aad_len;
 
 	if (zend_parse_parameters(ZEND_NUM_ARGS(), "s", &aad, &aad_str_size) == FAILURE) {

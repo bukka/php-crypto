@@ -91,7 +91,7 @@ static const zend_function_entry php_crypto_rand_object_methods[] = {
 		arginfo_crypto_rand_write_file,
 		ZEND_ACC_STATIC|ZEND_ACC_PUBLIC
 	)
-	PHPC_FE_END
+	PHP_FE_END
 };
 
 /* class entry */
@@ -121,9 +121,9 @@ PHP_MINIT_FUNCTION(crypto_rand)
 	Generates pseudo random bytes */
 PHP_CRYPTO_METHOD(Rand, generate)
 {
-	phpc_long_t num_long;
+	zend_long num_long;
 	int num;
-	PHPC_STR_DECLARE(buf);
+	zend_string *buf;
 	zval *zstrong_result = NULL;
 	bool must_be_strong = 1;
 
@@ -138,18 +138,18 @@ PHP_CRYPTO_METHOD(Rand, generate)
 	}
 
 
-	PHPC_STR_ALLOC(buf, num);
+	buf = zend_string_alloc(num, 0);
 
-	if (!RAND_bytes((unsigned char *) PHPC_STR_VAL(buf), num)) {
+	if (!RAND_bytes((unsigned char *) ZSTR_VAL(buf), num)) {
 		php_crypto_error(PHP_CRYPTO_ERROR_ARGS(Rand, GENERATE_PREDICTABLE));
-		PHPC_STR_RELEASE(buf);
+		zend_string_release(buf);
 		RETURN_FALSE;
 	}
 	if (zstrong_result) {
 		ZVAL_BOOL(zstrong_result, 1);
 	}
-	PHPC_STR_VAL(buf)[num] = '\0';
-	PHPC_STR_RETURN(buf);
+	ZSTR_VAL(buf)[num] = '\0';
+	RETURN_STR(buf);
 }
 /* }}} */
 
@@ -159,7 +159,7 @@ PHP_CRYPTO_METHOD(Rand, generate)
 PHP_CRYPTO_METHOD(Rand, seed)
 {
 	char *buf;
-	phpc_str_size_t buf_str_size;
+	size_t buf_str_size;
 	int buf_len;
 	double entropy;
 
@@ -200,11 +200,11 @@ PHP_CRYPTO_METHOD(Rand, cleanup)
 PHP_CRYPTO_METHOD(Rand, loadFile)
 {
 	char *path;
-	phpc_str_size_t path_len;
-	phpc_long_t max_bytes_len = -1;
+	size_t path_len;
+	zend_long max_bytes_len = -1;
 	int max_bytes;
 
-	if (zend_parse_parameters(ZEND_NUM_ARGS(), PHPC_PATH_ZPP_FLAG"|l",
+	if (zend_parse_parameters(ZEND_NUM_ARGS(), "p|l",
 			&path, &path_len, &max_bytes_len) == FAILURE) {
 		return;
 	}
@@ -230,10 +230,10 @@ PHP_CRYPTO_METHOD(Rand, loadFile)
 PHP_CRYPTO_METHOD(Rand, writeFile)
 {
 	char *path;
-	phpc_str_size_t path_len;
+	size_t path_len;
 	int bytes_written;
 
-	if (zend_parse_parameters(ZEND_NUM_ARGS(), PHPC_PATH_ZPP_FLAG,
+	if (zend_parse_parameters(ZEND_NUM_ARGS(), "p",
 			&path, &path_len) == FAILURE) {
 		return;
 	}
@@ -243,7 +243,7 @@ PHP_CRYPTO_METHOD(Rand, writeFile)
 		php_crypto_error(PHP_CRYPTO_ERROR_ARGS(Rand, FILE_WRITE_PREDICTABLE));
 		RETURN_FALSE;
 	} else {
-		RETURN_LONG((phpc_long_t) bytes_written);
+		RETURN_LONG((zend_long) bytes_written);
 	}
 }
 /* }}} */

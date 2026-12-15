@@ -29,8 +29,6 @@ jobs:
         zts: [enable, disable]
     steps:
       - uses: actions/checkout@v4
-        with:
-          submodules: true
 
       - name: Restore PHP build cache
         uses: actions/cache@v3

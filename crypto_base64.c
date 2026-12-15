@@ -92,7 +92,7 @@ static const zend_function_entry php_crypto_base64_object_methods[] = {
 		arginfo_crypto_base64_no_args,
 		ZEND_ACC_PUBLIC
 	)
-	PHPC_FE_END
+	PHP_FE_END
 };
 
 /* class entry */
@@ -181,7 +181,7 @@ static inline void php_crypto_base64_encode_init(EVP_ENCODE_CTX *ctx)
 /* {{{ php_crypto_base64_encode_update */
 static inline int php_crypto_base64_encode_update(
 		EVP_ENCODE_CTX *ctx, char *out, int *outl,
-		const char *in, phpc_str_size_t in_len)
+		const char *in, size_t in_len)
 {
 	int inl;
 
@@ -217,7 +217,7 @@ static inline void php_crypto_base64_decode_init(EVP_ENCODE_CTX *ctx)
 /* {{{ php_crypto_base64_decode_update */
 static inline int php_crypto_base64_decode_update(
 		EVP_ENCODE_CTX *ctx, char *out, int *outl,
-		const char *in, phpc_str_size_t in_len)
+		const char *in, size_t in_len)
 {
 	int inl, rc;
 
@@ -252,9 +252,9 @@ static inline void php_crypto_base64_decode_finish(EVP_ENCODE_CTX *ctx,
 PHP_CRYPTO_METHOD(Base64, encode)
 {
 	char *in;
-	phpc_str_size_t in_len;
+	size_t in_len;
 	int real_len, final_len, update_len;
-	PHPC_STR_DECLARE(out);
+	zend_string *out;
 	EVP_ENCODE_CTX *ctx;
 
 	if (zend_parse_parameters(ZEND_NUM_ARGS(), "s", &in, &in_len) == FAILURE) {
@@ -264,21 +264,21 @@ PHP_CRYPTO_METHOD(Base64, encode)
 	ctx = EVP_ENCODE_CTX_new();
 	php_crypto_base64_encode_init(ctx);
 	real_len = EVP_ENCODE_LENGTH(in_len);
-	PHPC_STR_ALLOC(out, real_len);
+	out = zend_string_alloc(real_len, 0);
 	if (php_crypto_base64_encode_update(
-			ctx, PHPC_STR_VAL(out), &update_len, in, in_len) == FAILURE) {
-		PHPC_STR_RELEASE(out);
+			ctx, ZSTR_VAL(out), &update_len, in, in_len) == FAILURE) {
+		zend_string_release(out);
 		EVP_ENCODE_CTX_free(ctx);
 		RETURN_NULL();
 	}
-	php_crypto_base64_encode_finish(ctx, PHPC_STR_VAL(out) + update_len, &final_len);
+	php_crypto_base64_encode_finish(ctx, ZSTR_VAL(out) + update_len, &final_len);
 	EVP_ENCODE_CTX_free(ctx);
 	final_len += update_len;
 	if (real_len > final_len) {
-		PHPC_STR_REALLOC(out, final_len);
+		out = zend_string_realloc(out, final_len, 0);
 	}
-	PHPC_STR_VAL(out)[final_len] = '\0';
-	PHPC_STR_RETURN(out);
+	ZSTR_VAL(out)[final_len] = '\0';
+	RETURN_STR(out);
 }
 
 /* {{{ proto string Crypto\Base64::decode(string $data)
@@ -286,9 +286,9 @@ PHP_CRYPTO_METHOD(Base64, encode)
 PHP_CRYPTO_METHOD(Base64, decode)
 {
 	char *in;
-	phpc_str_size_t in_len;
+	size_t in_len;
 	int real_len, update_len, final_len;
-	PHPC_STR_DECLARE(out);
+	zend_string *out;
 	EVP_ENCODE_CTX *ctx;
 
 	if (zend_parse_parameters(ZEND_NUM_ARGS(), "s", &in, &in_len) == FAILURE) {
@@ -298,21 +298,21 @@ PHP_CRYPTO_METHOD(Base64, decode)
 	ctx = EVP_ENCODE_CTX_new();
 	php_crypto_base64_decode_init(ctx);
 	real_len = EVP_DECODE_LENGTH(in_len);
-	PHPC_STR_ALLOC(out, real_len);
+	out = zend_string_alloc(real_len, 0);
 
-	if (php_crypto_base64_decode_update(ctx, PHPC_STR_VAL(out),
+	if (php_crypto_base64_decode_update(ctx, ZSTR_VAL(out),
 			&update_len, in, in_len) == FAILURE) {
 		EVP_ENCODE_CTX_free(ctx);
 		RETURN_FALSE;
 	}
-	php_crypto_base64_decode_finish(ctx, PHPC_STR_VAL(out), &final_len);
+	php_crypto_base64_decode_finish(ctx, ZSTR_VAL(out), &final_len);
 	final_len += update_len;
 	if (real_len > final_len) {
-		PHPC_STR_REALLOC(out, final_len);
+		out = zend_string_realloc(out, final_len, 0);
 	}
 	EVP_ENCODE_CTX_free(ctx);
-	PHPC_STR_VAL(out)[final_len] = '\0';
-	PHPC_STR_RETURN(out);
+	ZSTR_VAL(out)[final_len] = '\0';
+	RETURN_STR(out);
 }
 
 /* {{{ proto Crypto\Base64::__construct()
@@ -330,9 +330,9 @@ PHP_CRYPTO_METHOD(Base64, __construct)
 PHP_CRYPTO_METHOD(Base64, encodeUpdate)
 {
 	char *in;
-	phpc_str_size_t in_len;
+	size_t in_len;
 	int update_len, real_len;
-	PHPC_STR_DECLARE(out);
+	zend_string *out;
 	php_crypto_base64_object *intern;
 
 	if (zend_parse_parameters(ZEND_NUM_ARGS(), "s", &in, &in_len) == FAILURE) {
@@ -351,17 +351,17 @@ PHP_CRYPTO_METHOD(Base64, encodeUpdate)
 	}
 
 	real_len = EVP_ENCODE_LENGTH(in_len);
-	PHPC_STR_ALLOC(out, real_len);
+	out = zend_string_alloc(real_len, 0);
 	if (php_crypto_base64_encode_update(intern->ctx,
-			PHPC_STR_VAL(out), &update_len, in, in_len) == FAILURE) {
-		PHPC_STR_RELEASE(out);
+			ZSTR_VAL(out), &update_len, in, in_len) == FAILURE) {
+		zend_string_release(out);
 		RETURN_NULL();
 	}
 	if (real_len > update_len) {
-		PHPC_STR_REALLOC(out, update_len);
+		out = zend_string_realloc(out, update_len, 0);
 	}
-	PHPC_STR_VAL(out)[update_len] = '\0';
-	PHPC_STR_RETURN(out);
+	ZSTR_VAL(out)[update_len] = '\0';
+	RETURN_STR(out);
 }
 
 /* {{{ proto Crypto\Base64::encodeFinish()
@@ -388,7 +388,7 @@ PHP_CRYPTO_METHOD(Base64, encodeFinish)
 		RETURN_EMPTY_STRING();
 	}
 	out[out_len] = '\0';
-	PHPC_CSTRL_RETURN(out, out_len);
+	RETURN_STRINGL(out, out_len);
 }
 
 /* {{{ proto Crypto\Base64::decode(string $data)
@@ -397,9 +397,9 @@ PHP_CRYPTO_METHOD(Base64, encodeFinish)
 PHP_CRYPTO_METHOD(Base64, decodeUpdate)
 {
 	char *in;
-	phpc_str_size_t in_len;
+	size_t in_len;
 	int update_len, real_len;
-	PHPC_STR_DECLARE(out);
+	zend_string *out;
 	php_crypto_base64_object *intern;
 
 	if (zend_parse_parameters(ZEND_NUM_ARGS(), "s", &in, &in_len) == FAILURE) {
@@ -418,17 +418,17 @@ PHP_CRYPTO_METHOD(Base64, decodeUpdate)
 	}
 
 	real_len = EVP_DECODE_LENGTH(in_len);
-	PHPC_STR_ALLOC(out, real_len);
+	out = zend_string_alloc(real_len, 0);
 	if (php_crypto_base64_decode_update(intern->ctx,
-			PHPC_STR_VAL(out), &update_len, in, in_len) == FAILURE) {
-		PHPC_STR_RELEASE(out);
+			ZSTR_VAL(out), &update_len, in, in_len) == FAILURE) {
+		zend_string_release(out);
 		RETURN_FALSE;
 	}
 	if (real_len > update_len) {
-		PHPC_STR_REALLOC(out, update_len);
+		out = zend_string_realloc(out, update_len, 0);
 	}
-	PHPC_STR_VAL(out)[update_len] = '\0';
-	PHPC_STR_RETURN(out);
+	ZSTR_VAL(out)[update_len] = '\0';
+	RETURN_STR(out);
 }
 
 /* {{{ proto Crypto\Base64::decodeFinish()
@@ -455,5 +455,5 @@ PHP_CRYPTO_METHOD(Base64, decodeFinish)
 		RETURN_EMPTY_STRING();
 	}
 	buff[final_len] = 0;
-	PHPC_CSTRL_RETURN(buff, final_len);
+	RETURN_STRINGL(buff, final_len);
 }

@@ -76,9 +76,6 @@
     <file role="doc" name="stream_cipher_cbc.php"/>
     <file role="doc" name="stream_cipher_gcm.php"/>
    </dir>
-   <dir name="phpc">
-    <file role="src" name="phpc.h"/>
-   </dir>
    <dir name="tests">
     <file role="test" name="001.phpt"/>
     <file role="test" name="Base64___clone_basic.phpt"/>

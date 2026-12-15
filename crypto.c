@@ -124,18 +124,24 @@ PHP_MINFO_FUNCTION(crypto)
 
 /* {{{ php_crypto_str_size_to_int */
 PHP_CRYPTO_API int php_crypto_str_size_to_int(
-		phpc_str_size_t size_len, int *int_len)
+		size_t size_len, int *int_len)
 {
-	PHPC_SIZE_TO_INT_EX(size_len, *int_len, return FAILURE);
+	if (size_len > INT_MAX) {
+		return FAILURE;
+	}
+	*int_len = (int) size_len;
 	return SUCCESS;
 }
 /* }}} */
 
 /* {{{ php_crypto_long_to_int */
 PHP_CRYPTO_API int php_crypto_long_to_int(
-		phpc_long_t plv, int *lv)
+		zend_long plv, int *lv)
 {
-	PHPC_LONG_TO_INT_EX(plv, *lv, return FAILURE);
+	if (plv > INT_MAX || plv < INT_MIN) {
+		return FAILURE;
+	}
+	*lv = (int) plv;
 	return SUCCESS;
 }
 /* }}} */

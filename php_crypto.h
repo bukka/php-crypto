@@ -50,9 +50,6 @@ extern zend_module_entry crypto_module_entry;
 #error "The crypto extension requires OpenSSL 3.0 or newer"
 #endif
 
-/* PHP Compatibility layer */
-#include "phpc/phpc.h"
-
 /* Crypto version */
 #define PHP_CRYPTO_VERSION "0.3.2"
 
@@ -117,9 +114,9 @@ typedef zend_object php_crypto_handler_object;
 
 /* NUMERIC CONVERSIONS */
 PHP_CRYPTO_API int php_crypto_str_size_to_int(
-		phpc_str_size_t size_len, int *int_len);
+		size_t size_len, int *int_len);
 PHP_CRYPTO_API int php_crypto_long_to_int(
-		phpc_long_t plv, int *lv);
+		zend_long plv, int *lv);
 
 
 /* ERROR TYPES */

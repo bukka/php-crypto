@@ -41,12 +41,9 @@ where `x` is an installed minor version number and `y` bug fixing version number
 
 #### Manual Installation
 
-It's important to have a git installed as it's necessary for recursive fetch of
-[phpc](https://github.com/bukka/phpc).
-
-First clone recursively the repository
+First clone the repository
 ```
-git clone --recursive https://github.com/bukka/php-crypto.git
+git clone https://github.com/bukka/php-crypto.git
 ```
 
 Then go to the created directory and compile the extension. The PHP development

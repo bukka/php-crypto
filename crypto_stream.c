@@ -162,64 +162,32 @@ static int php_crypto_stream_auth_get_first_bio(
 }
 /* }}} */
 
-/* {{{ php_crypto_stream_create_meta_field */
-static void inline php_crypto_stream_create_meta_field(
-		char *out, const char *key, const char *value)
-{
-	char *ptr;
-	strcpy(out, key);
-	ptr = out + strlen(key);
-	memcpy(ptr,  ": ", 2);
-	strcpy(ptr + 2, value);
-}
-/* }}} */
-
-/* {{{ php_crypto_stream_auth_save_tag */
+/* {{{ php_crypto_stream_set_meta */
 static void php_crypto_stream_set_meta(php_stream *stream,
 		const char *key, const char *value)
 {
-	PHPC_STR_DECLARE(header);
-	size_t len = strlen(key) + strlen(value) + 2;
-	zval *p_wrapper;
+	zval *pz_item;
+	size_t key_len = strlen(key);
+	zend_string *header = strpprintf(0, "%s: %s", key, value);
 
-	if (PHPC_STREAM_WRAPPERDATA_ISSET(stream) && PHPC_TYPE(stream->wrapperdata) != IS_ARRAY) {
-		PHPC_STREAM_WRAPPERDATA_UNSET(stream);
-	}
-	if (PHPC_STREAM_WRAPPERDATA_ISSET(stream)) {
-		phpc_val *ppv_wrapperdata_item;
-
-		PHPC_HASH_FOREACH_VAL(PHPC_ARRVAL(stream->wrapperdata), ppv_wrapperdata_item) {
-			if (PHPC_TYPE_P(ppv_wrapperdata_item) == IS_STRING &&
-				(size_t) PHPC_STRLEN_P(ppv_wrapperdata_item) > strlen(key) &&
-				!strncmp(PHPC_STRVAL_P(ppv_wrapperdata_item), key, strlen(key))
-			) {
-				if (len != (size_t) PHPC_STRLEN_P(ppv_wrapperdata_item)) {
-					PHPC_STR_DECLARE(item);
-
-					PHPC_STR_INIT(item,
-							PHPC_STRVAL_P(ppv_wrapperdata_item),
-							PHPC_STRLEN_P(ppv_wrapperdata_item));
-					zval_ptr_dtor(ppv_wrapperdata_item);
-					PHPC_VAL_STR(*ppv_wrapperdata_item, item);
-				}
-				php_crypto_stream_create_meta_field(
-						PHPC_STRVAL_P(ppv_wrapperdata_item), key, value);
-				return;
-			}
-
-		} PHPC_HASH_FOREACH_END();
-
-		PHPC_VAL_TO_PZVAL(stream->wrapperdata, p_wrapper);
+	if (Z_TYPE(stream->wrapperdata) != IS_ARRAY) {
+		zval_ptr_dtor(&stream->wrapperdata);
+		array_init(&stream->wrapperdata);
 	} else {
-		PHPC_STREAM_WRAPPERDATA_ALLOC(stream);
-		PHPC_VAL_TO_PZVAL(stream->wrapperdata, p_wrapper);
-		PHPC_ARRAY_INIT(p_wrapper);
+		/* the array might be already shared with the result of stream_get_meta_data */
+		SEPARATE_ARRAY(&stream->wrapperdata);
 	}
 
-	PHPC_STR_ALLOC(header, len);
-	php_crypto_stream_create_meta_field(PHPC_STR_VAL(header), key, value);
-	PHPC_ARRAY_ADD_NEXT_INDEX_STR(p_wrapper, header);
+	ZEND_HASH_FOREACH_VAL(Z_ARRVAL(stream->wrapperdata), pz_item) {
+		if (Z_TYPE_P(pz_item) == IS_STRING && Z_STRLEN_P(pz_item) > key_len &&
+				!strncmp(Z_STRVAL_P(pz_item), key, key_len)) {
+			zval_ptr_dtor(pz_item);
+			ZVAL_STR(pz_item, header);
+			return;
+		}
+	} ZEND_HASH_FOREACH_END();
 
+	add_next_index_str(&stream->wrapperdata, header);
 }
 /* }}} */
 
@@ -315,7 +283,7 @@ static int php_crypto_stream_flush(php_stream *stream)
 
 /* {{{ php_crypto_stream_seek */
 static int php_crypto_stream_seek(php_stream *stream,
-		phpc_off_t offset, int whence, phpc_off_t *newoffset)
+		zend_off_t offset, int whence, zend_off_t *newoffset)
 {
 	int ret;
 	php_crypto_stream_data *data;
@@ -333,7 +301,7 @@ static int php_crypto_stream_seek(php_stream *stream,
 
 	data = (php_crypto_stream_data *) stream->abstract;
 	ret = BIO_seek(data->bio, offset);
-	*newoffset = (phpc_off_t) BIO_tell(data->bio);
+	*newoffset = (zend_off_t) BIO_tell(data->bio);
 	return ret;
 }
 /* }}} */
@@ -351,11 +319,11 @@ php_stream_ops  php_crypto_stream_ops = {
 
 /* {{{ php_crypto_stream_set_cipher */
 static int php_crypto_stream_set_cipher(php_crypto_stream_data *data,
-		phpc_val *ppv_cipher)
+		zval *pz_cipher)
 {
-	phpc_val *ppv_action, *ppv_alg, *ppv_mode;
-	phpc_val *ppv_key_size, *ppv_key, *ppv_iv, *ppv_tag, *ppv_aad;
-	zval *pz_mode, *pz_key_size;
+	HashTable *cipher_options;
+	zval *pz_action, *pz_alg, *pz_mode, *pz_key_size;
+	zval *pz_key, *pz_iv, *pz_tag, *pz_aad;
 	BIO *cipher_bio;
 	const EVP_CIPHER *cipher;
 	EVP_CIPHER_CTX *cipher_ctx;
@@ -363,49 +331,38 @@ static int php_crypto_stream_set_cipher(php_crypto_stream_data *data,
 	unsigned char *aad;
 	int enc = 1, aad_len;
 
-	if (PHPC_TYPE_P(ppv_cipher) != IS_ARRAY) {
+	if (Z_TYPE_P(pz_cipher) != IS_ARRAY) {
 		php_crypto_error(PHP_CRYPTO_STREAM_ERROR_ARGS(CIPHER_CONTEXT_TYPE_INVALID));
 		return FAILURE;
 	}
+	cipher_options = Z_ARRVAL_P(pz_cipher);
 
-	if (!PHPC_HASH_CSTR_FIND_IN_COND(PHPC_ARRVAL_P(ppv_cipher), "action", ppv_action)) {
+	pz_action = zend_hash_str_find(cipher_options, ZEND_STRL("action"));
+	if (!pz_action) {
 		php_crypto_error(PHP_CRYPTO_STREAM_ERROR_ARGS(CIPHER_ACTION_NOT_SUPPLIED));
 		return FAILURE;
 	}
-	if (PHPC_TYPE_P(ppv_action) != IS_STRING ||
-			!(strncmp(PHPC_STRVAL_P(ppv_action), "encrypt", sizeof("encrypt") - 1) == 0 ||
-			 (enc = strncmp(PHPC_STRVAL_P(ppv_action),  "decrypt", sizeof("decrypt") - 1)) == 0)) {
+	if (Z_TYPE_P(pz_action) != IS_STRING ||
+			!(strncmp(Z_STRVAL_P(pz_action), "encrypt", sizeof("encrypt") - 1) == 0 ||
+			 (enc = strncmp(Z_STRVAL_P(pz_action),  "decrypt", sizeof("decrypt") - 1)) == 0)) {
 		php_crypto_error(PHP_CRYPTO_STREAM_ERROR_ARGS(CIPHER_ACTION_INVALID));
 		return FAILURE;
 	}
 	data->is_encrypting = enc;
 
-	if (!PHPC_HASH_CSTR_FIND_IN_COND(PHPC_ARRVAL_P(ppv_cipher), "algorithm", ppv_alg)) {
+	pz_alg = zend_hash_str_find(cipher_options, ZEND_STRL("algorithm"));
+	if (!pz_alg) {
 		php_crypto_error(PHP_CRYPTO_STREAM_ERROR_ARGS(CIPHER_ALGORITHM_NOT_SUPPLIED));
 		return FAILURE;
 	}
-	if (PHPC_TYPE_P(ppv_alg) != IS_STRING) {
+	if (Z_TYPE_P(pz_alg) != IS_STRING) {
 		php_crypto_error(PHP_CRYPTO_STREAM_ERROR_ARGS(CIPHER_ALGORITHM_TYPE_INVALID));
 		return FAILURE;
 	}
-	if (!PHPC_HASH_CSTR_FIND_IN_COND(PHPC_ARRVAL_P(ppv_cipher), "mode", ppv_mode)) {
-		ppv_mode = NULL;
-	}
-	if (!PHPC_HASH_CSTR_FIND_IN_COND(PHPC_ARRVAL_P(ppv_cipher), "key_size", ppv_key_size)) {
-		ppv_key_size = NULL;
-	}
-	if (ppv_mode) {
-		PHPC_PVAL_TO_PZVAL(ppv_mode, pz_mode);
-	} else {
-		pz_mode = NULL;
-	}
-	if (ppv_key_size) {
-		PHPC_PVAL_TO_PZVAL(ppv_key_size, pz_key_size);
-	} else {
-		pz_key_size = NULL;
-	}
+	pz_mode = zend_hash_str_find(cipher_options, ZEND_STRL("mode"));
+	pz_key_size = zend_hash_str_find(cipher_options, ZEND_STRL("key_size"));
 	cipher = php_crypto_get_cipher_algorithm_from_params(
-			PHPC_STRVAL_P(ppv_alg), PHPC_STRLEN_P(ppv_alg), pz_mode, pz_key_size);
+			Z_STRVAL_P(pz_alg), Z_STRLEN_P(pz_alg), pz_mode, pz_key_size);
 	if (!cipher) {
 		return FAILURE;
 	}
@@ -419,35 +376,35 @@ static int php_crypto_stream_set_cipher(php_crypto_stream_data *data,
 		data->auth_enc = 1;
 	}
 
-	if (!PHPC_HASH_CSTR_FIND_IN_COND(PHPC_ARRVAL_P(ppv_cipher), "key", ppv_key)) {
+	pz_key = zend_hash_str_find(cipher_options, ZEND_STRL("key"));
+	if (!pz_key) {
 		php_crypto_error(PHP_CRYPTO_STREAM_ERROR_ARGS(CIPHER_KEY_NOT_SUPPLIED));
 		return FAILURE;
 	}
-	if (PHPC_TYPE_P(ppv_key) != IS_STRING) {
+	if (Z_TYPE_P(pz_key) != IS_STRING) {
 		php_crypto_error(PHP_CRYPTO_STREAM_ERROR_ARGS(CIPHER_KEY_TYPE_INVALID));
 		return FAILURE;
 	}
 
-	if (!PHPC_HASH_CSTR_FIND_IN_COND(PHPC_ARRVAL_P(ppv_cipher), "iv", ppv_iv)) {
+	pz_iv = zend_hash_str_find(cipher_options, ZEND_STRL("iv"));
+	if (!pz_iv) {
 		php_crypto_error(PHP_CRYPTO_STREAM_ERROR_ARGS(CIPHER_IV_NOT_SUPPLIED));
 		return FAILURE;
 	}
-	if (PHPC_TYPE_P(ppv_iv) != IS_STRING) {
+	if (Z_TYPE_P(pz_iv) != IS_STRING) {
 		php_crypto_error(PHP_CRYPTO_STREAM_ERROR_ARGS(CIPHER_IV_TYPE_INVALID));
 		return FAILURE;
 	}
 
-	if (!PHPC_HASH_CSTR_FIND_IN_COND(PHPC_ARRVAL_P(ppv_cipher), "tag", ppv_tag)) {
-		ppv_tag = NULL;
-	} else if (!mode->auth_enc) {
+	pz_tag = zend_hash_str_find(cipher_options, ZEND_STRL("tag"));
+	if (pz_tag && !mode->auth_enc) {
 		php_crypto_error(PHP_CRYPTO_STREAM_ERROR_ARGS(CIPHER_TAG_USELESS));
-	} else if (enc) {
+	} else if (pz_tag && enc) {
 		php_crypto_error(PHP_CRYPTO_STREAM_ERROR_ARGS(CIPHER_TAG_FORBIDDEN));
 		return FAILURE;
 	}
-	if (!PHPC_HASH_CSTR_FIND_IN_COND(PHPC_ARRVAL_P(ppv_cipher), "aad", ppv_aad)) {
-		ppv_aad = NULL;
-	} else if (!mode->auth_enc) {
+	pz_aad = zend_hash_str_find(cipher_options, ZEND_STRL("aad"));
+	if (pz_aad && !mode->auth_enc) {
 		php_crypto_error(PHP_CRYPTO_STREAM_ERROR_ARGS(CIPHER_AAD_USELESS));
 	}
 
@@ -459,16 +416,16 @@ static int php_crypto_stream_set_cipher(php_crypto_stream_data *data,
 	BIO_get_cipher_ctx(cipher_bio, &cipher_ctx);
 
 	/* check key length */
-	if (PHPC_STRLEN_P(ppv_key) != EVP_CIPHER_get_key_length(cipher) &&
-			!EVP_CIPHER_CTX_set_key_length(cipher_ctx, PHPC_STRLEN_P(ppv_key))) {
+	if (Z_STRLEN_P(pz_key) != EVP_CIPHER_get_key_length(cipher) &&
+			!EVP_CIPHER_CTX_set_key_length(cipher_ctx, Z_STRLEN_P(pz_key))) {
 		php_crypto_error_ex(PHP_CRYPTO_STREAM_ERROR_ARGS(CIPHER_KEY_LENGTH_INVALID),
 				EVP_CIPHER_get_key_length(cipher));
 		return FAILURE;
 	}
 	/* check iv length */
-	if (PHPC_STRLEN_P(ppv_iv) != EVP_CIPHER_get_iv_length(cipher) &&
+	if (Z_STRLEN_P(pz_iv) != EVP_CIPHER_get_iv_length(cipher) &&
 			(!mode->auth_enc || !EVP_CIPHER_CTX_ctrl(
-				cipher_ctx, mode->auth_ivlen_flag, PHPC_STRLEN_P(ppv_iv), NULL))) {
+				cipher_ctx, mode->auth_ivlen_flag, Z_STRLEN_P(pz_iv), NULL))) {
 		php_crypto_error_ex(PHP_CRYPTO_STREAM_ERROR_ARGS(CIPHER_IV_LENGTH_INVALID),
 				EVP_CIPHER_get_iv_length(cipher));
 		return FAILURE;
@@ -476,8 +433,8 @@ static int php_crypto_stream_set_cipher(php_crypto_stream_data *data,
 
 	/* initialize cipher with key and iv */
 	if (!EVP_CipherInit_ex(cipher_ctx, NULL, NULL,
-			(unsigned char *) PHPC_STRVAL_P(ppv_key),
-			(unsigned char *) PHPC_STRVAL_P(ppv_iv), enc)) {
+			(unsigned char *) Z_STRVAL_P(pz_key),
+			(unsigned char *) Z_STRVAL_P(pz_iv), enc)) {
 		php_crypto_error(PHP_CRYPTO_STREAM_ERROR_ARGS(CIPHER_INIT_FAILED));
 		return FAILURE;
 	}
@@ -487,15 +444,15 @@ static int php_crypto_stream_set_cipher(php_crypto_stream_data *data,
 	}
 
 	/* authentication tag */
-	if (ppv_tag && php_crypto_cipher_set_tag(cipher_ctx, mode,
-			(unsigned char *) PHPC_STRVAL_P(ppv_tag),
-			PHPC_STRLEN_P(ppv_tag)) == FAILURE) {
+	if (pz_tag && php_crypto_cipher_set_tag(cipher_ctx, mode,
+			(unsigned char *) Z_STRVAL_P(pz_tag),
+			Z_STRLEN_P(pz_tag)) == FAILURE) {
 		return FAILURE;
 	}
 	/* additional authentication data */
-	if (ppv_aad) {
-		aad =  (unsigned char *) PHPC_STRVAL_P(ppv_aad);
-		aad_len = PHPC_STRLEN_P(ppv_aad);
+	if (pz_aad) {
+		aad =  (unsigned char *) Z_STRVAL_P(pz_aad);
+		aad_len = Z_STRLEN_P(pz_aad);
 	} else {
 		aad = NULL;
 		aad_len = 0;
@@ -510,11 +467,11 @@ static int php_crypto_stream_set_cipher(php_crypto_stream_data *data,
 
 /* {{{ php_crypto_stream_opener */
 static php_stream *php_crypto_stream_opener(php_stream_wrapper *wrapper,
-		phpc_stream_opener_char_t *path, phpc_stream_opener_char_t *mode, int options,
-		PHPC_STR_ARG_PTR_VAL(p_opened_path), php_stream_context *context STREAMS_DC)
+		const char *path, const char *mode, int options,
+		zend_string **opened_path, php_stream_context *context STREAMS_DC)
 {
 	char *realpath;
-	phpc_val *ppv_filter;
+	zval *pz_filter;
 	php_stream *stream;
 	php_crypto_stream_data *self;
 	php_crypto_error_action initial_error_action = PHP_CRYPTO_G(error_action);
@@ -543,45 +500,44 @@ static php_stream *php_crypto_stream_opener(php_stream_wrapper *wrapper,
 	self->auth_enc = 0;
 	self->is_encrypting = 0;
 
-	if (PHPC_STREAM_CONTEXT_GET_OPTION_IN_COND(context,
-			PHP_CRYPTO_STREAM_WRAPPER_NAME, "filters", ppv_filter)) {
-		phpc_val *ppv_filter_item, *ppv_type;
+	pz_filter = php_stream_context_get_option(context, PHP_CRYPTO_STREAM_WRAPPER_NAME, "filters");
+	if (pz_filter) {
+		zval *pz_filter_item, *pz_type;
 
-		if (PHPC_TYPE_P(ppv_filter) != IS_ARRAY) {
+		if (Z_TYPE_P(pz_filter) != IS_ARRAY) {
 			php_crypto_error(PHP_CRYPTO_STREAM_ERROR_ARGS(FILTERS_CONTEXT_TYPE_INVALID));
 			goto opener_error;
 		}
-		PHPC_HASH_FOREACH_VAL(PHPC_ARRVAL_P(ppv_filter), ppv_filter_item) {
-			if (PHPC_TYPE_P(ppv_filter_item) != IS_ARRAY) {
+		ZEND_HASH_FOREACH_VAL(Z_ARRVAL_P(pz_filter), pz_filter_item) {
+			if (Z_TYPE_P(pz_filter_item) != IS_ARRAY) {
 				php_crypto_error(PHP_CRYPTO_STREAM_ERROR_ARGS(FILTERS_ITEM_CONTEXT_TYPE_INVALID));
 				goto opener_error;
 			}
-			if (!PHPC_HASH_CSTR_FIND_IN_COND(PHPC_ARRVAL_P(ppv_filter_item), "type", ppv_type)) {
+			pz_type = zend_hash_str_find(Z_ARRVAL_P(pz_filter_item), ZEND_STRL("type"));
+			if (!pz_type) {
 				php_crypto_error(PHP_CRYPTO_STREAM_ERROR_ARGS(FILTER_TYPE_NOT_SUPPLIED));
 				goto opener_error;
 			}
-			if (PHPC_TYPE_P(ppv_type) != IS_STRING) {
+			if (Z_TYPE_P(pz_type) != IS_STRING) {
 				php_crypto_error(PHP_CRYPTO_STREAM_ERROR_ARGS(FILTER_TYPE_INVALID));
 				goto opener_error;
 			}
 			/* call filter handler for supplied type */
-			if (strncmp(PHPC_STRVAL_P(ppv_type), "cipher", sizeof("cipher") - 1) == 0) {
-				if (php_crypto_stream_set_cipher(self, ppv_filter_item) == FAILURE) {
+			if (strncmp(Z_STRVAL_P(pz_type), "cipher", sizeof("cipher") - 1) == 0) {
+				if (php_crypto_stream_set_cipher(self, pz_filter_item) == FAILURE) {
 					goto opener_error;
 				}
 			} else {
 				php_crypto_error(PHP_CRYPTO_STREAM_ERROR_ARGS(FILTER_TYPE_UNKNOWN));
 				goto opener_error;
 			}
-		} PHPC_HASH_FOREACH_END();
+		} ZEND_HASH_FOREACH_END();
 	}
 
 	stream = php_stream_alloc_rel(&php_crypto_stream_ops, self, 0, mode);
 	if (stream) {
-		if (PHPC_STR_EXISTS(p_opened_path)) {
-			PHPC_STR_DECLARE(opened_path);
-			PHPC_STR_INIT(opened_path, realpath, strlen(realpath));
-			PHPC_STR_DEREF_VAL(p_opened_path) = PHPC_STR_PASS_VAL(opened_path);
+		if (opened_path) {
+			*opened_path = zend_string_init(realpath, strlen(realpath), 0);
 		}
 
 		efree(realpath);
