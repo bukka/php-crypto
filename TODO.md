@@ -50,11 +50,15 @@
 - Add support HKDF
 
 ## Hash
-- Test context for Hash, HMAC and CMAC resuming
+- Test context for Hash resuming
   - it happens when calling `update` after `digest`
 - Add verification function for Hash
 - Add method for getting MD type (use `EVP_MD_type`)
 - Find out and document when the hash `digest` resp. `hexdigest` throws exc
+
+## MAC
+- Add verification function for MAC
+- Include reason of the failure (OpenSSL error) in the exception message
 
 ## Rand
 - Check if file supplied in Rand::loadFile exists and is readable

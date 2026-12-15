@@ -2,8 +2,8 @@
 Final classes
 --FILE--
 <?php
-// Hash, MAC and KDF are parents of other classes
-$classes = array('Cipher', 'Hash', 'MAC', 'HMAC', 'CMAC', 'KDF', 'PBKDF2', 'Rand', 'Base64', 'CryptoException');
+// KDF is a parent of other classes
+$classes = array('Cipher', 'Hash', 'MAC', 'KDF', 'PBKDF2', 'Rand', 'Base64', 'CryptoException');
 foreach ($classes as $class) {
 	$rc = new ReflectionClass("Crypto\\$class");
 	echo implode(' ', Reflection::getModifierNames($rc->getModifiers())) . " $class\n";
@@ -11,10 +11,8 @@ foreach ($classes as $class) {
 ?>
 --EXPECT--
 final Cipher
- Hash
-abstract MAC
-final HMAC
-final CMAC
+final Hash
+final MAC
 abstract KDF
 final PBKDF2
 final Rand

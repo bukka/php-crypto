@@ -15,16 +15,7 @@ catch (Crypto\HashException $e) {
 		echo "NOT FOUND\n";
 	}
 }
-// sub classing
-class SubHash extends Crypto\Hash {
-	function __construct($algorithm) {
-		parent::__construct($algorithm);
-		echo $this->algorithm . "\n";
-	}
-}
-$subhash = new SubHash('sha256');
 ?>
 --EXPECT--
 FOUND
 NOT FOUND
-SHA256

@@ -10,6 +10,7 @@ class Apidoc {
 		'classes' => array(
 			array(
 				'name' => 'Crypto\Cipher',
+				'prefix' => 'final',
 				'description' => 'Class providing cipher algorithms',
 				'constants' => array(
 					array( 'name' => 'MODE_ECB', 'value' => 0x1 ),
@@ -29,6 +30,7 @@ class Apidoc {
 			),
 			array(
 				'name' => 'Crypto\Hash',
+				'prefix' => 'final',
 				'description' => 'Class providing hash algorithms',
 			),
 			array(
@@ -38,24 +40,13 @@ class Apidoc {
 			),
 			array(
 				'name' => 'Crypto\MAC',
-				'abstract' => true,
-				'parent' => 'Crypto\Hash',
-				'description' => 'Abstract class for MAC subclasses',
+				'prefix' => 'final',
+				'description' => 'Class providing MAC algorithms',
 			),
 			array(
 				'name' => 'Crypto\MACException',
-				'parent' => 'Crypto\HashException',
+				'parent' => 'Exception',
 				'description' => 'Exception class for MAC errors',
-			),
-			array(
-				'name' => 'Crypto\HMAC',
-				'parent' => 'Crypto\MAC',
-				'description' => 'Class providing HMAC functionality',
-			),
-			array(
-				'name' => 'Crypto\CMAC',
-				'parent' => 'Crypto\MAC',
-				'description' => 'Class providing CMAC functionality',
 			),
 			array(
 				'name' => 'Crypto\KDF',
@@ -78,6 +69,7 @@ class Apidoc {
 			),
 			array(
 				'name' => 'Crypto\Base64',
+				'prefix' => 'final',
 				'description' => 'Class for base64 encoding and docoding',
 			),
 			array(
@@ -87,6 +79,7 @@ class Apidoc {
 			),
 			array(
 				'name' => 'Crypto\Rand',
+				'prefix' => 'final',
 				'description' => 'Class for generating random numbers',
 			),
 			array(
@@ -99,6 +92,7 @@ class Apidoc {
 			'files' => array(
 				'/crypto_cipher.c',
 				'/crypto_hash.c',
+				'/crypto_mac.c',
 				'/crypto_kdf.c',
 				'/crypto_base64.c',
 				'/crypto_rand.c'
@@ -117,7 +111,7 @@ class Apidoc {
 				),
 				'Crypto\MACException' => array(
 					'name' => 'MAC',
-					'file' => '/crypto_hash.c',
+					'file' => '/crypto_mac.c',
 				),
 				'Crypto\KDFException' => array(
 					'name' => 'KDF',
@@ -240,7 +234,7 @@ class Apidoc {
 								if (!is_null($pdefault))
 									$pdefault = trim($pdefault);
 								list ($ptype, $pname) = explode(' ', trim($ptn));
-								if ($ptype{0} == '&') {
+								if ($ptype[0] == '&') {
 									$isref = true;
 									$ptype = substr($ptype, 1);
 								} else {

@@ -24,6 +24,7 @@
 #include "ext/standard/info.h"
 #include "php_crypto.h"
 #include "php_crypto_hash.h"
+#include "php_crypto_mac.h"
 #include "php_crypto_cipher.h"
 #include "php_crypto_base64.h"
 #include "php_crypto_stream.h"
@@ -83,6 +84,7 @@ PHP_MINIT_FUNCTION(crypto)
 
 	PHP_MINIT(crypto_cipher)(INIT_FUNC_ARGS_PASSTHRU);
 	PHP_MINIT(crypto_hash)(INIT_FUNC_ARGS_PASSTHRU);
+	PHP_MINIT(crypto_mac)(INIT_FUNC_ARGS_PASSTHRU);
 	PHP_MINIT(crypto_base64)(INIT_FUNC_ARGS_PASSTHRU);
 	PHP_MINIT(crypto_stream)(INIT_FUNC_ARGS_PASSTHRU);
 	PHP_MINIT(crypto_rand)(INIT_FUNC_ARGS_PASSTHRU);

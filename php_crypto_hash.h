@@ -21,15 +21,6 @@
 #include "php_crypto.h"
 
 #include <openssl/evp.h>
-#include <openssl/hmac.h>
-#include <openssl/cmac.h>
-
-typedef enum {
-	PHP_CRYPTO_HASH_TYPE_NONE,
-	PHP_CRYPTO_HASH_TYPE_MD,
-	PHP_CRYPTO_HASH_TYPE_HMAC,
-	PHP_CRYPTO_HASH_TYPE_CMAC
-} php_crypto_hash_type;
 
 typedef enum {
 	PHP_CRYPTO_HASH_STATUS_CLEAR,
@@ -37,19 +28,9 @@ typedef enum {
 } php_crypto_hash_status;
 
 typedef struct {
-	php_crypto_hash_type type;
 	php_crypto_hash_status status;
-	union {
-		const EVP_MD *md;
-		const EVP_CIPHER *cipher;
-	} alg;
-	union {
-		EVP_MD_CTX *md;
-		HMAC_CTX *hmac;
-		CMAC_CTX *cmac;
-	} ctx;
-	char *key;
-	int key_len;
+	const EVP_MD *alg;
+	EVP_MD_CTX *ctx;
 	zend_object std;
 } php_crypto_hash_object;
 
@@ -60,27 +41,13 @@ static inline php_crypto_hash_object *php_crypto_hash_from_obj(zend_object *obj)
 
 #define Z_CRYPTO_HASH_P(zv) php_crypto_hash_from_obj(Z_OBJ_P(zv))
 
-/* Hash or MAC object accessors */
-#define PHP_CRYPTO_CMAC_CTX(pobj) (pobj)->ctx.cmac
-#define PHP_CRYPTO_CMAC_ALG(pobj) (pobj)->alg.cipher
-#define PHP_CRYPTO_HASH_CTX(pobj) (pobj)->ctx.md
-#define PHP_CRYPTO_HASH_ALG(pobj) (pobj)->alg.md
-#define PHP_CRYPTO_HMAC_CTX(pobj) (pobj)->ctx.hmac
-#define PHP_CRYPTO_HMAC_ALG(pobj) (pobj)->alg.md
-
 /* Exceptions */
 PHP_CRYPTO_EXCEPTION_EXPORT(Hash)
-PHP_CRYPTO_EXCEPTION_EXPORT(MAC)
-/* Error infos */
-PHP_CRYPTO_ERROR_INFO_EXPORT(MAC)
-
 
 /* CLASSES */
 
 /* Class entries */
 extern PHP_CRYPTO_API zend_class_entry *php_crypto_hash_ce;
-extern PHP_CRYPTO_API zend_class_entry *php_crypto_hmac_ce;
-extern PHP_CRYPTO_API zend_class_entry *php_crypto_cmac_ce;
 
 /* USER METHODS */
 

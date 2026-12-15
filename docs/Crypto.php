@@ -331,12 +331,12 @@ class CipherException extends \Exception {
 /**
  * Class providing hash algorithms
  */
-class Hash {
+final class Hash {
     /**
      * Returns hash algorithms
      * @param bool $aliases
      * @param string $prefix
-     * @return string
+     * @return array
      */
     public static function getAlgorithms($aliases = false, $prefix = null) {}
     
@@ -369,7 +369,7 @@ class Hash {
     /**
      * Updates hash
      * @param string $data
-     * @return null
+     * @return Hash
      */
     public function update($data) {}
     
@@ -442,22 +442,75 @@ class HashException extends \Exception {
 }
 
 /**
- * Abstract class for MAC subclasses
+ * Class providing MAC algorithms
  */
-abstract class MAC extends Hash {
+final class MAC {
     /**
-     * Create a MAC (used by MAC subclasses - HMAC and CMAC)
-     * @param string $key
-     * @param string $algorithm
+     * Returns MAC algorithms
+     * @param bool $aliases
+     * @param string $prefix
+     * @return array
      */
-    public function __construct($key, $algorithm) {}
+    public static function getAlgorithms($aliases = false, $prefix = null) {}
+    
+    /**
+     * Finds out whether algorithm exists
+     * @param string $algorithm
+     * @return bool
+     */
+    public static function hasAlgorithm($algorithm) {}
+    
+    /**
+     * MAC constructor
+     * @param string $algorithm
+     * @param string $key
+     * @param array $params
+     */
+    public function __construct($algorithm, $key, $params = []) {}
+    
+    /**
+     * Returns MAC algorithm string
+     * @return string
+     */
+    public function getAlgorithmName() {}
+    
+    /**
+     * Updates MAC
+     * @param string $data
+     * @return MAC
+     */
+    public function update($data) {}
+    
+    /**
+     * Returns MAC digest in raw format
+     * @return string
+     */
+    public function digest() {}
+    
+    /**
+     * Returns MAC digest in hex format
+     * @return string
+     */
+    public function hexdigest() {}
+    
+    /**
+     * Returns MAC block size
+     * @return int
+     */
+    public function getBlockSize() {}
+    
+    /**
+     * Returns MAC size
+     * @return int
+     */
+    public function getSize() {}
     
 }
 
 /**
  * Exception class for MAC errors
  */
-class MACException extends HashException {
+class MACException extends \Exception {
     
     /**
      * MAC algorithm '%s' not found
@@ -465,22 +518,50 @@ class MACException extends HashException {
     const MAC_ALGORITHM_NOT_FOUND = 1;
     
     /**
-     * The key length for MAC is invalid
+     * MAC parameter '%s' is not supported by the algorithm
      */
-    const KEY_LENGTH_INVALID = 2;
+    const PARAM_NOT_SUPPORTED = 2;
     
-}
-
-/**
- * Class providing HMAC functionality
- */
-final class HMAC extends MAC {
-}
-
-/**
- * Class providing CMAC functionality
- */
-final class CMAC extends MAC {
+    /**
+     * MAC parameter '%s' has an invalid type
+     */
+    const PARAM_TYPE_INVALID = 3;
+    
+    /**
+     * MAC parameter '%s' must not contain null bytes
+     */
+    const PARAM_VALUE_INVALID = 4;
+    
+    /**
+     * MAC algorithm '%s' requires iv parameter
+     */
+    const IV_REQUIRED = 5;
+    
+    /**
+     * Initialization of MAC algorithm '%s' failed (invalid key or parameters)
+     */
+    const INIT_FAILED = 6;
+    
+    /**
+     * Updating of MAC context failed
+     */
+    const UPDATE_FAILED = 7;
+    
+    /**
+     * Creating of MAC digest failed
+     */
+    const DIGEST_FAILED = 8;
+    
+    /**
+     * MAC object cannot be used after creating of digest
+     */
+    const ALREADY_FINALIZED = 9;
+    
+    /**
+     * Cloning of MAC object failed
+     */
+    const CLONE_FAILED = 10;
+    
 }
 
 /**

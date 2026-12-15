@@ -44,7 +44,9 @@
    <file role="src" name="php_crypto_cipher.h"/>
    <file role="src" name="php_crypto_hash.h"/>
    <file role="src" name="php_crypto_kdf.h"/>
+   <file role="src" name="php_crypto_mac.h"/>
    <file role="src" name="php_crypto_object.h"/>
+   <file role="src" name="php_crypto_params.h"/>
    <file role="src" name="php_crypto_rand.h"/>
    <file role="src" name="php_crypto_stream.h"/>
    <file role="src" name="crypto.c"/>
@@ -52,7 +54,9 @@
    <file role="src" name="crypto_cipher.c"/>
    <file role="src" name="crypto_hash.c"/>
    <file role="src" name="crypto_kdf.c"/>
+   <file role="src" name="crypto_mac.c"/>
    <file role="src" name="crypto_object.c"/>
+   <file role="src" name="crypto_params.c"/>
    <file role="src" name="crypto_rand.c"/>
    <file role="src" name="crypto_stream.c"/>
    <file role="src" name="crypto.stub.php"/>
@@ -60,6 +64,7 @@
    <file role="src" name="crypto_cipher.stub.php"/>
    <file role="src" name="crypto_hash.stub.php"/>
    <file role="src" name="crypto_kdf.stub.php"/>
+   <file role="src" name="crypto_mac.stub.php"/>
    <file role="src" name="crypto_rand.stub.php"/>
    <file role="src" name="crypto_arginfo.h"/>
    <file role="src" name="crypto_base64_arginfo.h"/>
@@ -71,15 +76,15 @@
    <file role="src" name="crypto_kdf_arginfo.h"/>
    <file role="src" name="crypto_kdf_legacy_arginfo.h"/>
    <file role="src" name="crypto_legacy_arginfo.h"/>
+   <file role="src" name="crypto_mac_arginfo.h"/>
+   <file role="src" name="crypto_mac_legacy_arginfo.h"/>
    <file role="src" name="crypto_rand_arginfo.h"/>
    <file role="src" name="crypto_rand_legacy_arginfo.h"/>
    <dir name="docs">
     <file role="doc" name="Crypto.php"/>
     <file role="doc" name="base64.md"/>
     <file role="doc" name="cipher.md"/>
-    <file role="doc" name="cmac.md"/>
     <file role="doc" name="hash.md"/>
-    <file role="doc" name="hmac.md"/>
     <file role="doc" name="kdf.md"/>
     <file role="doc" name="mac.md"/>
     <file role="doc" name="pbkdf2.md"/>
@@ -90,6 +95,7 @@
     <file role="doc" name="cipher.php"/>
     <file role="doc" name="gcm.php"/>
     <file role="doc" name="hash.php"/>
+    <file role="doc" name="mac.php"/>
     <file role="doc" name="rand.php"/>
     <file role="doc" name="stream_cipher_cbc.php"/>
     <file role="doc" name="stream_cipher_gcm.php"/>
@@ -104,13 +110,6 @@
     <file role="test" name="Base64_encodeFinish_basic.phpt"/>
     <file role="test" name="Base64_encodeUpdate_basic.phpt"/>
     <file role="test" name="Base64_encode_basic.phpt"/>
-    <file role="test" name="CMAC___clone_basic.phpt"/>
-    <file role="test" name="CMAC___construct_basic.phpt"/>
-    <file role="test" name="CMAC_digest_basic.phpt"/>
-    <file role="test" name="CMAC_getBlockSize_basic.phpt"/>
-    <file role="test" name="CMAC_getSize_basic.phpt"/>
-    <file role="test" name="CMAC_hexdigest_basic.phpt"/>
-    <file role="test" name="CMAC_update_basic.phpt"/>
     <file role="test" name="Cipher___callStatic_basic.phpt"/>
     <file role="test" name="Cipher___clone_aead.phpt"/>
     <file role="test" name="Cipher___clone_basic.phpt"/>
@@ -142,14 +141,6 @@
     <file role="test" name="Cipher_setTagLength_gcm_basic.phpt"/>
     <file role="test" name="Cipher_setTag_ccm_basic.phpt"/>
     <file role="test" name="Cipher_setTag_gcm_basic.phpt"/>
-    <file role="test" name="HMAC___clone_basic.phpt"/>
-    <file role="test" name="HMAC___construct_basic.phpt"/>
-    <file role="test" name="HMAC_digest_basic.phpt"/>
-    <file role="test" name="HMAC_getAlgorithmName_basic.phpt"/>
-    <file role="test" name="HMAC_getBlockSize_basic.phpt"/>
-    <file role="test" name="HMAC_getSize_basic.phpt"/>
-    <file role="test" name="HMAC_hexdigest_basic.phpt"/>
-    <file role="test" name="HMAC_update_basic.phpt"/>
     <file role="test" name="Hash___callStatic_basic.phpt"/>
     <file role="test" name="Hash___clone_basic.phpt"/>
     <file role="test" name="Hash___clone_early.phpt"/>
@@ -168,7 +159,23 @@
     <file role="test" name="KDF_getSalt_basic.phpt"/>
     <file role="test" name="KDF_setLength_basic.phpt"/>
     <file role="test" name="KDF_setSalt_basic.phpt"/>
-    <file role="test" name="MAC___clone_size.phpt"/>
+    <file role="test" name="MAC___clone_basic.phpt"/>
+    <file role="test" name="MAC___clone_gmac.phpt"/>
+    <file role="test" name="MAC___construct_basic.phpt"/>
+    <file role="test" name="MAC___construct_params.phpt"/>
+    <file role="test" name="MAC_digest_basic.phpt"/>
+    <file role="test" name="MAC_digest_finalized.phpt"/>
+    <file role="test" name="MAC_digest_gmac.phpt"/>
+    <file role="test" name="MAC_digest_kmac.phpt"/>
+    <file role="test" name="MAC_digest_poly1305.phpt"/>
+    <file role="test" name="MAC_digest_siphash.phpt"/>
+    <file role="test" name="MAC_getAlgorithmName_basic.phpt"/>
+    <file role="test" name="MAC_getAlgorithms_basic.phpt"/>
+    <file role="test" name="MAC_getBlockSize_basic.phpt"/>
+    <file role="test" name="MAC_getSize_basic.phpt"/>
+    <file role="test" name="MAC_hasAlgorithm_basic.phpt"/>
+    <file role="test" name="MAC_hexdigest_basic.phpt"/>
+    <file role="test" name="MAC_update_basic.phpt"/>
     <file role="test" name="PBKDF2___clone_basic.phpt"/>
     <file role="test" name="PBKDF2___construct_basic.phpt"/>
     <file role="test" name="PBKDF2_derive_basic.phpt"/>

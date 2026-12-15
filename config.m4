@@ -19,7 +19,9 @@ if test "$PHP_CRYPTO" != "no"; then
       crypto_object.c
       crypto_cipher.c
       crypto_hash.c
+      crypto_mac.c
       crypto_kdf.c
+      crypto_params.c
       crypto_base64.c
       crypto_stream.c
       crypto_rand.c

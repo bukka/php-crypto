@@ -9,8 +9,7 @@ class SubKDF extends Crypto\KDF {
 $objects = array(
 	new Crypto\Cipher('aes-128-cbc'),
 	new Crypto\Hash('sha256'),
-	new Crypto\HMAC('key', 'sha256'),
-	new Crypto\CMAC(str_repeat('k', 16), 'aes-128-cbc'),
+	new Crypto\MAC('HMAC', 'key', array('digest' => 'sha256')),
 	new Crypto\PBKDF2('sha256', 16),
 	new SubKDF(16),
 	new Crypto\Base64(),
@@ -41,9 +40,7 @@ Serialization of 'Crypto\Cipher' is not allowed
 bool(false)
 Serialization of 'Crypto\Hash' is not allowed
 bool(false)
-Serialization of 'Crypto\HMAC' is not allowed
-bool(false)
-Serialization of 'Crypto\CMAC' is not allowed
+Serialization of 'Crypto\MAC' is not allowed
 bool(false)
 Serialization of 'Crypto\PBKDF2' is not allowed
 bool(false)

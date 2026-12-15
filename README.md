@@ -89,9 +89,7 @@ of all class methods, constants and other related details:
 
 - **[Base64](docs/base64.md)**
 - **[Cipher](docs/cipher.md)**
-- **[CMAC](docs/cmac.md)**
 - **[Hash](docs/hash.md)**
-- **[HMAC](docs/hmac.md)**
 - **[MAC](docs/mac.md)**
 - **[KDF](docs/kdf.md)**
 - **[PBKDF2](docs/pbkdf2.md)**

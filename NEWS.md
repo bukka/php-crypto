@@ -8,14 +8,18 @@ List of all features for the release
 - Removed phpc dependency
 - Added support for PHP 8.6
 - Added stub files for generating of arginfo and class registration
-- Changed Cipher, HMAC, CMAC, PBKDF2, Rand and Base64 classes to be final
+- Changed MAC class to be a wrapper of the OpenSSL EVP_MAC API supporting all MAC
+  algorithms (e.g. KMAC, GMAC, Poly1305)
+  - Removed HMAC and CMAC classes (see docs/mac.md for migration)
+  - MAC no longer extends Hash and MACException no longer extends HashException
+  - MAC object cannot be updated after creating digest
+- Added support for CMAC keys that are longer than the cipher block size (e.g. AES-256)
+- Changed Cipher, Hash, MAC, PBKDF2, Rand and Base64 classes to be final
 - Added return types to the final classes (since PHP 8.0)
 - Disallowed serialization of all classes except exceptions
-- Fixed order of the MAC constructor parameters in reflection
 - Fixed crash when cloning Cipher object with AAD set
-- Fixed fatal error when cloning Cipher and CMAC objects before initialization
+- Fixed fatal error when cloning Cipher object before initialization
 - Fixed lost tag length when cloning Cipher object
-- Fixed size and block size of cloned HMAC and CMAC objects
 - Fixed Cipher algorithm look up if the key size is a string
 - Fixed crash when unknown filter type is used in crypto.file stream
 - Fixed crash when including file using crypto.file stream

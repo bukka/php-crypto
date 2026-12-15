@@ -12,55 +12,29 @@ class HashException extends CryptoException
 {
 }
 
-class MACException extends HashException
-{
-}
-
 /** @not-serializable */
-class Hash
+final class Hash
 {
     /** @var string|null */
     protected $algorithm = null;
 
-    /** @return array */
-    public static function getAlgorithms(bool $aliases = false, string $prefix = UNKNOWN) {}
+    public static function getAlgorithms(bool $aliases = false, string $prefix = UNKNOWN): array {}
 
-    /** @return bool */
-    public static function hasAlgorithm(string $algorithm) {}
+    public static function hasAlgorithm(string $algorithm): bool {}
 
-    /** @return Hash|false|null */
-    public static function __callStatic(string $name, array $arguments) {}
+    public static function __callStatic(string $name, array $arguments): Hash {}
 
     public function __construct(string $algorithm) {}
 
-    /** @return string */
-    public function getAlgorithmName() {}
+    public function getAlgorithmName(): string {}
 
-    /** @return Hash */
-    public function update(string $data) {}
+    public function update(string $data): Hash {}
 
-    /** @return string|false */
-    public function digest() {}
+    public function digest(): string {}
 
-    /** @return string|false */
-    public function hexdigest() {}
+    public function hexdigest(): string {}
 
-    /** @return int */
-    public function getBlockSize() {}
+    public function getBlockSize(): int {}
 
-    /** @return int */
-    public function getSize() {}
-}
-
-abstract class MAC extends Hash
-{
-    public function __construct(string $key, string $algorithm) {}
-}
-
-final class HMAC extends MAC
-{
-}
-
-final class CMAC extends MAC
-{
+    public function getSize(): int {}
 }

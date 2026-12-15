@@ -4,6 +4,9 @@ The `Hash` class provides functions for creating message digest from a supplied
 block of data. It allows to choose an algorithm and contains additional methods
 giving more info like it's block size.
 
+The class is final and its objects can be cloned but not serialized. The message
+authentication codes (e.g. HMAC) are provided by the [`MAC`](mac.md) class.
+
 ### Static Methods
 
 #### `Hash::__callStatic($name, $arguments)`
@@ -152,8 +155,8 @@ This method has no parameters.
 
 It can throw `HashException` with code
 
-- `HashException::INIT_FAIED` - initialization failed
-- `HashException::DEGEST_FAIED` - creating digest failed
+- `HashException::INIT_FAILED` - initialization failed
+- `HashException::DIGEST_FAILED` - creating digest failed
 
 ##### *Return value*
 
@@ -271,8 +274,8 @@ This method has no parameters.
 
 It can throw `HashException` with code
 
-- `HashException::INIT_FAIED` - initialization failed
-- `HashException::DEGEST_FAIED` - creating digest failed
+- `HashException::INIT_FAILED` - initialization failed
+- `HashException::DIGEST_FAILED` - creating digest failed
 
 ##### *Return value*
 
@@ -303,8 +306,8 @@ is thrown.
 
 It can throw `HashException` with code
 
-- `HashException::INIT_FAIED` - initialization failed
-- `HashException::UPDATE_FAIED` - updating digest failed
+- `HashException::INIT_FAILED` - initialization failed
+- `HashException::UPDATE_FAILED` - updating digest failed
 
 ##### *Return value*
 
