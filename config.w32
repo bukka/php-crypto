@@ -15,7 +15,7 @@ if (PHP_CRYPTO != "no") {
 			crypto_kdf.c \
 			crypto_base64.c \
 			crypto_stream.c \
-			crypto_rand.c");
+			crypto_rand.c", null, "/DZEND_ENABLE_STATIC_TSRMLS_CACHE=1");
 	} else {
 		WARNING("crypto support can't be enabled, openssl is not enabled");
 		PHP_CRYPTO = "no";

@@ -24,5 +24,6 @@ if test "$PHP_CRYPTO" != "no"; then
       crypto_stream.c
       crypto_rand.c
     ]),
-    [$ext_shared])
+    [$ext_shared],,
+    [-DZEND_ENABLE_STATIC_TSRMLS_CACHE=1])
 fi

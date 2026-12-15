@@ -1,7 +1,5 @@
 /*
   +----------------------------------------------------------------------+
-  | PHP Version 5                                                        |
-  +----------------------------------------------------------------------+
   | Copyright (c) 2013-2016 Jakub Zelenka                                |
   +----------------------------------------------------------------------+
   | This source file is subject to version 3.01 of the PHP license,      |
@@ -22,7 +20,6 @@
 #include "php_crypto_cipher.h"
 #include "php_crypto_object.h"
 #include "zend_exceptions.h"
-#include "ext/standard/php_string.h"
 
 #include <openssl/evp.h>
 #include <openssl/hmac.h>
@@ -237,7 +234,7 @@ PHPC_OBJ_HANDLER_CREATE(crypto_hash)
 /* {{{ crypto_hash clone object handler */
 PHPC_OBJ_HANDLER_CLONE(crypto_hash)
 {
-	zend_bool copy_success;
+	bool copy_success;
 	PHPC_OBJ_HANDLER_CLONE_INIT(crypto_hash);
 
 	PHPC_THAT->status = PHPC_THIS->status;
@@ -286,7 +283,7 @@ PHP_MINIT_FUNCTION(crypto_hash)
 	PHPC_OBJ_SET_HANDLER_FREE(crypto_hash);
 	PHPC_OBJ_SET_HANDLER_CLONE(crypto_hash);
 	zend_declare_property_null(php_crypto_hash_ce,
-			"algorithm", sizeof("algorithm")-1, ZEND_ACC_PROTECTED TSRMLS_CC);
+			"algorithm", sizeof("algorithm")-1, ZEND_ACC_PROTECTED);
 
 	/* HashException registration */
 	PHP_CRYPTO_EXCEPTION_REGISTER(ce, Hash);
@@ -317,15 +314,11 @@ PHP_MINIT_FUNCTION(crypto_hash)
 
 /* {{{ php_crypto_hash_set_algorithm_name */
 static inline void php_crypto_hash_set_algorithm_name(zval *object,
-		char *algorithm, phpc_str_size_t algorithm_len TSRMLS_DC)
+		char *algorithm, phpc_str_size_t algorithm_len)
 {
-#if PHP_VERSION_ID < 80200
-	php_strtoupper(algorithm, algorithm_len);
-#else
-	zend_str_toupper(algorithm, algorithm_len);
-#endif
+	php_crypto_str_toupper(algorithm, algorithm_len);
 	zend_update_property_stringl(php_crypto_hash_ce, PHPC_OBJ_FOR_PROP(object),
-			"algorithm", sizeof("algorithm")-1, algorithm, algorithm_len TSRMLS_CC);
+			"algorithm", sizeof("algorithm")-1, algorithm, algorithm_len);
 }
 /* }}} */
 
@@ -343,7 +336,7 @@ PHP_CRYPTO_API void php_crypto_hash_bin2hex(char *out, const unsigned char *in, 
 /* }}} */
 
 /* {{{ php_crypto_hash_init */
-static inline int php_crypto_hash_init(PHPC_THIS_DECLARE(crypto_hash) TSRMLS_DC)
+static inline int php_crypto_hash_init(PHPC_THIS_DECLARE(crypto_hash))
 {
 	int rc;
 
@@ -386,13 +379,13 @@ static inline int php_crypto_hash_init(PHPC_THIS_DECLARE(crypto_hash) TSRMLS_DC)
 
 /* {{{ php_crypto_hash_update */
 static inline int php_crypto_hash_update(PHPC_THIS_DECLARE(crypto_hash),
-		char *data, phpc_str_size_t data_len TSRMLS_DC)
+		char *data, phpc_str_size_t data_len)
 {
 	int rc;
 
 	/* check if hash is initialized and if it's not, then try to initialize */
 	if (PHPC_THIS->status != PHP_CRYPTO_HASH_STATUS_HASH &&
-			php_crypto_hash_init(PHPC_THIS TSRMLS_CC) == FAILURE) {
+			php_crypto_hash_init(PHPC_THIS) == FAILURE) {
 		return FAILURE;
 	}
 
@@ -438,7 +431,7 @@ static inline void php_crypto_hash_digest(INTERNAL_FUNCTION_PARAMETERS, int enco
 
 	/* check if hash is initialized and if it's not, then try to initialize */
 	if (PHPC_THIS->status != PHP_CRYPTO_HASH_STATUS_HASH &&
-			php_crypto_hash_init(PHPC_THIS TSRMLS_CC) == FAILURE) {
+			php_crypto_hash_init(PHPC_THIS) == FAILURE) {
 		RETURN_FALSE;
 	}
 
@@ -494,7 +487,7 @@ PHP_CRYPTO_METHOD(Hash, hasAlgorithm)
 	char *algorithm;
 	phpc_str_size_t algorithm_len;
 
-	if (zend_parse_parameters(ZEND_NUM_ARGS() TSRMLS_CC, "s",
+	if (zend_parse_parameters(ZEND_NUM_ARGS(), "s",
 			&algorithm, &algorithm_len) == FAILURE) {
 		return;
 	}
@@ -519,7 +512,7 @@ PHP_CRYPTO_METHOD(Hash, __callStatic)
 	const EVP_MD *digest;
 	PHPC_THIS_DECLARE(crypto_hash);
 
-	if (zend_parse_parameters(ZEND_NUM_ARGS() TSRMLS_CC, "sa",
+	if (zend_parse_parameters(ZEND_NUM_ARGS(), "sa",
 			&algorithm, &algorithm_len, &args) == FAILURE) {
 		return;
 	}
@@ -537,7 +530,7 @@ PHP_CRYPTO_METHOD(Hash, __callStatic)
 	}
 
 	object_init_ex(return_value, php_crypto_hash_ce);
-	php_crypto_hash_set_algorithm_name(return_value, algorithm, algorithm_len TSRMLS_CC);
+	php_crypto_hash_set_algorithm_name(return_value, algorithm, algorithm_len);
 	PHPC_THIS_FETCH_FROM_ZVAL(crypto_hash, return_value);
 	PHP_CRYPTO_HASH_ALG(PHPC_THIS) = digest;
 
@@ -547,7 +540,7 @@ PHP_CRYPTO_METHOD(Hash, __callStatic)
 		convert_to_string_ex(ppv_arg);
 		PHPC_PVAL_TO_PZVAL(ppv_arg, pz_arg);
 		if (php_crypto_hash_update(PHPC_THIS,
-				Z_STRVAL_P(pz_arg), Z_STRLEN_P(pz_arg) TSRMLS_CC) == FAILURE) {
+				Z_STRVAL_P(pz_arg), Z_STRLEN_P(pz_arg)) == FAILURE) {
 			RETURN_NULL();
 		}
 	}
@@ -563,13 +556,13 @@ PHP_CRYPTO_METHOD(Hash, __construct)
 	phpc_str_size_t algorithm_len;
 	const EVP_MD *digest;
 
-	if (zend_parse_parameters(ZEND_NUM_ARGS() TSRMLS_CC, "s",
+	if (zend_parse_parameters(ZEND_NUM_ARGS(), "s",
 			&algorithm, &algorithm_len) == FAILURE) {
 		return;
 	}
 
 	algorithm_uc = estrdup(algorithm);
-	php_crypto_hash_set_algorithm_name(getThis(), algorithm_uc, strlen(algorithm_uc) TSRMLS_CC);
+	php_crypto_hash_set_algorithm_name(ZEND_THIS, algorithm_uc, strlen(algorithm_uc));
 	PHPC_THIS_FETCH(crypto_hash);
 
 	digest = EVP_get_digestbyname(algorithm);
@@ -590,7 +583,7 @@ PHP_CRYPTO_METHOD(Hash, getAlgorithmName)
 	zval *algorithm;
 	PHPC_READ_PROPERTY_RV_DECLARE;
 
-	algorithm = PHP_CRYPTO_HASH_GET_ALGORITHM_NAME_EX(getThis());
+	algorithm = PHP_CRYPTO_HASH_GET_ALGORITHM_NAME_EX(ZEND_THIS);
 	RETURN_ZVAL(algorithm, 1, 0);
 }
 /* }}} */
@@ -603,13 +596,13 @@ PHP_CRYPTO_METHOD(Hash, update)
 	char *data;
 	phpc_str_size_t data_len;
 
-	if (zend_parse_parameters(ZEND_NUM_ARGS() TSRMLS_CC, "s", &data, &data_len) == FAILURE) {
+	if (zend_parse_parameters(ZEND_NUM_ARGS(), "s", &data, &data_len) == FAILURE) {
 		return;
 	}
 
 	PHPC_THIS_FETCH(crypto_hash);
-	php_crypto_hash_update(PHPC_THIS, data, data_len TSRMLS_CC);
-	ZVAL_ZVAL(return_value, getThis(), 1, 0);
+	php_crypto_hash_update(PHPC_THIS, data, data_len);
+	ZVAL_ZVAL(return_value, ZEND_THIS, 1, 0);
 }
 /* }}} */
 
@@ -700,14 +693,14 @@ PHP_CRYPTO_METHOD(MAC, __construct)
 	phpc_str_size_t algorithm_len, key_len;
 	int key_len_int;
 
-	if (zend_parse_parameters(ZEND_NUM_ARGS() TSRMLS_CC, "ss",
+	if (zend_parse_parameters(ZEND_NUM_ARGS(), "ss",
 			&key, &key_len, &algorithm, &algorithm_len) == FAILURE) {
 		return;
 	}
 
 	algorithm_uc = estrdup(algorithm);
 	algorithm_len = strlen(algorithm_uc);
-	php_crypto_hash_set_algorithm_name(getThis(), algorithm_uc, algorithm_len TSRMLS_CC);
+	php_crypto_hash_set_algorithm_name(ZEND_THIS, algorithm_uc, algorithm_len);
 	PHPC_THIS_FETCH(crypto_hash);
 
 	if (PHPC_THIS->type == PHP_CRYPTO_HASH_TYPE_HMAC) {

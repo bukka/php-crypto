@@ -1,7 +1,5 @@
 /*
   +----------------------------------------------------------------------+
-  | PHP Version 5                                                        |
-  +----------------------------------------------------------------------+
   | Copyright (c) 2013-2016 Jakub Zelenka                                |
   +----------------------------------------------------------------------+
   | This source file is subject to version 3.01 of the PHP license,      |
@@ -127,9 +125,9 @@ PHP_CRYPTO_METHOD(Rand, generate)
 	int num;
 	PHPC_STR_DECLARE(buf);
 	zval *zstrong_result = NULL;
-	zend_bool must_be_strong = 1;
+	bool must_be_strong = 1;
 
-	if (zend_parse_parameters(ZEND_NUM_ARGS() TSRMLS_CC, "l|bz/",
+	if (zend_parse_parameters(ZEND_NUM_ARGS(), "l|bz/",
 				&num_long, &must_be_strong, &zstrong_result) == FAILURE) {
 		return;
 	}
@@ -165,7 +163,7 @@ PHP_CRYPTO_METHOD(Rand, seed)
 	int buf_len;
 	double entropy;
 
-	if (zend_parse_parameters(ZEND_NUM_ARGS() TSRMLS_CC, "s|d",
+	if (zend_parse_parameters(ZEND_NUM_ARGS(), "s|d",
 				&buf, &buf_str_size, &entropy) == FAILURE) {
 		return;
 	}
@@ -206,7 +204,7 @@ PHP_CRYPTO_METHOD(Rand, loadFile)
 	phpc_long_t max_bytes_len = -1;
 	int max_bytes;
 
-	if (zend_parse_parameters(ZEND_NUM_ARGS() TSRMLS_CC, PHPC_PATH_ZPP_FLAG"|l",
+	if (zend_parse_parameters(ZEND_NUM_ARGS(), PHPC_PATH_ZPP_FLAG"|l",
 			&path, &path_len, &max_bytes_len) == FAILURE) {
 		return;
 	}
@@ -235,7 +233,7 @@ PHP_CRYPTO_METHOD(Rand, writeFile)
 	phpc_str_size_t path_len;
 	int bytes_written;
 
-	if (zend_parse_parameters(ZEND_NUM_ARGS() TSRMLS_CC, PHPC_PATH_ZPP_FLAG,
+	if (zend_parse_parameters(ZEND_NUM_ARGS(), PHPC_PATH_ZPP_FLAG,
 			&path, &path_len) == FAILURE) {
 		return;
 	}

@@ -1,7 +1,5 @@
 /*
   +----------------------------------------------------------------------+
-  | PHP Version 5                                                        |
-  +----------------------------------------------------------------------+
   | Copyright (c) 2013-2016 Jakub Zelenka                                |
   +----------------------------------------------------------------------+
   | This source file is subject to version 3.01 of the PHP license,      |
@@ -84,8 +82,8 @@ typedef struct {
 	const char name[PHP_CRYPTO_CIPHER_MODE_LEN+1];
 	const char constant[PHP_CRYPTO_CIPHER_MODE_LEN+6];
 	long value;
-	zend_bool auth_enc; /* authenticated encryption */
-	zend_bool auth_inlen_init;
+	bool auth_enc; /* authenticated encryption */
+	bool auth_inlen_init;
 	int auth_ivlen_flag;
 	int auth_set_tag_flag;
 	int auth_get_tag_flag;
@@ -169,7 +167,7 @@ PHP_CRYPTO_API const EVP_CIPHER *php_crypto_get_cipher_algorithm_from_params(
 		char *algorithm,
 		phpc_str_size_t algorithm_len,
 		zval *pz_mode,
-		zval *pz_key_size TSRMLS_DC);
+		zval *pz_key_size);
 
 PHP_CRYPTO_API const php_crypto_cipher_mode *php_crypto_get_cipher_mode_ex(
 		long mode_value);
@@ -181,12 +179,12 @@ PHP_CRYPTO_API int php_crypto_cipher_set_tag(
 		EVP_CIPHER_CTX *cipher_ctx,
 		const php_crypto_cipher_mode *mode,
 		unsigned char *tag,
-		int tag_len TSRMLS_DC);
+		int tag_len);
 
 PHP_CRYPTO_API int php_crypto_cipher_write_aad(
 		EVP_CIPHER_CTX *cipher_ctx,
 		unsigned char *aad,
-		int aad_len TSRMLS_DC);
+		int aad_len);
 
 
 #endif	/* PHP_CRYPTO_CIPHER_H */

@@ -1,7 +1,5 @@
 /*
   +----------------------------------------------------------------------+
-  | PHP Version 5                                                        |
-  +----------------------------------------------------------------------+
   | Copyright (c) 2013-2016 Jakub Zelenka                                |
   +----------------------------------------------------------------------+
   | This source file is subject to version 3.01 of the PHP license,      |
@@ -37,18 +35,12 @@
 
 ZEND_DECLARE_MODULE_GLOBALS(crypto)
 
-/* {{{ crypto_functions[] */
-const zend_function_entry crypto_functions[] = {
-	PHPC_FE_END
-};
-/* }}} */
-
 /* {{{ crypto_module_entry
  */
 zend_module_entry crypto_module_entry = {
 	STANDARD_MODULE_HEADER,
 	"crypto",
-	crypto_functions,
+	NULL, /* functions */
 	PHP_MINIT(crypto),
 	PHP_MSHUTDOWN(crypto),
 	NULL,
@@ -64,6 +56,9 @@ zend_module_entry crypto_module_entry = {
 /* }}} */
 
 #ifdef COMPILE_DL_CRYPTO
+#ifdef ZTS
+ZEND_TSRMLS_CACHE_DEFINE()
+#endif
 ZEND_GET_MODULE(crypto)
 #endif
 
@@ -77,11 +72,7 @@ PHP_MINIT_FUNCTION(crypto)
 	zend_class_entry ce;
 
 	/* Register base exception */
-#if PHP_VERSION_ID < 70000
-	PHP_CRYPTO_EXCEPTION_REGISTER_CE(ce, Crypto, zend_exception_get_default(TSRMLS_C));
-#else
 	PHP_CRYPTO_EXCEPTION_REGISTER_CE(ce, Crypto, zend_ce_exception);
-#endif
 
 	/* Init OpenSSL algorithms so their names can be listed by getAlgorithms methods */
 	OPENSSL_init_crypto(OPENSSL_INIT_ADD_ALL_CIPHERS | OPENSSL_INIT_ADD_ALL_DIGESTS, NULL);
@@ -101,6 +92,9 @@ PHP_MINIT_FUNCTION(crypto)
 */
 PHP_GINIT_FUNCTION(crypto)
 {
+#if defined(ZTS) && defined(COMPILE_DL_CRYPTO)
+	ZEND_TSRMLS_CACHE_UPDATE();
+#endif
 	crypto_globals->error_action = PHP_CRYPTO_ERROR_ACTION_EXCEPTION;
 }
 /* }}} */
@@ -148,7 +142,7 @@ PHP_CRYPTO_API int php_crypto_long_to_int(
 
 /* {{{ php_crypto_verror */
 PHP_CRYPTO_API void php_crypto_verror(const php_crypto_error_info *info, zend_class_entry *exc_ce,
-		php_crypto_error_action action, int ignore_args TSRMLS_DC, const char *name, va_list args)
+		php_crypto_error_action action, int ignore_args, const char *name, va_list args)
 {
 	const php_crypto_error_info *ei = NULL;
 	char *message = NULL;
@@ -170,23 +164,21 @@ PHP_CRYPTO_API void php_crypto_verror(const php_crypto_error_info *info, zend_cl
 	}
 
 	if (!ei) {
-		php_error_docref(NULL TSRMLS_CC, E_WARNING, "Invalid error message");
+		php_error_docref(NULL, E_WARNING, "Invalid error message");
 		return;
+	}
+	if (!ignore_args) {
+		vspprintf(&message, 0, ei->msg, args);
 	}
 	switch (action) {
 		case PHP_CRYPTO_ERROR_ACTION_ERROR:
-			php_verror(NULL, "", ei->level, ei->msg, args TSRMLS_CC);
+			php_error_docref(NULL, ei->level, "%s", message ? message : ei->msg);
 			break;
 		case PHP_CRYPTO_ERROR_ACTION_EXCEPTION:
-			if (ignore_args) {
-				zend_throw_exception(exc_ce, ei->msg, code TSRMLS_CC);
-			} else {
-				vspprintf(&message, 0, ei->msg, args);
-				zend_throw_exception(exc_ce, message, code TSRMLS_CC);
-			}
+			zend_throw_exception(exc_ce, message ? message : ei->msg, code);
 			break;
 		default:
-			return;
+			break;
 	}
 	if (message) {
 		efree(message);
@@ -196,20 +188,20 @@ PHP_CRYPTO_API void php_crypto_verror(const php_crypto_error_info *info, zend_cl
 
 /* {{{ php_crypto_error_ex */
 PHP_CRYPTO_API void php_crypto_error_ex(const php_crypto_error_info *info, zend_class_entry *exc_ce,
-		php_crypto_error_action action, int ignore_args TSRMLS_DC, const char *name, ...)
+		php_crypto_error_action action, int ignore_args, const char *name, ...)
 {
 	va_list args;
 	va_start(args, name);
-	php_crypto_verror(info, exc_ce, action, ignore_args TSRMLS_CC, name, args);
+	php_crypto_verror(info, exc_ce, action, ignore_args, name, args);
 	va_end(args);
 }
 /* }}} */
 
 /* {{{ php_crypto_error */
 PHP_CRYPTO_API void php_crypto_error(const php_crypto_error_info *info, zend_class_entry *exc_ce,
-		php_crypto_error_action action, int ignore_args TSRMLS_DC, const char *name)
+		php_crypto_error_action action, int ignore_args, const char *name)
 {
-	php_crypto_error_ex(info, exc_ce, action, 1 TSRMLS_CC, name);
+	php_crypto_error_ex(info, exc_ce, action, 1, name);
 }
 /* }}} */
 

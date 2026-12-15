@@ -1,7 +1,5 @@
 /*
   +----------------------------------------------------------------------+
-  | PHP Version 5                                                        |
-  +----------------------------------------------------------------------+
   | Copyright (c) 2013-2016 Jakub Zelenka                                |
   +----------------------------------------------------------------------+
   | This source file is subject to version 3.01 of the PHP license,      |
@@ -123,31 +121,21 @@ PHP_CRYPTO_ERROR_INFO_ENTRY_EX(
 )
 PHP_CRYPTO_ERROR_INFO_END()
 
-ZEND_EXTERN_MODULE_GLOBALS(crypto)
-
 /* crypto stream data */
 typedef struct {
 	BIO *bio;
-	zend_bool auth_enc;
-	zend_bool is_encrypting;
+	bool auth_enc;
+	bool is_encrypting;
 } php_crypto_stream_data;
 
 /* {{{ php_crypto_stream_write */
-#if PHP_VERSION_ID < 70400
-static size_t php_crypto_stream_write(php_stream *stream,
-#else
 static ssize_t php_crypto_stream_write(php_stream *stream,
-#endif
-		const char *buf, size_t count TSRMLS_DC)
+		const char *buf, size_t count)
 {
 	php_crypto_stream_data *data = (php_crypto_stream_data *) stream->abstract;
 	int bytes_written = BIO_write(data->bio, buf, count > INT_MAX ? INT_MAX : count);
 
-#if PHP_VERSION_ID < 70400
-	return bytes_written <= 0 ? 0 : (size_t) bytes_written;
-#else
 	return bytes_written;
-#endif
 }
 /* }}} */
 
@@ -237,7 +225,7 @@ static void php_crypto_stream_set_meta(php_stream *stream,
 
 /* {{{ php_crypto_stream_auth_save_tag */
 static void php_crypto_stream_auth_save_tag(php_stream *stream,
-		EVP_CIPHER_CTX *cipher_ctx TSRMLS_DC)
+		EVP_CIPHER_CTX *cipher_ctx)
 {
 	char hex_tag[PHP_CRYPTO_CIPHER_AUTH_TAG_LENGTH_MAX * 2 + 1];
 	unsigned char bin_tag[PHP_CRYPTO_CIPHER_AUTH_TAG_LENGTH_MAX + 1];
@@ -264,11 +252,7 @@ static void php_crypto_stream_auth_save_result(php_stream *stream, int ok)
 /* }}} */
 
 /* {{{ php_crypto_stream_read */
-#if PHP_VERSION_ID < 70400
-static size_t php_crypto_stream_read(php_stream *stream, char *buf, size_t count TSRMLS_DC)
-#else
-static ssize_t php_crypto_stream_read(php_stream *stream, char *buf, size_t count TSRMLS_DC)
-#endif
+static ssize_t php_crypto_stream_read(php_stream *stream, char *buf, size_t count)
 {
 	php_crypto_stream_data *data = (php_crypto_stream_data *) stream->abstract;
 	int bytes_read = BIO_read(data->bio, buf, count > INT_MAX ? INT_MAX : count);
@@ -282,7 +266,7 @@ static ssize_t php_crypto_stream_read(php_stream *stream, char *buf, size_t coun
 		if (php_crypto_stream_auth_get_first_bio(data->bio, &auth_bio, &cipher_ctx) == SUCCESS) {
 			if (data->is_encrypting) {
 				/* encryption - save auth tag */
-				php_crypto_stream_auth_save_tag(stream, cipher_ctx TSRMLS_CC);
+				php_crypto_stream_auth_save_tag(stream, cipher_ctx);
 			} else {
 				/* decryption - save auth result */
 				int ok = (int) BIO_ctrl(auth_bio, BIO_C_GET_CIPHER_STATUS, 0, NULL);
@@ -295,7 +279,7 @@ static ssize_t php_crypto_stream_read(php_stream *stream, char *buf, size_t coun
 /* }}} */
 
 /* {{{ php_crypto_stream_close */
-static int php_crypto_stream_close(php_stream *stream, int close_handle TSRMLS_DC)
+static int php_crypto_stream_close(php_stream *stream, int close_handle)
 {
 	php_crypto_stream_data *data = (php_crypto_stream_data *) stream->abstract;
 	BIO_free_all(data->bio);
@@ -305,7 +289,7 @@ static int php_crypto_stream_close(php_stream *stream, int close_handle TSRMLS_D
 /* }}} */
 
 /* {{{ php_crypto_stream_flush */
-static int php_crypto_stream_flush(php_stream *stream TSRMLS_DC)
+static int php_crypto_stream_flush(php_stream *stream)
 {
 	php_crypto_stream_data *data = (php_crypto_stream_data *) stream->abstract;
 	/* eof is set when the last read is done (this prevents infinite loop in cipher bio) */
@@ -317,7 +301,7 @@ static int php_crypto_stream_flush(php_stream *stream TSRMLS_DC)
 			if (php_crypto_stream_auth_get_first_bio(data->bio, &auth_bio, &cipher_ctx) == SUCCESS) {
 				if (data->is_encrypting) {
 					/* encryption - save auth tag */
-					php_crypto_stream_auth_save_tag(stream, cipher_ctx TSRMLS_CC);
+					php_crypto_stream_auth_save_tag(stream, cipher_ctx);
 				} else {
 					/* decryption - save auth result */
 					php_crypto_stream_auth_save_result(stream, ok);
@@ -331,7 +315,7 @@ static int php_crypto_stream_flush(php_stream *stream TSRMLS_DC)
 
 /* {{{ php_crypto_stream_seek */
 static int php_crypto_stream_seek(php_stream *stream,
-		phpc_off_t offset, int whence, phpc_off_t *newoffset TSRMLS_DC)
+		phpc_off_t offset, int whence, phpc_off_t *newoffset)
 {
 	int ret;
 	php_crypto_stream_data *data;
@@ -367,7 +351,7 @@ php_stream_ops  php_crypto_stream_ops = {
 
 /* {{{ php_crypto_stream_set_cipher */
 static int php_crypto_stream_set_cipher(php_crypto_stream_data *data,
-		phpc_val *ppv_cipher TSRMLS_DC)
+		phpc_val *ppv_cipher)
 {
 	phpc_val *ppv_action, *ppv_alg, *ppv_mode;
 	phpc_val *ppv_key_size, *ppv_key, *ppv_iv, *ppv_tag, *ppv_aad;
@@ -421,7 +405,7 @@ static int php_crypto_stream_set_cipher(php_crypto_stream_data *data,
 		pz_key_size = NULL;
 	}
 	cipher = php_crypto_get_cipher_algorithm_from_params(
-			PHPC_STRVAL_P(ppv_alg), PHPC_STRLEN_P(ppv_alg), pz_mode, pz_key_size TSRMLS_CC);
+			PHPC_STRVAL_P(ppv_alg), PHPC_STRLEN_P(ppv_alg), pz_mode, pz_key_size);
 	if (!cipher) {
 		return FAILURE;
 	}
@@ -505,7 +489,7 @@ static int php_crypto_stream_set_cipher(php_crypto_stream_data *data,
 	/* authentication tag */
 	if (ppv_tag && php_crypto_cipher_set_tag(cipher_ctx, mode,
 			(unsigned char *) PHPC_STRVAL_P(ppv_tag),
-			PHPC_STRLEN_P(ppv_tag) TSRMLS_CC) == FAILURE) {
+			PHPC_STRLEN_P(ppv_tag)) == FAILURE) {
 		return FAILURE;
 	}
 	/* additional authentication data */
@@ -516,7 +500,7 @@ static int php_crypto_stream_set_cipher(php_crypto_stream_data *data,
 		aad = NULL;
 		aad_len = 0;
 	}
-	if (php_crypto_cipher_write_aad(cipher_ctx, aad, aad_len TSRMLS_CC) == FAILURE) {
+	if (php_crypto_cipher_write_aad(cipher_ctx, aad, aad_len) == FAILURE) {
 		return FAILURE;
 	}
 
@@ -527,7 +511,7 @@ static int php_crypto_stream_set_cipher(php_crypto_stream_data *data,
 /* {{{ php_crypto_stream_opener */
 static php_stream *php_crypto_stream_opener(php_stream_wrapper *wrapper,
 		phpc_stream_opener_char_t *path, phpc_stream_opener_char_t *mode, int options,
-		PHPC_STR_ARG_PTR_VAL(p_opened_path), php_stream_context *context STREAMS_DC TSRMLS_DC)
+		PHPC_STR_ARG_PTR_VAL(p_opened_path), php_stream_context *context STREAMS_DC)
 {
 	char *realpath;
 	phpc_val *ppv_filter;
@@ -539,13 +523,13 @@ static php_stream *php_crypto_stream_opener(php_stream_wrapper *wrapper,
 		path += PHP_CRYPTO_STREAM_FILE_SCHEME_SIZE;
 	}
 
-	if (((options & STREAM_DISABLE_OPEN_BASEDIR) == 0) && php_check_open_basedir(path TSRMLS_CC)) {
+	if (((options & STREAM_DISABLE_OPEN_BASEDIR) == 0) && php_check_open_basedir(path)) {
 		return NULL;
 	}
 
 	if (options & STREAM_ASSUME_REALPATH) {
 		realpath = estrdup(path);
-	} else if ((realpath = expand_filepath(path, NULL TSRMLS_CC)) == NULL) {
+	} else if ((realpath = expand_filepath(path, NULL)) == NULL) {
 		return NULL;
 	}
 
@@ -582,7 +566,7 @@ static php_stream *php_crypto_stream_opener(php_stream_wrapper *wrapper,
 			}
 			/* call filter handler for supplied type */
 			if (strncmp(PHPC_STRVAL_P(ppv_type), "cipher", sizeof("cipher") - 1) == 0) {
-				if (php_crypto_stream_set_cipher(self, ppv_filter_item TSRMLS_CC) == FAILURE) {
+				if (php_crypto_stream_set_cipher(self, ppv_filter_item) == FAILURE) {
 					goto opener_error;
 				}
 			} else {
@@ -639,7 +623,7 @@ static php_stream_wrapper php_crypto_stream_wrapper = {
 PHP_MINIT_FUNCTION(crypto_stream)
 {
 	php_register_url_stream_wrapper(PHP_CRYPTO_STREAM_FILE_WRAPPER_NAME,
-			&php_crypto_stream_wrapper TSRMLS_CC);
+			&php_crypto_stream_wrapper);
 
 	return SUCCESS;
 }
@@ -648,7 +632,7 @@ PHP_MINIT_FUNCTION(crypto_stream)
 /* {{{ PHP_MSHUTDOWN_FUNCTION */
 PHP_MSHUTDOWN_FUNCTION(crypto_stream)
 {
-	php_unregister_url_stream_wrapper(PHP_CRYPTO_STREAM_FILE_WRAPPER_NAME TSRMLS_CC);
+	php_unregister_url_stream_wrapper(PHP_CRYPTO_STREAM_FILE_WRAPPER_NAME);
 
 	return SUCCESS;
 }

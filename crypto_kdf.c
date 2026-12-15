@@ -1,7 +1,5 @@
 /*
   +----------------------------------------------------------------------+
-  | PHP Version 5                                                        |
-  +----------------------------------------------------------------------+
   | Copyright (c) 2013-2016 Jakub Zelenka                                |
   +----------------------------------------------------------------------+
   | This source file is subject to version 3.01 of the PHP license,      |
@@ -212,7 +210,7 @@ PHPC_OBJ_HANDLER_CREATE(crypto_kdf)
 /* {{{ crypto_kdf clone object handler */
 PHPC_OBJ_HANDLER_CLONE(crypto_kdf)
 {
-	zend_bool copy_success;
+	bool copy_success;
 	PHPC_OBJ_HANDLER_CLONE_INIT(crypto_kdf);
 
 	PHPC_THAT->type = PHPC_THIS->type;
@@ -267,7 +265,7 @@ PHP_MINIT_FUNCTION(crypto_kdf)
 
 /* {{{ php_crypto_kdf_set_key_len */
 static int php_crypto_kdf_set_key_len(PHPC_THIS_DECLARE(crypto_kdf),
-		phpc_long_t key_len TSRMLS_DC)
+		phpc_long_t key_len)
 {
 	int key_len_int;
 
@@ -288,7 +286,7 @@ static int php_crypto_kdf_set_key_len(PHPC_THIS_DECLARE(crypto_kdf),
 
 /* {{{ php_crypto_kdf_set_salt */
 static int php_crypto_kdf_set_salt(PHPC_THIS_DECLARE(crypto_kdf),
-		char *salt, phpc_str_size_t salt_len TSRMLS_DC)
+		char *salt, phpc_str_size_t salt_len)
 {
 	int salt_len_int;
 
@@ -321,15 +319,15 @@ PHP_CRYPTO_METHOD(KDF, __construct)
 	phpc_str_size_t salt_len;
 	phpc_long_t key_len;
 
-	if (zend_parse_parameters(ZEND_NUM_ARGS() TSRMLS_CC, "l|s",
+	if (zend_parse_parameters(ZEND_NUM_ARGS(), "l|s",
 			&key_len, &salt, &salt_len) == FAILURE) {
 		return;
 	}
 	PHPC_THIS_FETCH(crypto_kdf);
 
-	php_crypto_kdf_set_key_len(PHPC_THIS, key_len TSRMLS_CC);
+	php_crypto_kdf_set_key_len(PHPC_THIS, key_len);
 	if (salt != NULL) {
-		php_crypto_kdf_set_salt(PHPC_THIS, salt, salt_len TSRMLS_CC);
+		php_crypto_kdf_set_salt(PHPC_THIS, salt, salt_len);
 	}
 }
 /* }}} */
@@ -356,12 +354,12 @@ PHP_CRYPTO_METHOD(KDF, setLength)
 	PHPC_THIS_DECLARE(crypto_kdf);
 	phpc_long_t key_len;
 
-	if (zend_parse_parameters(ZEND_NUM_ARGS() TSRMLS_CC, "l", &key_len) == FAILURE) {
+	if (zend_parse_parameters(ZEND_NUM_ARGS(), "l", &key_len) == FAILURE) {
 		return;
 	}
 	PHPC_THIS_FETCH(crypto_kdf);
 
-	RETURN_BOOL(php_crypto_kdf_set_key_len(PHPC_THIS, key_len TSRMLS_CC) == SUCCESS);
+	RETURN_BOOL(php_crypto_kdf_set_key_len(PHPC_THIS, key_len) == SUCCESS);
 }
 /* }}} */
 
@@ -392,13 +390,13 @@ PHP_CRYPTO_METHOD(KDF, setSalt)
 	char *salt = NULL;
 	phpc_str_size_t salt_len;
 
-	if (zend_parse_parameters(ZEND_NUM_ARGS() TSRMLS_CC, "s",
+	if (zend_parse_parameters(ZEND_NUM_ARGS(), "s",
 			&salt, &salt_len) == FAILURE) {
 		return;
 	}
 	PHPC_THIS_FETCH(crypto_kdf);
 
-	RETURN_BOOL(php_crypto_kdf_set_salt(PHPC_THIS, salt, salt_len TSRMLS_CC) == SUCCESS);
+	RETURN_BOOL(php_crypto_kdf_set_salt(PHPC_THIS, salt, salt_len) == SUCCESS);
 }
 /* }}} */
 
@@ -406,7 +404,7 @@ PHP_CRYPTO_METHOD(KDF, setSalt)
 
 /* {{{ php_crypto_pbkdf2_set_hash_algorithm */
 static int php_crypto_pbkdf2_set_hash_algorithm(PHPC_THIS_DECLARE(crypto_kdf),
-		char *hash_alg TSRMLS_DC)
+		char *hash_alg)
 {
 	const EVP_MD *digest = EVP_get_digestbyname(hash_alg);
 
@@ -422,7 +420,7 @@ static int php_crypto_pbkdf2_set_hash_algorithm(PHPC_THIS_DECLARE(crypto_kdf),
 
 /* {{{ php_crypto_pbkdf2_set_iterations */
 static int php_crypto_pbkdf2_set_iterations(PHPC_THIS_DECLARE(crypto_kdf),
-		 phpc_long_t iterations TSRMLS_DC)
+		 phpc_long_t iterations)
 {
 	int iterations_int;
 
@@ -446,18 +444,18 @@ PHP_CRYPTO_METHOD(PBKDF2, __construct)
 	phpc_str_size_t hash_alg_len, salt_len;
 	phpc_long_t key_len, iterations = PHP_CRYPTO_PBKDF2_ITER_DEFAULT;
 
-	if (zend_parse_parameters(ZEND_NUM_ARGS() TSRMLS_CC, "sl|sl",
+	if (zend_parse_parameters(ZEND_NUM_ARGS(), "sl|sl",
 			&hash_alg, &hash_alg_len, &key_len, &salt, &salt_len, &iterations) == FAILURE) {
 		return;
 	}
 	PHPC_THIS_FETCH(crypto_kdf);
 
-	php_crypto_pbkdf2_set_hash_algorithm(PHPC_THIS, hash_alg TSRMLS_CC);
-	php_crypto_kdf_set_key_len(PHPC_THIS, key_len TSRMLS_CC);
+	php_crypto_pbkdf2_set_hash_algorithm(PHPC_THIS, hash_alg);
+	php_crypto_kdf_set_key_len(PHPC_THIS, key_len);
 	if (salt != NULL) {
-		php_crypto_kdf_set_salt(PHPC_THIS, salt, salt_len TSRMLS_CC);
+		php_crypto_kdf_set_salt(PHPC_THIS, salt, salt_len);
 	}
-	php_crypto_pbkdf2_set_iterations(PHPC_THIS, iterations TSRMLS_CC);
+	php_crypto_pbkdf2_set_iterations(PHPC_THIS, iterations);
 }
 /* }}} */
 
@@ -471,7 +469,7 @@ PHP_CRYPTO_METHOD(PBKDF2, derive)
 	phpc_str_size_t password_len;
 	int password_len_int, hash_len;
 
-	if (zend_parse_parameters(ZEND_NUM_ARGS() TSRMLS_CC, "s",
+	if (zend_parse_parameters(ZEND_NUM_ARGS(), "s",
 			&password, &password_len) == FAILURE) {
 		return;
 	}
@@ -517,13 +515,13 @@ PHP_CRYPTO_METHOD(PBKDF2, setIterations)
 	PHPC_THIS_DECLARE(crypto_kdf);
 	phpc_long_t iterations;
 
-	if (zend_parse_parameters(ZEND_NUM_ARGS() TSRMLS_CC, "l",
+	if (zend_parse_parameters(ZEND_NUM_ARGS(), "l",
 			&iterations) == FAILURE) {
 		return;
 	}
 	PHPC_THIS_FETCH(crypto_kdf);
 
-	RETURN_BOOL(php_crypto_pbkdf2_set_iterations(PHPC_THIS, iterations TSRMLS_CC) == SUCCESS);
+	RETURN_BOOL(php_crypto_pbkdf2_set_iterations(PHPC_THIS, iterations) == SUCCESS);
 }
 /* }}} */
 
@@ -556,12 +554,12 @@ PHP_CRYPTO_METHOD(PBKDF2, setHashAlgorithm)
 	char *hash_alg;
 	phpc_str_size_t hash_alg_len;
 
-	if (zend_parse_parameters(ZEND_NUM_ARGS() TSRMLS_CC, "s",
+	if (zend_parse_parameters(ZEND_NUM_ARGS(), "s",
 			&hash_alg, &hash_alg_len) == FAILURE) {
 		return;
 	}
 	PHPC_THIS_FETCH(crypto_kdf);
 
-	RETURN_BOOL(php_crypto_pbkdf2_set_hash_algorithm(PHPC_THIS, hash_alg TSRMLS_CC) == SUCCESS);
+	RETURN_BOOL(php_crypto_pbkdf2_set_hash_algorithm(PHPC_THIS, hash_alg) == SUCCESS);
 }
 /* }}} */

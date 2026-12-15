@@ -1,7 +1,5 @@
 /*
   +----------------------------------------------------------------------+
-  | PHP Version 5                                                        |
-  +----------------------------------------------------------------------+
   | Copyright (c) 2013-2016 Jakub Zelenka                                |
   +----------------------------------------------------------------------+
   | This source file is subject to version 3.01 of the PHP license,      |
@@ -24,7 +22,7 @@
 
 /* do all parameter structure */
 typedef struct {
-	zend_bool aliases;
+	bool aliases;
 	char *prefix;
 	phpc_str_size_t prefix_len;
 	zval *return_value;
@@ -46,7 +44,7 @@ PHP_CRYPTO_API void php_crypto_object_fn_get_names(INTERNAL_FUNCTION_PARAMETERS,
 {
 	php_crypto_object_do_all_param param = { 0, NULL, 0, return_value };
 
-	if (zend_parse_parameters(ZEND_NUM_ARGS() TSRMLS_CC, "|bs",
+	if (zend_parse_parameters(ZEND_NUM_ARGS(), "|bs",
 			&param.aliases, &param.prefix, &param.prefix_len) == FAILURE) {
 		return;
 	}

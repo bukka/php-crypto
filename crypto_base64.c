@@ -1,7 +1,5 @@
 /*
   +----------------------------------------------------------------------+
-  | PHP Version 5                                                        |
-  +----------------------------------------------------------------------+
   | Copyright (c) 2013-2016 Jakub Zelenka                                |
   +----------------------------------------------------------------------+
   | This source file is subject to version 3.01 of the PHP license,      |
@@ -147,7 +145,7 @@ PHPC_OBJ_HANDLER_CLONE(crypto_base64)
 
 #define PHP_CRYPTO_DECLARE_BASE64_E_CONST(aconst) \
 	zend_declare_class_constant_long(php_crypto_base64_exception_ce, \
-		#aconst, sizeof(#aconst)-1, PHP_CRYPTO_BASE64_E(aconst) TSRMLS_CC)
+		#aconst, sizeof(#aconst)-1, PHP_CRYPTO_BASE64_E(aconst))
 
 /* {{{ PHP_MINIT_FUNCTION */
 PHP_MINIT_FUNCTION(crypto_base64)
@@ -181,7 +179,7 @@ static inline void php_crypto_base64_encode_init(EVP_ENCODE_CTX *ctx)
 /* {{{ php_crypto_base64_encode_update */
 static inline int php_crypto_base64_encode_update(
 		EVP_ENCODE_CTX *ctx, char *out, int *outl,
-		const char *in, phpc_str_size_t in_len TSRMLS_DC)
+		const char *in, phpc_str_size_t in_len)
 {
 	int inl;
 
@@ -217,7 +215,7 @@ static inline void php_crypto_base64_decode_init(EVP_ENCODE_CTX *ctx)
 /* {{{ php_crypto_base64_decode_update */
 static inline int php_crypto_base64_decode_update(
 		EVP_ENCODE_CTX *ctx, char *out, int *outl,
-		const char *in, phpc_str_size_t in_len TSRMLS_DC)
+		const char *in, phpc_str_size_t in_len)
 {
 	int inl, rc;
 
@@ -257,7 +255,7 @@ PHP_CRYPTO_METHOD(Base64, encode)
 	PHPC_STR_DECLARE(out);
 	EVP_ENCODE_CTX *ctx;
 
-	if (zend_parse_parameters(ZEND_NUM_ARGS() TSRMLS_CC, "s", &in, &in_len) == FAILURE) {
+	if (zend_parse_parameters(ZEND_NUM_ARGS(), "s", &in, &in_len) == FAILURE) {
 		return;
 	}
 
@@ -266,7 +264,7 @@ PHP_CRYPTO_METHOD(Base64, encode)
 	real_len = EVP_ENCODE_LENGTH(in_len);
 	PHPC_STR_ALLOC(out, real_len);
 	if (php_crypto_base64_encode_update(
-			ctx, PHPC_STR_VAL(out), &update_len, in, in_len TSRMLS_CC) == FAILURE) {
+			ctx, PHPC_STR_VAL(out), &update_len, in, in_len) == FAILURE) {
 		PHPC_STR_RELEASE(out);
 		EVP_ENCODE_CTX_free(ctx);
 		RETURN_NULL();
@@ -291,7 +289,7 @@ PHP_CRYPTO_METHOD(Base64, decode)
 	PHPC_STR_DECLARE(out);
 	EVP_ENCODE_CTX *ctx;
 
-	if (zend_parse_parameters(ZEND_NUM_ARGS() TSRMLS_CC, "s", &in, &in_len) == FAILURE) {
+	if (zend_parse_parameters(ZEND_NUM_ARGS(), "s", &in, &in_len) == FAILURE) {
 		return;
 	}
 
@@ -301,7 +299,7 @@ PHP_CRYPTO_METHOD(Base64, decode)
 	PHPC_STR_ALLOC(out, real_len);
 
 	if (php_crypto_base64_decode_update(ctx, PHPC_STR_VAL(out),
-			&update_len, in, in_len TSRMLS_CC) == FAILURE) {
+			&update_len, in, in_len) == FAILURE) {
 		EVP_ENCODE_CTX_free(ctx);
 		RETURN_FALSE;
 	}
@@ -335,7 +333,7 @@ PHP_CRYPTO_METHOD(Base64, encodeUpdate)
 	PHPC_STR_DECLARE(out);
 	PHPC_THIS_DECLARE(crypto_base64);
 
-	if (zend_parse_parameters(ZEND_NUM_ARGS() TSRMLS_CC, "s", &in, &in_len) == FAILURE) {
+	if (zend_parse_parameters(ZEND_NUM_ARGS(), "s", &in, &in_len) == FAILURE) {
 		return;
 	}
 
@@ -353,7 +351,7 @@ PHP_CRYPTO_METHOD(Base64, encodeUpdate)
 	real_len = EVP_ENCODE_LENGTH(in_len);
 	PHPC_STR_ALLOC(out, real_len);
 	if (php_crypto_base64_encode_update(PHPC_THIS->ctx,
-			PHPC_STR_VAL(out), &update_len, in, in_len TSRMLS_CC) == FAILURE) {
+			PHPC_STR_VAL(out), &update_len, in, in_len) == FAILURE) {
 		PHPC_STR_RELEASE(out);
 		RETURN_NULL();
 	}
@@ -402,7 +400,7 @@ PHP_CRYPTO_METHOD(Base64, decodeUpdate)
 	PHPC_STR_DECLARE(out);
 	PHPC_THIS_DECLARE(crypto_base64);
 
-	if (zend_parse_parameters(ZEND_NUM_ARGS() TSRMLS_CC, "s", &in, &in_len) == FAILURE) {
+	if (zend_parse_parameters(ZEND_NUM_ARGS(), "s", &in, &in_len) == FAILURE) {
 		return;
 	}
 
@@ -420,7 +418,7 @@ PHP_CRYPTO_METHOD(Base64, decodeUpdate)
 	real_len = EVP_DECODE_LENGTH(in_len);
 	PHPC_STR_ALLOC(out, real_len);
 	if (php_crypto_base64_decode_update(PHPC_THIS->ctx,
-			PHPC_STR_VAL(out), &update_len, in, in_len TSRMLS_CC) == FAILURE) {
+			PHPC_STR_VAL(out), &update_len, in, in_len) == FAILURE) {
 		PHPC_STR_RELEASE(out);
 		RETURN_FALSE;
 	}
