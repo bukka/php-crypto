@@ -8,6 +8,7 @@ List of all features for the release
 - Removed phpc dependency
 - Added support for PHP 8.6
 - Fixed crash when cloning Cipher object with AAD set
+- Fixed fatal error when cloning Cipher and CMAC objects before initialization
 - Fixed lost tag length when cloning Cipher object
 - Fixed size and block size of cloned HMAC and CMAC objects
 - Fixed Cipher algorithm look up if the key size is a string

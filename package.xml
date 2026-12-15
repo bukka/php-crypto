@@ -96,6 +96,7 @@
     <file role="test" name="Cipher___callStatic_basic.phpt"/>
     <file role="test" name="Cipher___clone_aead.phpt"/>
     <file role="test" name="Cipher___clone_basic.phpt"/>
+    <file role="test" name="Cipher___clone_early.phpt"/>
     <file role="test" name="Cipher___construct_basic.phpt"/>
     <file role="test" name="Cipher___construct_key_size.phpt"/>
     <file role="test" name="Cipher_decryptFinish_basic.phpt"/>
@@ -133,6 +134,7 @@
     <file role="test" name="HMAC_update_basic.phpt"/>
     <file role="test" name="Hash___callStatic_basic.phpt"/>
     <file role="test" name="Hash___clone_basic.phpt"/>
+    <file role="test" name="Hash___clone_early.phpt"/>
     <file role="test" name="Hash___construct_basic.phpt"/>
     <file role="test" name="Hash_digest_basic.phpt"/>
     <file role="test" name="Hash_getAlgorithmName_basic.phpt"/>

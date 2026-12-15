@@ -247,6 +247,11 @@ static zend_object *php_crypto_hash_object_clone(php_crypto_handler_object *hand
 		new_intern->key_len = old_intern->key_len;
 	}
 
+	/* the context cannot be copied before init and it would be set again by init anyway */
+	if (old_intern->status == PHP_CRYPTO_HASH_STATUS_CLEAR) {
+		return new_object;
+	}
+
 	if (new_intern->type == PHP_CRYPTO_HASH_TYPE_MD) {
 		copy_success = EVP_MD_CTX_copy(
 				PHP_CRYPTO_HASH_CTX(new_intern), PHP_CRYPTO_HASH_CTX(old_intern));
