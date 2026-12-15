@@ -474,7 +474,6 @@ static php_stream *php_crypto_stream_opener(php_stream_wrapper *wrapper,
 	zval *pz_filter;
 	php_stream *stream;
 	php_crypto_stream_data *self;
-	php_crypto_error_action initial_error_action = PHP_CRYPTO_G(error_action);
 
 	if (strncasecmp(PHP_CRYPTO_STREAM_FILE_SCHEME, path, PHP_CRYPTO_STREAM_FILE_SCHEME_SIZE) == 0) {
 		path += PHP_CRYPTO_STREAM_FILE_SCHEME_SIZE;
@@ -489,8 +488,6 @@ static php_stream *php_crypto_stream_opener(php_stream_wrapper *wrapper,
 	} else if ((realpath = expand_filepath(path, NULL)) == NULL) {
 		return NULL;
 	}
-
-	PHP_CRYPTO_G(error_action) = PHP_CRYPTO_STREAM_ERROR_ACTION;
 
 	self = emalloc(sizeof(*self));
 	self->bio = BIO_new_file(realpath, mode);
@@ -525,7 +522,14 @@ static php_stream *php_crypto_stream_opener(php_stream_wrapper *wrapper,
 			}
 			/* call filter handler for supplied type */
 			if (strncmp(Z_STRVAL_P(pz_type), "cipher", sizeof("cipher") - 1) == 0) {
-				if (php_crypto_stream_set_cipher(self, pz_filter_item) == FAILURE) {
+				/* cipher errors have to be emitted as stream errors instead of exceptions */
+				php_crypto_error_action initial_error_action = PHP_CRYPTO_G(error_action);
+				int result;
+
+				PHP_CRYPTO_G(error_action) = PHP_CRYPTO_STREAM_ERROR_ACTION;
+				result = php_crypto_stream_set_cipher(self, pz_filter_item);
+				PHP_CRYPTO_G(error_action) = initial_error_action;
+				if (result == FAILURE) {
 					goto opener_error;
 				}
 			} else {
@@ -548,7 +552,6 @@ static php_stream *php_crypto_stream_opener(php_stream_wrapper *wrapper,
 opener_error:
 	BIO_free_all(self->bio);
 opener_error_on_bio_init:
-	PHP_CRYPTO_G(error_action) = initial_error_action;
 	efree(self);
 	efree(realpath);
 	return NULL;

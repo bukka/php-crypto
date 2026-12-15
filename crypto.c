@@ -43,7 +43,7 @@ zend_module_entry crypto_module_entry = {
 	NULL, /* functions */
 	PHP_MINIT(crypto),
 	PHP_MSHUTDOWN(crypto),
-	NULL,
+	PHP_RINIT(crypto),
 	NULL,
 	PHP_MINFO(crypto),
 	PHP_CRYPTO_VERSION,
@@ -96,6 +96,20 @@ PHP_GINIT_FUNCTION(crypto)
 	ZEND_TSRMLS_CACHE_UPDATE();
 #endif
 	crypto_globals->error_action = PHP_CRYPTO_ERROR_ACTION_EXCEPTION;
+}
+/* }}} */
+
+/* {{{ PHP_RINIT_FUNCTION
+ */
+PHP_RINIT_FUNCTION(crypto)
+{
+#if defined(ZTS) && defined(COMPILE_DL_CRYPTO)
+	ZEND_TSRMLS_CACHE_UPDATE();
+#endif
+	/* the previous request might have bailed out before the action was restored */
+	PHP_CRYPTO_G(error_action) = PHP_CRYPTO_ERROR_ACTION_EXCEPTION;
+
+	return SUCCESS;
 }
 /* }}} */
 

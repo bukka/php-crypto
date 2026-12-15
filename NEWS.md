@@ -12,6 +12,8 @@ List of all features for the release
 - Fixed size and block size of cloned HMAC and CMAC objects
 - Fixed crash when unknown filter type is used in crypto.file stream
 - Fixed crash when including file using crypto.file stream
+- Fixed errors being emitted as warnings instead of exceptions after opening
+  crypto.file stream
 
 ## 0.3.2
 - Fixed compatibility with PHP 8
