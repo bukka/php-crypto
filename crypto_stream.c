@@ -500,8 +500,9 @@ static php_stream *php_crypto_stream_opener(php_stream_wrapper *wrapper,
 	self->auth_enc = 0;
 	self->is_encrypting = 0;
 
-	pz_filter = php_stream_context_get_option(context, PHP_CRYPTO_STREAM_WRAPPER_NAME, "filters");
-	if (pz_filter) {
+	/* the context is not set if the file is included */
+	if (context && (pz_filter = php_stream_context_get_option(
+			context, PHP_CRYPTO_STREAM_WRAPPER_NAME, "filters")) != NULL) {
 		zval *pz_filter_item, *pz_type;
 
 		if (Z_TYPE_P(pz_filter) != IS_ARRAY) {
@@ -528,7 +529,7 @@ static php_stream *php_crypto_stream_opener(php_stream_wrapper *wrapper,
 					goto opener_error;
 				}
 			} else {
-				php_crypto_error(PHP_CRYPTO_STREAM_ERROR_ARGS(FILTER_TYPE_UNKNOWN));
+				php_crypto_error_ex(PHP_CRYPTO_STREAM_ERROR_ARGS(FILTER_TYPE_UNKNOWN), Z_STRVAL_P(pz_type));
 				goto opener_error;
 			}
 		} ZEND_HASH_FOREACH_END();
