@@ -181,7 +181,7 @@ PHP_CRYPTO_API void php_crypto_clear_openssl_errors(void)
 /* }}} */
 
 /* {{{ php_crypto_openssl_error_reason */
-static const char *php_crypto_openssl_error_reason(unsigned long code)
+PHP_CRYPTO_API const char *php_crypto_openssl_error_reason(unsigned long code)
 {
 	const char *reason;
 
@@ -191,7 +191,21 @@ static const char *php_crypto_openssl_error_reason(unsigned long code)
 	}
 	reason = ERR_reason_error_string(code);
 
-	return reason ? reason : "";
+	return reason ? reason : "unknown error";
+}
+/* }}} */
+
+/* {{{ php_crypto_openssl_error_message */
+PHP_CRYPTO_API zend_string *php_crypto_openssl_error_message(const char *message)
+{
+	unsigned long code = ERR_peek_error();
+	zend_string *result = code ?
+			strpprintf(0, "%s (%s)", message, php_crypto_openssl_error_reason(code)) :
+			zend_string_init(message, strlen(message), 0);
+
+	php_crypto_clear_openssl_errors();
+
+	return result;
 }
 /* }}} */
 
@@ -276,6 +290,7 @@ PHP_CRYPTO_API void php_crypto_verror(const php_crypto_error_info *info, zend_cl
 {
 	const php_crypto_error_info *ei = NULL;
 	char *message = NULL;
+	zend_string *full_message;
 	long code = 1;
 
 	if (action == PHP_CRYPTO_ERROR_ACTION_GLOBAL) {
@@ -303,8 +318,9 @@ PHP_CRYPTO_API void php_crypto_verror(const php_crypto_error_info *info, zend_cl
 	}
 	switch (action) {
 		case PHP_CRYPTO_ERROR_ACTION_ERROR:
-			php_crypto_clear_openssl_errors();
-			php_error_docref(NULL, ei->level, "%s", message ? message : ei->msg);
+			full_message = php_crypto_openssl_error_message(message ? message : ei->msg);
+			php_error_docref(NULL, ei->level, "%s", ZSTR_VAL(full_message));
+			zend_string_release(full_message);
 			break;
 		case PHP_CRYPTO_ERROR_ACTION_EXCEPTION:
 			php_crypto_throw(exc_ce, message ? message : ei->msg, code);

@@ -132,6 +132,10 @@ PHP_CRYPTO_API void php_crypto_error(
  * The OpenSSL error queue is shared with other extensions so it has to be cleared before calling
  * any function that can emit error. It makes sure that the errors come from the current call. */
 PHP_CRYPTO_API void php_crypto_clear_openssl_errors(void);
+/* Returns reason of the OpenSSL error */
+PHP_CRYPTO_API const char *php_crypto_openssl_error_reason(unsigned long code);
+/* Returns message with the reason of the oldest OpenSSL error (if any) and clears the queue */
+PHP_CRYPTO_API zend_string *php_crypto_openssl_error_message(const char *message);
 /* Moves errors from the OpenSSL error queue to the array of Crypto\OpenSSLError objects */
 PHP_CRYPTO_API void php_crypto_fetch_openssl_errors(zval *errors);
 

@@ -23,6 +23,9 @@ List of all features for the release
 - Added return types to all methods (since PHP 8.0)
 - Disallowed serialization of all classes except exceptions
 - Fixed OpenSSL errors being left in the queue shared with other extensions
+- Fixed stream ignoring failed decryption, reading, writing and flushing
+- Fixed stream authentication result being changed to success by the second flush
+- Added reason of the failure to the stream warnings
 - Fixed crash when cloning Cipher object with AAD set
 - Fixed fatal error when cloning Cipher object before initialization
 - Fixed lost tag length when cloning Cipher object

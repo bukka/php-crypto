@@ -21,6 +21,7 @@
 #include "php_crypto_hash.h"
 
 #include <openssl/bio.h>
+#include <openssl/err.h>
 #include <openssl/evp.h>
 
 PHP_CRYPTO_ERROR_INFO_BEGIN(Stream)
@@ -101,6 +102,10 @@ PHP_CRYPTO_ERROR_INFO_ENTRY(
 	"The cipher IV length must be %d characters"
 )
 PHP_CRYPTO_ERROR_INFO_ENTRY(
+	CIPHER_INIT_FAILED,
+	"The cipher initialization failed"
+)
+PHP_CRYPTO_ERROR_INFO_ENTRY(
 	CIPHER_TAG_FORBIDDEN,
 	"The cipher tag can be set only for encryption"
 )
@@ -126,14 +131,67 @@ typedef struct {
 	BIO *bio;
 	bool auth_enc;
 	bool is_encrypting;
+	bool cipher_failed;
 } php_crypto_stream_data;
+
+/* Emits error for the failed stream operation including the OpenSSL reason. The stream is passed
+ * since PHP 8.6 so the error can be processed as configured in the stream context. */
+#if PHP_VERSION_ID >= 80600
+#define PHP_CRYPTO_STREAM_EMIT_ERROR(_stream, _code, _message) \
+	php_stream_warn(_stream, _code, "%s", _message)
+#else
+#define PHP_CRYPTO_STREAM_EMIT_ERROR(_stream, _code, _message) \
+	php_error_docref(NULL, E_WARNING, "%s", _message)
+#endif
+
+#define PHP_CRYPTO_STREAM_OPERATION_ERROR(_stream, _code, _message) do { \
+	zend_string *_full_message = php_crypto_openssl_error_message(_message); \
+	PHP_CRYPTO_STREAM_EMIT_ERROR(_stream, _code, ZSTR_VAL(_full_message)); \
+	zend_string_release(_full_message); \
+} while (0)
+
+/* {{{ php_crypto_stream_check_ciphers
+	Checks whether any cipher in the stream failed. The failed authentication is not an error
+	because it is saved to the stream meta data. */
+static bool php_crypto_stream_check_ciphers(BIO *bio, bool *auth_failed)
+{
+	*auth_failed = false;
+
+	while (bio && (bio = BIO_find_type(bio, BIO_TYPE_CIPHER))) {
+		if (!BIO_get_cipher_status(bio)) {
+			EVP_CIPHER_CTX *cipher_ctx;
+
+			BIO_get_cipher_ctx(bio, &cipher_ctx);
+			if (EVP_CIPHER_CTX_is_encrypting(cipher_ctx) ||
+					!php_crypto_get_cipher_mode(EVP_CIPHER_CTX_get0_cipher(cipher_ctx))->auth_enc) {
+				return false;
+			}
+			*auth_failed = true;
+		}
+		bio = BIO_next(bio);
+	}
+
+	return true;
+}
+/* }}} */
 
 /* {{{ php_crypto_stream_write */
 static ssize_t php_crypto_stream_write(php_stream *stream,
 		const char *buf, size_t count)
 {
 	php_crypto_stream_data *data = (php_crypto_stream_data *) stream->abstract;
-	int bytes_written = BIO_write(data->bio, buf, count > INT_MAX ? INT_MAX : count);
+	int bytes_written;
+
+	if (count == 0) {
+		return 0;
+	}
+
+	php_crypto_clear_openssl_errors();
+	bytes_written = BIO_write(data->bio, buf, count > INT_MAX ? INT_MAX : count);
+	if (bytes_written <= 0) {
+		PHP_CRYPTO_STREAM_OPERATION_ERROR(stream, WriteFailed, "Writing to the crypto stream failed");
+		return -1;
+	}
 
 	return bytes_written;
 }
@@ -223,11 +281,30 @@ static void php_crypto_stream_auth_save_result(php_stream *stream, int ok)
 static ssize_t php_crypto_stream_read(php_stream *stream, char *buf, size_t count)
 {
 	php_crypto_stream_data *data = (php_crypto_stream_data *) stream->abstract;
-	int bytes_read = BIO_read(data->bio, buf, count > INT_MAX ? INT_MAX : count);
-	if (bytes_read > 0) {
-		return (size_t) bytes_read;
+	int bytes_read;
+	bool ciphers_ok, auth_failed, failed;
+
+	php_crypto_clear_openssl_errors();
+	bytes_read = BIO_read(data->bio, buf, count > INT_MAX ? INT_MAX : count);
+	if (bytes_read <= 0) {
+		stream->eof = !BIO_should_retry(data->bio);
 	}
-	stream->eof = !BIO_should_retry(data->bio);
+
+	/* the cipher can fail in the same call that returns the last data */
+	ciphers_ok = php_crypto_stream_check_ciphers(data->bio, &auth_failed);
+	failed = !ciphers_ok || (!auth_failed && (bytes_read < 0 || ERR_peek_error() != 0));
+	if (failed && !data->cipher_failed) {
+		data->cipher_failed = !ciphers_ok;
+		PHP_CRYPTO_STREAM_OPERATION_ERROR(stream, ReadFailed, "Reading from the crypto stream failed");
+	}
+	php_crypto_clear_openssl_errors();
+
+	if (bytes_read > 0) {
+		return bytes_read;
+	}
+	if (failed) {
+		return -1;
+	}
 	if (data->auth_enc && stream->eof) {
 		EVP_CIPHER_CTX *cipher_ctx;
 		BIO *auth_bio;
@@ -237,8 +314,7 @@ static ssize_t php_crypto_stream_read(php_stream *stream, char *buf, size_t coun
 				php_crypto_stream_auth_save_tag(stream, cipher_ctx);
 			} else {
 				/* decryption - save auth result */
-				int ok = (int) BIO_ctrl(auth_bio, BIO_C_GET_CIPHER_STATUS, 0, NULL);
-				php_crypto_stream_auth_save_result(stream, ok);
+				php_crypto_stream_auth_save_result(stream, BIO_get_cipher_status(auth_bio) > 0);
 			}
 		}
 	}
@@ -260,24 +336,43 @@ static int php_crypto_stream_close(php_stream *stream, int close_handle)
 static int php_crypto_stream_flush(php_stream *stream)
 {
 	php_crypto_stream_data *data = (php_crypto_stream_data *) stream->abstract;
+	int result = 0;
+
 	/* eof is set when the last read is done (this prevents infinite loop in cipher bio) */
 	if (!stream->eof) {
-		int ok = BIO_flush(data->bio);
+		bool ciphers_ok, auth_failed, flushed;
+
+		php_crypto_clear_openssl_errors();
+		flushed = BIO_flush(data->bio) > 0;
+		ciphers_ok = php_crypto_stream_check_ciphers(data->bio, &auth_failed);
+		if (!ciphers_ok || (!auth_failed && !flushed)) {
+			result = -1;
+			if (!data->cipher_failed) {
+				data->cipher_failed = !ciphers_ok;
+				PHP_CRYPTO_STREAM_OPERATION_ERROR(
+						stream, FlushFailed, "Flushing of the crypto stream failed");
+			}
+		}
 		if (data->auth_enc) {
 			EVP_CIPHER_CTX *cipher_ctx;
 			BIO *auth_bio;
 			if (php_crypto_stream_auth_get_first_bio(data->bio, &auth_bio, &cipher_ctx) == SUCCESS) {
 				if (data->is_encrypting) {
 					/* encryption - save auth tag */
-					php_crypto_stream_auth_save_tag(stream, cipher_ctx);
+					if (result == 0) {
+						php_crypto_stream_auth_save_tag(stream, cipher_ctx);
+					}
 				} else {
-					/* decryption - save auth result */
-					php_crypto_stream_auth_save_result(stream, ok);
+					/* decryption - save auth result (the cipher is finalized only by the first flush
+					 * so the result of the next one does not say anything about authentication) */
+					php_crypto_stream_auth_save_result(
+							stream, flushed && BIO_get_cipher_status(auth_bio) > 0);
 				}
 			}
 		}
+		php_crypto_clear_openssl_errors();
 	}
-	return 0;
+	return result;
 }
 /* }}} */
 
@@ -302,6 +397,7 @@ static int php_crypto_stream_seek(php_stream *stream,
 	data = (php_crypto_stream_data *) stream->abstract;
 	ret = BIO_seek(data->bio, offset);
 	*newoffset = (zend_off_t) BIO_tell(data->bio);
+	php_crypto_clear_openssl_errors();
 	return ret;
 }
 /* }}} */
@@ -409,7 +505,11 @@ static int php_crypto_stream_set_cipher(php_crypto_stream_data *data,
 	}
 
 	cipher_bio = BIO_new(BIO_f_cipher());
-	BIO_set_cipher(cipher_bio, cipher, NULL, NULL, enc);
+	if (!BIO_set_cipher(cipher_bio, cipher, NULL, NULL, enc)) {
+		php_crypto_error(PHP_CRYPTO_STREAM_ERROR_ARGS(CIPHER_INIT_FAILED));
+		BIO_free(cipher_bio);
+		return FAILURE;
+	}
 	BIO_push(cipher_bio, data->bio);
 	data->bio = cipher_bio;
 
@@ -490,12 +590,22 @@ static php_stream *php_crypto_stream_opener(php_stream_wrapper *wrapper,
 	}
 
 	self = emalloc(sizeof(*self));
+	php_crypto_clear_openssl_errors();
 	self->bio = BIO_new_file(realpath, mode);
 	if (self->bio == NULL) {
+		const char *reason = php_crypto_openssl_error_reason(ERR_peek_error());
+		/* the reason is added to the error that is emitted by PHP if the stream is not opened */
+#if PHP_VERSION_ID >= 80600
+		php_stream_wrapper_log_warn(wrapper, context, options, OpenFailed, "%s", reason);
+#else
+		php_stream_wrapper_log_error(wrapper, options, "%s", reason);
+#endif
+		php_crypto_clear_openssl_errors();
 		goto opener_error_on_bio_init;
 	}
 	self->auth_enc = 0;
 	self->is_encrypting = 0;
+	self->cipher_failed = 0;
 
 	/* the context is not set if the file is included */
 	if (context && (pz_filter = php_stream_context_get_option(

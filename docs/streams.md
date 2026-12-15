@@ -69,10 +69,36 @@ found as
 ```
 X-PHP-Crypto-Auth-Result: <result>
 ```
-where `<result>` can be either `success` or `failure`.
+where `<result>` can be either `success` or `failure`. The failed
+authentication is not reported in any other way so the result always
+has to be checked before the decrypted data are used. If the stream is
+used for writing, then `fflush` has to be called before getting
+the result.
 
 A CCM mode is not supported for stream because data can be updated
 just once which doesn't make sense for stream operations.
+
+### Errors
+
+The stream does not throw exceptions. Its errors are emitted as PHP
+warnings. If the error is caused by OpenSSL, then the reason is added to
+the message:
+
+```
+Warning: fopen(crypto.file:///none): Failed to open stream: No such file or directory
+Warning: fread(): Reading from the crypto stream failed (bad decrypt)
+```
+
+A wrong key or corrupted data can be detected only when the last block is
+decrypted. It means that the previous data have been already returned
+when the failure is reported. If the stream is used for writing,
+then it is reported when the stream is flushed or closed. It is not possible
+to detect it for modes without padding (e.g. `CTR`).
+
+Since PHP 8.6 the open, read, write and flush errors are passed to the PHP
+stream errors API so they can be also processed as configured in the `stream`
+context options (e.g. thrown as `StreamException` if the `error_mode` is
+`StreamErrorMode::Exception`).
 
 ### Example
 

@@ -193,20 +193,25 @@
     <file role="test" name="final.phpt"/>
     <file role="test" name="serialize.phpt"/>
     <file role="test" name="stream_error_action_restore.phpt"/>
+    <file role="test" name="stream_errors_api.phpt"/>
+    <file role="test" name="stream_file_errors.phpt"/>
     <file role="test" name="stream_file_plain_include.phpt"/>
     <file role="test" name="stream_file_plain_open.phpt"/>
     <file role="test" name="stream_file_plain_read.phpt"/>
     <file role="test" name="stream_file_plain_seek.phpt"/>
     <file role="test" name="stream_file_plain_write.phpt"/>
+    <file role="test" name="stream_filters_cipher_cbc_dec_failed.phpt"/>
     <file role="test" name="stream_filters_cipher_cbc_dec_read.phpt"/>
     <file role="test" name="stream_filters_cipher_cbc_dec_write.phpt"/>
     <file role="test" name="stream_filters_cipher_cbc_enc_read.phpt"/>
     <file role="test" name="stream_filters_cipher_cbc_enc_write.phpt"/>
     <file role="test" name="stream_filters_cipher_ccm_error.phpt"/>
+    <file role="test" name="stream_filters_cipher_gcm_dec_flush.phpt"/>
     <file role="test" name="stream_filters_cipher_gcm_dec_read.phpt"/>
     <file role="test" name="stream_filters_cipher_gcm_dec_write.phpt"/>
     <file role="test" name="stream_filters_cipher_gcm_enc_read.phpt"/>
     <file role="test" name="stream_filters_cipher_gcm_enc_write.phpt"/>
+    <file role="test" name="stream_filters_cipher_init_failed.phpt"/>
     <file role="test" name="stream_filters_type_unknown.phpt"/>
    </dir>
   </dir>
