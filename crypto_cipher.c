@@ -403,31 +403,25 @@ static zend_object *php_crypto_cipher_object_clone(php_crypto_handler_object *ha
 	zend_objects_clone_members(new_object, old_object);
 
 	new_intern->status = old_intern->status;
+	PHP_CRYPTO_CIPHER_ALG(new_intern) = PHP_CRYPTO_CIPHER_ALG(old_intern);
+	/* the tag length can be set without setting the tag */
+	PHP_CRYPTO_CIPHER_TAG_LEN(new_intern) = PHP_CRYPTO_CIPHER_TAG_LEN(old_intern);
 	if (PHP_CRYPTO_CIPHER_TAG(old_intern)) {
-		PHP_CRYPTO_CIPHER_TAG(new_intern) = emalloc(
-				PHP_CRYPTO_CIPHER_TAG_LEN(old_intern));
+		PHP_CRYPTO_CIPHER_TAG(new_intern) = emalloc(PHP_CRYPTO_CIPHER_TAG_LEN(old_intern) + 1);
 		memcpy(PHP_CRYPTO_CIPHER_TAG(new_intern),
 				PHP_CRYPTO_CIPHER_TAG(old_intern),
-				PHP_CRYPTO_CIPHER_TAG_LEN(old_intern));
-		PHP_CRYPTO_CIPHER_TAG_LEN(new_intern) =
-				PHP_CRYPTO_CIPHER_TAG_LEN(old_intern);
+				PHP_CRYPTO_CIPHER_TAG_LEN(old_intern) + 1);
 	}
 	if (PHP_CRYPTO_CIPHER_AAD(old_intern)) {
-		PHP_CRYPTO_CIPHER_AAD(old_intern) = emalloc(
-				PHP_CRYPTO_CIPHER_AAD_LEN(old_intern));
+		PHP_CRYPTO_CIPHER_AAD(new_intern) = emalloc(PHP_CRYPTO_CIPHER_AAD_LEN(old_intern) + 1);
 		memcpy(PHP_CRYPTO_CIPHER_AAD(new_intern),
 				PHP_CRYPTO_CIPHER_AAD(old_intern),
-				PHP_CRYPTO_CIPHER_AAD_LEN(old_intern));
-		PHP_CRYPTO_CIPHER_AAD_LEN(new_intern) =
-				PHP_CRYPTO_CIPHER_AAD_LEN(old_intern);
+				PHP_CRYPTO_CIPHER_AAD_LEN(old_intern) + 1);
+		PHP_CRYPTO_CIPHER_AAD_LEN(new_intern) = PHP_CRYPTO_CIPHER_AAD_LEN(old_intern);
 	}
 
 	copy_success = EVP_CIPHER_CTX_copy(
-			PHP_CRYPTO_CIPHER_CTX(new_intern),
-			PHP_CRYPTO_CIPHER_CTX(old_intern));
-
-	PHP_CRYPTO_CIPHER_ALG(new_intern) = EVP_CIPHER_CTX_get0_cipher(PHP_CRYPTO_CIPHER_CTX(old_intern));
-
+			PHP_CRYPTO_CIPHER_CTX(new_intern), PHP_CRYPTO_CIPHER_CTX(old_intern));
 	if (!copy_success) {
 		php_error(E_ERROR, "Cloning of Cipher object failed");
 	}

@@ -240,6 +240,7 @@ static zend_object *php_crypto_hash_object_clone(php_crypto_handler_object *hand
 
 	new_intern->status = old_intern->status;
 	new_intern->type = old_intern->type;
+	new_intern->alg = old_intern->alg;
 	if (old_intern->key) {
 		new_intern->key = emalloc(old_intern->key_len + 1);
 		memcpy(new_intern->key, old_intern->key, old_intern->key_len + 1);
@@ -249,7 +250,6 @@ static zend_object *php_crypto_hash_object_clone(php_crypto_handler_object *hand
 	if (new_intern->type == PHP_CRYPTO_HASH_TYPE_MD) {
 		copy_success = EVP_MD_CTX_copy(
 				PHP_CRYPTO_HASH_CTX(new_intern), PHP_CRYPTO_HASH_CTX(old_intern));
-		PHP_CRYPTO_HASH_ALG(new_intern) = EVP_MD_CTX_get0_md(PHP_CRYPTO_HASH_CTX(old_intern));
 	} else if (new_intern->type == PHP_CRYPTO_HASH_TYPE_HMAC) {
 		copy_success = HMAC_CTX_copy(
 				PHP_CRYPTO_HMAC_CTX(new_intern), PHP_CRYPTO_HMAC_CTX(old_intern));
