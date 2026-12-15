@@ -190,7 +190,7 @@ PHP_CRYPTO_METHOD(Rand, cleanup)
 	if (zend_parse_parameters_none() == FAILURE) {
 		return;
 	}
-	RAND_cleanup();
+	/* OpenSSL manages the PRNG state itself so there is nothing to clean up */
 	RETURN_NULL();
 }
 /* }}} */

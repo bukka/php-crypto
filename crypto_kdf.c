@@ -544,7 +544,7 @@ PHP_CRYPTO_METHOD(PBKDF2, getHashAlgorithm)
 		RETURN_NULL();
 	}
 
-	PHPC_CSTR_RETURN(EVP_MD_name(md));
+	PHPC_CSTR_RETURN(EVP_MD_get0_name(md));
 }
 /* }}} */
 

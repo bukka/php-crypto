@@ -160,7 +160,7 @@ static int php_crypto_stream_auth_get_first_bio(
 		const php_crypto_cipher_mode *mode;
 
 		BIO_get_cipher_ctx(bio, &cipher_ctx);
-		mode = php_crypto_get_cipher_mode(EVP_CIPHER_CTX_cipher(cipher_ctx));
+		mode = php_crypto_get_cipher_mode(EVP_CIPHER_CTX_get0_cipher(cipher_ctx));
 		if (mode->auth_enc) {
 			*p_cipher_ctx = cipher_ctx;
 			*p_auth_bio = bio;
@@ -242,7 +242,7 @@ static void php_crypto_stream_auth_save_tag(php_stream *stream,
 	char hex_tag[PHP_CRYPTO_CIPHER_AUTH_TAG_LENGTH_MAX * 2 + 1];
 	unsigned char bin_tag[PHP_CRYPTO_CIPHER_AUTH_TAG_LENGTH_MAX + 1];
 	const php_crypto_cipher_mode *mode = php_crypto_get_cipher_mode(
-			EVP_CIPHER_CTX_cipher(cipher_ctx));
+			EVP_CIPHER_CTX_get0_cipher(cipher_ctx));
 	if (EVP_CIPHER_CTX_ctrl(cipher_ctx, mode->auth_get_tag_flag,
 			PHP_CRYPTO_CIPHER_AUTH_TAG_LENGTH_MAX, &bin_tag[0])) {
 		php_crypto_hash_bin2hex(&hex_tag[0], &bin_tag[0], PHP_CRYPTO_CIPHER_AUTH_TAG_LENGTH_MAX);
@@ -475,18 +475,18 @@ static int php_crypto_stream_set_cipher(php_crypto_stream_data *data,
 	BIO_get_cipher_ctx(cipher_bio, &cipher_ctx);
 
 	/* check key length */
-	if (PHPC_STRLEN_P(ppv_key) != EVP_CIPHER_key_length(cipher) &&
+	if (PHPC_STRLEN_P(ppv_key) != EVP_CIPHER_get_key_length(cipher) &&
 			!EVP_CIPHER_CTX_set_key_length(cipher_ctx, PHPC_STRLEN_P(ppv_key))) {
 		php_crypto_error_ex(PHP_CRYPTO_STREAM_ERROR_ARGS(CIPHER_KEY_LENGTH_INVALID),
-				EVP_CIPHER_key_length(cipher));
+				EVP_CIPHER_get_key_length(cipher));
 		return FAILURE;
 	}
 	/* check iv length */
-	if (PHPC_STRLEN_P(ppv_iv) != EVP_CIPHER_iv_length(cipher) &&
+	if (PHPC_STRLEN_P(ppv_iv) != EVP_CIPHER_get_iv_length(cipher) &&
 			(!mode->auth_enc || !EVP_CIPHER_CTX_ctrl(
 				cipher_ctx, mode->auth_ivlen_flag, PHPC_STRLEN_P(ppv_iv), NULL))) {
 		php_crypto_error_ex(PHP_CRYPTO_STREAM_ERROR_ARGS(CIPHER_IV_LENGTH_INVALID),
-				EVP_CIPHER_iv_length(cipher));
+				EVP_CIPHER_get_iv_length(cipher));
 		return FAILURE;
 	}
 

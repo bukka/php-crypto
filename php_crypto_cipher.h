@@ -91,13 +91,9 @@ typedef struct {
 	int auth_get_tag_flag;
 } php_crypto_cipher_mode;
 
-/* Constant value for cipher mode that is not implemented
- * (when using old version of OpenSSL) */
-#define PHP_CRYPTO_CIPHER_MODE_NOT_DEFINED -1
-
 /* Cipher mode value (EVP code) */
 #define PHP_CRYPTO_CIPHER_MODE_VALUE(pobj) \
-	EVP_CIPHER_mode(PHP_CRYPTO_CIPHER_ALG(pobj))
+	EVP_CIPHER_get_mode(PHP_CRYPTO_CIPHER_ALG(pobj))
 
 /* Macros for cipher mode lookup table */
 #define PHP_CRYPTO_CIPHER_MODE_ENTRY_EX( \
@@ -119,14 +115,6 @@ typedef struct {
 	},
 #define PHP_CRYPTO_CIPHER_MODE_ENTRY(mode_name) \
 	PHP_CRYPTO_CIPHER_MODE_ENTRY_EX(mode_name, 0, 0, 0, 0, 0)
-#define PHP_CRYPTO_CIPHER_MODE_ENTRY_NOT_DEFINED(mode_name) \
-	{ \
-		#mode_name, \
-		"MODE_" \
-		#mode_name, \
-		PHP_CRYPTO_CIPHER_MODE_NOT_DEFINED, \
-		0, 0, 0, 0, 0 \
-	},
 #define PHP_CRYPTO_CIPHER_MODE_ENTRY_END \
 	{ "", "", 0, 0, 0, 0, 0, 0 }
 

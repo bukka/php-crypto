@@ -47,6 +47,7 @@ PHP_CRYPTO_ERROR_INFO_ENTRY(
 	MODE_NOT_FOUND,
 	"Cipher mode not found"
 )
+/* not used anymore but kept because the exception codes depend on the entries order */
 PHP_CRYPTO_ERROR_INFO_ENTRY(
 	MODE_NOT_AVAILABLE,
 	"Cipher mode %s is not available in installed OpenSSL library"
@@ -332,30 +333,14 @@ static const php_crypto_cipher_mode php_crypto_cipher_modes[] = {
 	PHP_CRYPTO_CIPHER_MODE_ENTRY(CBC)
 	PHP_CRYPTO_CIPHER_MODE_ENTRY(CFB)
 	PHP_CRYPTO_CIPHER_MODE_ENTRY(OFB)
-#ifdef EVP_CIPH_CTR_MODE
 	PHP_CRYPTO_CIPHER_MODE_ENTRY(CTR)
-#else
-	PHP_CRYPTO_CIPHER_MODE_ENTRY_NOT_DEFINED(CTR)
-#endif
-#ifdef EVP_CIPH_GCM_MODE
 	PHP_CRYPTO_CIPHER_MODE_ENTRY_EX(GCM, 1, 0,
 			EVP_CTRL_GCM_SET_IVLEN,
 			EVP_CTRL_GCM_SET_TAG, EVP_CTRL_GCM_GET_TAG)
-#else
-	PHP_CRYPTO_CIPHER_MODE_ENTRY_NOT_DEFINED(GCM)
-#endif
-#ifdef EVP_CIPH_CCM_MODE
 	PHP_CRYPTO_CIPHER_MODE_ENTRY_EX(CCM, 1, 1,
 			EVP_CTRL_CCM_SET_IVLEN,
 			EVP_CTRL_CCM_SET_TAG, EVP_CTRL_CCM_GET_TAG)
-#else
-	PHP_CRYPTO_CIPHER_MODE_ENTRY_NOT_DEFINED(CCM)
-#endif
-#ifdef EVP_CIPH_XTS_MODE
 	PHP_CRYPTO_CIPHER_MODE_ENTRY(XTS)
-#else
-	PHP_CRYPTO_CIPHER_MODE_ENTRY_NOT_DEFINED(XTS)
-#endif
 	PHP_CRYPTO_CIPHER_MODE_ENTRY_END
 };
 
@@ -450,7 +435,7 @@ PHPC_OBJ_HANDLER_CLONE(crypto_cipher)
 			PHP_CRYPTO_CIPHER_CTX(PHPC_THAT),
 			PHP_CRYPTO_CIPHER_CTX(PHPC_THIS));
 
-	PHP_CRYPTO_CIPHER_ALG(PHPC_THAT) = EVP_CIPHER_CTX_cipher(PHP_CRYPTO_CIPHER_CTX(PHPC_THIS));
+	PHP_CRYPTO_CIPHER_ALG(PHPC_THAT) = EVP_CIPHER_CTX_get0_cipher(PHP_CRYPTO_CIPHER_CTX(PHPC_THIS));
 
 	if (!copy_success) {
 		php_error(E_ERROR, "Cloning of Cipher object failed");
@@ -581,11 +566,6 @@ static const EVP_CIPHER *php_crypto_get_cipher_algorithm_from_params_ex(
 			phpc_smart_cstr_free(&alg_buf);
 			return NULL;
 		}
-		if (mode->value == PHP_CRYPTO_CIPHER_MODE_NOT_DEFINED) {
-			php_crypto_error_ex(PHP_CRYPTO_ERROR_ARGS(Cipher, MODE_NOT_AVAILABLE), mode->name);
-			phpc_smart_cstr_free(&alg_buf);
-			return NULL;
-		}
 		phpc_smart_cstr_appendl(&alg_buf, mode->name, PHP_CRYPTO_CIPHER_MODE_LEN);
 	} else if (Z_TYPE_P(pz_mode) == IS_STRING) {
 		phpc_smart_cstr_appendl(&alg_buf, Z_STRVAL_P(pz_mode), Z_STRLEN_P(pz_mode));
@@ -690,7 +670,7 @@ PHP_CRYPTO_API const php_crypto_cipher_mode *php_crypto_get_cipher_mode_ex(long 
 /* {{{ php_crypto_get_cipher_mode_ex */
 PHP_CRYPTO_API const php_crypto_cipher_mode *php_crypto_get_cipher_mode(const EVP_CIPHER *cipher)
 {
-	return php_crypto_get_cipher_mode_ex(EVP_CIPHER_mode(cipher));
+	return php_crypto_get_cipher_mode_ex(EVP_CIPHER_get_mode(cipher));
 }
 /* }}} */
 
@@ -751,7 +731,7 @@ static int php_crypto_cipher_check_tag_len(int tag_len TSRMLS_DC)
 static int php_crypto_cipher_check_key_len(zval *zobject, PHPC_THIS_DECLARE(crypto_cipher),
 		phpc_str_size_t key_len TSRMLS_DC)
 {
-	int int_key_len, alg_key_len = EVP_CIPHER_key_length(PHP_CRYPTO_CIPHER_ALG(PHPC_THIS));
+	int int_key_len, alg_key_len = EVP_CIPHER_get_key_length(PHP_CRYPTO_CIPHER_ALG(PHPC_THIS));
 	PHPC_READ_PROPERTY_RV_DECLARE;
 
 	if (php_crypto_str_size_to_int(key_len, &int_key_len) == SUCCESS &&
@@ -769,7 +749,7 @@ static int php_crypto_cipher_check_key_len(zval *zobject, PHPC_THIS_DECLARE(cryp
 static int php_crypto_cipher_check_iv_len(zval *zobject, PHPC_THIS_DECLARE(crypto_cipher),
 		const php_crypto_cipher_mode *mode, phpc_str_size_t iv_len TSRMLS_DC)
 {
-	int int_iv_len, alg_iv_len = EVP_CIPHER_iv_length(PHP_CRYPTO_CIPHER_ALG(PHPC_THIS));
+	int int_iv_len, alg_iv_len = EVP_CIPHER_get_iv_length(PHP_CRYPTO_CIPHER_ALG(PHPC_THIS));
 	PHPC_READ_PROPERTY_RV_DECLARE;
 
 	if (php_crypto_str_size_to_int(iv_len, &int_iv_len) == FAILURE) {
@@ -975,7 +955,7 @@ static inline void php_crypto_cipher_update(INTERNAL_FUNCTION_PARAMETERS, int en
 		RETURN_FALSE;
 	}
 
-	out_len = data_len + EVP_CIPHER_block_size(PHP_CRYPTO_CIPHER_ALG(PHPC_THIS));
+	out_len = data_len + EVP_CIPHER_get_block_size(PHP_CRYPTO_CIPHER_ALG(PHPC_THIS));
 	update_len = out_len;
 	PHPC_STR_ALLOC(out, out_len);
 
@@ -1027,7 +1007,7 @@ static inline void php_crypto_cipher_finish(INTERNAL_FUNCTION_PARAMETERS, int en
 		RETURN_FALSE;
 	}
 
-	out_len = EVP_CIPHER_block_size(PHP_CRYPTO_CIPHER_ALG(PHPC_THIS));
+	out_len = EVP_CIPHER_get_block_size(PHP_CRYPTO_CIPHER_ALG(PHPC_THIS));
 	PHPC_STR_ALLOC(out, out_len);
 
 	/* get mode info */
@@ -1083,7 +1063,7 @@ static inline void php_crypto_cipher_crypt(INTERNAL_FUNCTION_PARAMETERS, int enc
 		RETURN_FALSE;
 	}
 
-	out_len = data_len + EVP_CIPHER_block_size(PHP_CRYPTO_CIPHER_ALG(PHPC_THIS));
+	out_len = data_len + EVP_CIPHER_get_block_size(PHP_CRYPTO_CIPHER_ALG(PHPC_THIS));
 	PHPC_STR_ALLOC(out, out_len);
 
 	/* get mode info */
@@ -1155,7 +1135,7 @@ PHP_CRYPTO_METHOD(Cipher, hasAlgorithm)
 /* }}} */
 
 /* {{{ proto static bool Crypto\Cipher::hasMode(int $mode)
-	Finds out whether the cipher mode is defined in the used OpenSSL library */
+	Finds out whether the cipher mode is defined */
 PHP_CRYPTO_METHOD(Cipher, hasMode)
 {
 	phpc_long_t mode;
@@ -1164,7 +1144,7 @@ PHP_CRYPTO_METHOD(Cipher, hasMode)
 		return;
 	}
 
-	RETURN_BOOL(mode != PHP_CRYPTO_CIPHER_MODE_NOT_DEFINED && (mode & EVP_CIPH_MODE));
+	RETURN_BOOL(mode > 0 && (mode & EVP_CIPH_MODE));
 }
 /* }}} */
 
@@ -1314,7 +1294,7 @@ PHP_CRYPTO_METHOD(Cipher, getBlockSize)
 	}
 
 	PHPC_THIS_FETCH(crypto_cipher);
-	RETURN_LONG(EVP_CIPHER_block_size(PHP_CRYPTO_CIPHER_ALG(PHPC_THIS)));
+	RETURN_LONG(EVP_CIPHER_get_block_size(PHP_CRYPTO_CIPHER_ALG(PHPC_THIS)));
 }
 
 /* {{{ proto int Crypto\Cipher::getKeyLength()
@@ -1328,7 +1308,7 @@ PHP_CRYPTO_METHOD(Cipher, getKeyLength)
 	}
 
 	PHPC_THIS_FETCH(crypto_cipher);
-	RETURN_LONG(EVP_CIPHER_key_length(PHP_CRYPTO_CIPHER_ALG(PHPC_THIS)));
+	RETURN_LONG(EVP_CIPHER_get_key_length(PHP_CRYPTO_CIPHER_ALG(PHPC_THIS)));
 }
 
 /* {{{ proto int Crypto\Cipher::getIVLength()
@@ -1342,7 +1322,7 @@ PHP_CRYPTO_METHOD(Cipher, getIVLength)
 	}
 
 	PHPC_THIS_FETCH(crypto_cipher);
-	RETURN_LONG(EVP_CIPHER_iv_length(PHP_CRYPTO_CIPHER_ALG(PHPC_THIS)));
+	RETURN_LONG(EVP_CIPHER_get_iv_length(PHP_CRYPTO_CIPHER_ALG(PHPC_THIS)));
 }
 
 /* {{{ proto int Crypto\Cipher::getMode()

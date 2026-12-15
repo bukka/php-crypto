@@ -32,6 +32,7 @@
 #include "php_crypto_rand.h"
 #include "php_crypto_kdf.h"
 
+#include <openssl/crypto.h>
 #include <openssl/evp.h>
 
 ZEND_DECLARE_MODULE_GLOBALS(crypto)
@@ -82,14 +83,8 @@ PHP_MINIT_FUNCTION(crypto)
 	PHP_CRYPTO_EXCEPTION_REGISTER_CE(ce, Crypto, zend_ce_exception);
 #endif
 
-	/* Init OpenSSL algorithms */
-	OpenSSL_add_all_algorithms();
-
-#if PHP_CRYPTO_ADD_CCM_ALGOS
-	EVP_add_cipher(EVP_aes_128_ccm());
-	EVP_add_cipher(EVP_aes_192_ccm());
-	EVP_add_cipher(EVP_aes_256_ccm());
-#endif
+	/* Init OpenSSL algorithms so their names can be listed by getAlgorithms methods */
+	OPENSSL_init_crypto(OPENSSL_INIT_ADD_ALL_CIPHERS | OPENSSL_INIT_ADD_ALL_DIGESTS, NULL);
 
 	PHP_MINIT(crypto_cipher)(INIT_FUNC_ARGS_PASSTHRU);
 	PHP_MINIT(crypto_hash)(INIT_FUNC_ARGS_PASSTHRU);
@@ -116,8 +111,6 @@ PHP_MSHUTDOWN_FUNCTION(crypto)
 {
 	PHP_MSHUTDOWN(crypto_stream)(SHUTDOWN_FUNC_ARGS_PASSTHRU);
 
-	EVP_cleanup();
-
 	return SUCCESS;
 }
 /* }}} */
@@ -129,7 +122,7 @@ PHP_MINFO_FUNCTION(crypto)
 	php_info_print_table_start();
 	php_info_print_table_row(2, "Crypto Support", "enabled");
 	php_info_print_table_row(2, "Crypto Version", PHP_CRYPTO_VERSION);
-	php_info_print_table_row(2, "OpenSSL Library Version", SSLeay_version(SSLEAY_VERSION));
+	php_info_print_table_row(2, "OpenSSL Library Version", OpenSSL_version(OPENSSL_VERSION));
 	php_info_print_table_row(2, "OpenSSL Header Version", OPENSSL_VERSION_TEXT);
 	php_info_print_table_end();
 }

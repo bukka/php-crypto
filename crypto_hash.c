@@ -184,7 +184,7 @@ PHPC_OBJ_HANDLER_FREE(crypto_hash)
 	PHPC_OBJ_HANDLER_FREE_INIT(crypto_hash);
 
 	if (PHPC_THIS->type == PHP_CRYPTO_HASH_TYPE_MD) {
-		EVP_MD_CTX_destroy(PHP_CRYPTO_HASH_CTX(PHPC_THIS));
+		EVP_MD_CTX_free(PHP_CRYPTO_HASH_CTX(PHPC_THIS));
 	} else if (PHPC_THIS->type == PHP_CRYPTO_HASH_TYPE_HMAC) {
 		HMAC_CTX_free(PHP_CRYPTO_HMAC_CTX(PHPC_THIS));
 	}
@@ -207,7 +207,7 @@ PHPC_OBJ_HANDLER_CREATE_EX(crypto_hash)
 
 	if (PHPC_CLASS_TYPE == php_crypto_hash_ce) {
 		PHPC_THIS->type = PHP_CRYPTO_HASH_TYPE_MD;
-		PHP_CRYPTO_HASH_CTX(PHPC_THIS) = EVP_MD_CTX_create();
+		PHP_CRYPTO_HASH_CTX(PHPC_THIS) = EVP_MD_CTX_new();
 	} else if (PHPC_CLASS_TYPE == php_crypto_hmac_ce) {
 		PHPC_THIS->type = PHP_CRYPTO_HASH_TYPE_HMAC;
 		PHP_CRYPTO_HMAC_CTX(PHPC_THIS) = HMAC_CTX_new();
@@ -251,7 +251,7 @@ PHPC_OBJ_HANDLER_CLONE(crypto_hash)
 	if (PHPC_THAT->type == PHP_CRYPTO_HASH_TYPE_MD) {
 		copy_success = EVP_MD_CTX_copy(
 				PHP_CRYPTO_HASH_CTX(PHPC_THAT), PHP_CRYPTO_HASH_CTX(PHPC_THIS));
-		PHP_CRYPTO_HASH_ALG(PHPC_THAT) = EVP_MD_CTX_md(PHP_CRYPTO_HASH_CTX(PHPC_THIS));
+		PHP_CRYPTO_HASH_ALG(PHPC_THAT) = EVP_MD_CTX_get0_md(PHP_CRYPTO_HASH_CTX(PHPC_THIS));
 	} else if (PHPC_THAT->type == PHP_CRYPTO_HASH_TYPE_HMAC) {
 		copy_success = HMAC_CTX_copy(
 				PHP_CRYPTO_HMAC_CTX(PHPC_THAT), PHP_CRYPTO_HMAC_CTX(PHPC_THIS));
@@ -645,13 +645,13 @@ PHP_CRYPTO_METHOD(Hash, getBlockSize)
 	/* find out block size */
 	switch (PHPC_THIS->type) {
 		case PHP_CRYPTO_HASH_TYPE_MD:
-			block_size = EVP_MD_block_size(PHP_CRYPTO_HASH_ALG(PHPC_THIS));
+			block_size = EVP_MD_get_block_size(PHP_CRYPTO_HASH_ALG(PHPC_THIS));
 			break;
 		case PHP_CRYPTO_HASH_TYPE_HMAC:
-			block_size = EVP_MD_block_size(PHP_CRYPTO_HMAC_ALG(PHPC_THIS));
+			block_size = EVP_MD_get_block_size(PHP_CRYPTO_HMAC_ALG(PHPC_THIS));
 			break;
 		case PHP_CRYPTO_HASH_TYPE_CMAC:
-			block_size = EVP_CIPHER_block_size(PHP_CRYPTO_CMAC_ALG(PHPC_THIS));
+			block_size = EVP_CIPHER_get_block_size(PHP_CRYPTO_CMAC_ALG(PHPC_THIS));
 			break;
 		default:
 			block_size = 0;
@@ -676,13 +676,13 @@ PHP_CRYPTO_METHOD(Hash, getSize)
 	/* find out block size */
 	switch (PHPC_THIS->type) {
 		case PHP_CRYPTO_HASH_TYPE_MD:
-			hash_size = EVP_MD_size(PHP_CRYPTO_HASH_ALG(PHPC_THIS));
+			hash_size = EVP_MD_get_size(PHP_CRYPTO_HASH_ALG(PHPC_THIS));
 			break;
 		case PHP_CRYPTO_HASH_TYPE_HMAC:
-			hash_size = EVP_MD_size(PHP_CRYPTO_HMAC_ALG(PHPC_THIS));
+			hash_size = EVP_MD_get_size(PHP_CRYPTO_HMAC_ALG(PHPC_THIS));
 			break;
 		case PHP_CRYPTO_HASH_TYPE_CMAC:
-			hash_size = EVP_CIPHER_block_size(PHP_CRYPTO_CMAC_ALG(PHPC_THIS));
+			hash_size = EVP_CIPHER_get_block_size(PHP_CRYPTO_CMAC_ALG(PHPC_THIS));
 			break;
 		default:
 			hash_size = 0;
@@ -723,7 +723,7 @@ PHP_CRYPTO_METHOD(MAC, __construct)
 		if (!cipher) {
 			goto php_crypto_mac_alg_not_found;
 		}
-		if (key_len != EVP_CIPHER_block_size(cipher)) {
+		if (key_len != EVP_CIPHER_get_block_size(cipher)) {
 			php_crypto_error(PHP_CRYPTO_ERROR_ARGS(MAC, KEY_LENGTH_INVALID));
 			efree(algorithm_uc);
 			return;

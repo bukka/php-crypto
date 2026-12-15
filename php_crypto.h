@@ -42,7 +42,12 @@ extern zend_module_entry crypto_module_entry;
 #endif
 
 #include "php.h"
+#include <openssl/opensslv.h>
 #include <openssl/evp.h>
+
+#if OPENSSL_VERSION_NUMBER < 0x30000000L
+#error "The crypto extension requires OpenSSL 3.0 or newer"
+#endif
 
 /* PHP Compatibility layer */
 #include "phpc/phpc.h"
