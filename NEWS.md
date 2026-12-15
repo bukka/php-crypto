@@ -7,6 +7,8 @@ List of all features for the release
 - Set minimal PHP version to 7.4
 - Removed phpc dependency
 - Added support for PHP 8.6
+- Added stub files for generating of arginfo and class registration
+- Fixed order of the MAC constructor parameters in reflection
 - Fixed crash when cloning Cipher object with AAD set
 - Fixed fatal error when cloning Cipher and CMAC objects before initialization
 - Fixed lost tag length when cloning Cipher object

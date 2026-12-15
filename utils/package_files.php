@@ -33,6 +33,14 @@ $conf = array(
 		'pattern' => 'crypto*.c',
 	),
 	array(
+		'role' => 'src',
+		'pattern' => 'crypto*.stub.php',
+	),
+	array(
+		'role' => 'src',
+		'pattern' => 'crypto*_arginfo.h',
+	),
+	array(
 		'dir' => 'docs',
 		'role' => 'doc',
 		'pattern' => '*',

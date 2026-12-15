@@ -87,22 +87,6 @@ extern PHP_CRYPTO_API zend_class_entry *php_crypto_cmac_ce;
 /* Module init for Crypto Hash */
 PHP_MINIT_FUNCTION(crypto_hash);
 
-/* Hash methods */
-PHP_CRYPTO_METHOD(Hash, getAlgorithms);
-PHP_CRYPTO_METHOD(Hash, hasAlgorithm);
-PHP_CRYPTO_METHOD(Hash, __callStatic);
-PHP_CRYPTO_METHOD(Hash, __construct);
-PHP_CRYPTO_METHOD(Hash, getAlgorithmName);
-PHP_CRYPTO_METHOD(Hash, update);
-PHP_CRYPTO_METHOD(Hash, digest);
-PHP_CRYPTO_METHOD(Hash, hexdigest);
-PHP_CRYPTO_METHOD(Hash, getSize);
-PHP_CRYPTO_METHOD(Hash, getBlockSize);
-
-/* MAC methods */
-PHP_CRYPTO_METHOD(MAC, __construct);
-
-
 /* CRYPTO API FUNCTIONS */
 /* Hash functions */
 PHP_CRYPTO_API void php_crypto_hash_bin2hex(char *out, const unsigned char *in, unsigned in_len);

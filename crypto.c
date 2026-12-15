@@ -33,6 +33,12 @@
 #include <openssl/crypto.h>
 #include <openssl/evp.h>
 
+#if PHP_VERSION_ID < 80000
+#include "crypto_legacy_arginfo.h"
+#else
+#include "crypto_arginfo.h"
+#endif
+
 ZEND_DECLARE_MODULE_GLOBALS(crypto)
 
 /* {{{ crypto_module_entry
@@ -69,10 +75,8 @@ PHP_CRYPTO_EXCEPTION_DEFINE(Crypto)
  */
 PHP_MINIT_FUNCTION(crypto)
 {
-	zend_class_entry ce;
-
 	/* Register base exception */
-	PHP_CRYPTO_EXCEPTION_REGISTER_CE(ce, Crypto, zend_ce_exception);
+	PHP_CRYPTO_EXCEPTION_CE(Crypto) = register_class_Crypto_CryptoException(zend_ce_exception);
 
 	/* Init OpenSSL algorithms so their names can be listed by getAlgorithms methods */
 	OPENSSL_init_crypto(OPENSSL_INIT_ADD_ALL_CIPHERS | OPENSSL_INIT_ADD_ALL_DIGESTS, NULL);

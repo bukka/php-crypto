@@ -447,10 +447,10 @@ class HashException extends \Exception {
 abstract class MAC extends Hash {
     /**
      * Create a MAC (used by MAC subclasses - HMAC and CMAC)
-     * @param string $algorithm
      * @param string $key
+     * @param string $algorithm
      */
-    public function __construct($algorithm, $key) {}
+    public function __construct($key, $algorithm) {}
     
 }
 

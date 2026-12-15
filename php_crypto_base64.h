@@ -56,15 +56,6 @@ extern PHP_CRYPTO_API zend_class_entry *php_crypto_base64_ce;
 /* Module init for Crypto Base64 */
 PHP_MINIT_FUNCTION(crypto_base64);
 
-/* Base64 methods */
-PHP_CRYPTO_METHOD(Base64, encode);
-PHP_CRYPTO_METHOD(Base64, decode);
-PHP_CRYPTO_METHOD(Base64, __construct);
-PHP_CRYPTO_METHOD(Base64, encodeUpdate);
-PHP_CRYPTO_METHOD(Base64, encodeFinish);
-PHP_CRYPTO_METHOD(Base64, decodeUpdate);
-PHP_CRYPTO_METHOD(Base64, decodeFinish);
-
 #endif	/* PHP_CRYPTO_BASE64_H */
 
 /*

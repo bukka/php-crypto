@@ -67,21 +67,6 @@ extern PHP_CRYPTO_API zend_class_entry *php_crypto_pbkdf2_ce;
 /* Module init for Crypto KDF */
 PHP_MINIT_FUNCTION(crypto_kdf);
 
-/* KDF methods */
-PHP_CRYPTO_METHOD(KDF, __construct);
-PHP_CRYPTO_METHOD(KDF, getLength);
-PHP_CRYPTO_METHOD(KDF, setLength);
-PHP_CRYPTO_METHOD(KDF, getSalt);
-PHP_CRYPTO_METHOD(KDF, setSalt);
-
-/* PBKDF2 methods */
-PHP_CRYPTO_METHOD(PBKDF2, __construct);
-PHP_CRYPTO_METHOD(PBKDF2, derive);
-PHP_CRYPTO_METHOD(PBKDF2, getIterations);
-PHP_CRYPTO_METHOD(PBKDF2, setIterations);
-PHP_CRYPTO_METHOD(PBKDF2, getHashAlgorithm);
-PHP_CRYPTO_METHOD(PBKDF2, setHashAlgorithm);
-
 #endif	/* PHP_CRYPTO_KDF_H */
 
 /*

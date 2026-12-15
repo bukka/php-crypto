@@ -88,7 +88,6 @@ PHP_CRYPTO_ERROR_INFO_EXPORT(Cipher)
 /* Cipher mode lookup table entry struct */
 typedef struct {
 	const char name[PHP_CRYPTO_CIPHER_MODE_LEN+1];
-	const char constant[PHP_CRYPTO_CIPHER_MODE_LEN+6];
 	long value;
 	bool auth_enc; /* authenticated encryption */
 	bool auth_inlen_init;
@@ -111,7 +110,6 @@ typedef struct {
 	mode_auth_gtag_flag) \
 	{ \
 		#mode_name, \
-		"MODE_" #mode_name, \
 		EVP_CIPH_ ## mode_name ## _MODE, \
 		mode_auth_enc, \
 		mode_auth_inlen_init, \
@@ -122,7 +120,7 @@ typedef struct {
 #define PHP_CRYPTO_CIPHER_MODE_ENTRY(mode_name) \
 	PHP_CRYPTO_CIPHER_MODE_ENTRY_EX(mode_name, 0, 0, 0, 0, 0)
 #define PHP_CRYPTO_CIPHER_MODE_ENTRY_END \
-	{ "", "", 0, 0, 0, 0, 0, 0 }
+	{ "", 0, 0, 0, 0, 0, 0 }
 
 /* Cipher authentication tag length max, min and default */
 #define PHP_CRYPTO_CIPHER_AUTH_TAG_LENGTH_MIN      4
@@ -140,31 +138,6 @@ extern PHP_CRYPTO_API zend_class_entry *php_crypto_cipher_ce;
 
 /* Module init for Crypto Cipher */
 PHP_MINIT_FUNCTION(crypto_cipher);
-
-/* Methods */
-PHP_CRYPTO_METHOD(Cipher, getAlgorithms);
-PHP_CRYPTO_METHOD(Cipher, hasAlgorithm);
-PHP_CRYPTO_METHOD(Cipher, hasMode);
-PHP_CRYPTO_METHOD(Cipher, __callStatic);
-PHP_CRYPTO_METHOD(Cipher, __construct);
-PHP_CRYPTO_METHOD(Cipher, getAlgorithmName);
-PHP_CRYPTO_METHOD(Cipher, encryptInit);
-PHP_CRYPTO_METHOD(Cipher, encryptUpdate);
-PHP_CRYPTO_METHOD(Cipher, encryptFinish);
-PHP_CRYPTO_METHOD(Cipher, encrypt);
-PHP_CRYPTO_METHOD(Cipher, decryptInit);
-PHP_CRYPTO_METHOD(Cipher, decryptUpdate);
-PHP_CRYPTO_METHOD(Cipher, decryptFinish);
-PHP_CRYPTO_METHOD(Cipher, decrypt);
-PHP_CRYPTO_METHOD(Cipher, getBlockSize);
-PHP_CRYPTO_METHOD(Cipher, getKeyLength);
-PHP_CRYPTO_METHOD(Cipher, getIVLength);
-PHP_CRYPTO_METHOD(Cipher, getMode);
-PHP_CRYPTO_METHOD(Cipher, getTag);
-PHP_CRYPTO_METHOD(Cipher, setTag);
-PHP_CRYPTO_METHOD(Cipher, setTagLength);
-PHP_CRYPTO_METHOD(Cipher, getAAD);
-PHP_CRYPTO_METHOD(Cipher, setAAD);
 
 /* API FUNCTIONS */
 PHP_CRYPTO_API const EVP_CIPHER *php_crypto_get_cipher_algorithm(

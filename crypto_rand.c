@@ -22,6 +22,12 @@
 #include <openssl/rand.h>
 #include <openssl/err.h>
 
+#if PHP_VERSION_ID < 80000
+#include "crypto_rand_legacy_arginfo.h"
+#else
+#include "crypto_rand_arginfo.h"
+#endif
+
 PHP_CRYPTO_EXCEPTION_DEFINE(Rand)
 PHP_CRYPTO_ERROR_INFO_BEGIN(Rand)
 PHP_CRYPTO_ERROR_INFO_ENTRY(
@@ -42,73 +48,17 @@ PHP_CRYPTO_ERROR_INFO_ENTRY(
 )
 PHP_CRYPTO_ERROR_INFO_END()
 
-ZEND_BEGIN_ARG_INFO_EX(arginfo_crypto_rand_generate, 0, 0, 1)
-ZEND_ARG_INFO(0, num)
-ZEND_ARG_INFO(0, must_be_strong)
-ZEND_ARG_INFO(1, returned_strong_result)
-ZEND_END_ARG_INFO()
-
-ZEND_BEGIN_ARG_INFO_EX(arginfo_crypto_rand_seed, 0, 0, 1)
-ZEND_ARG_INFO(0, buf)
-ZEND_ARG_INFO(0, entropy)
-ZEND_END_ARG_INFO()
-
-ZEND_BEGIN_ARG_INFO_EX(arginfo_crypto_rand_load_file, 0, 0, 1)
-ZEND_ARG_INFO(0, filename)
-ZEND_ARG_INFO(0, max_bytes)
-ZEND_END_ARG_INFO()
-
-ZEND_BEGIN_ARG_INFO(arginfo_crypto_rand_write_file, 0)
-ZEND_ARG_INFO(0, filename)
-ZEND_END_ARG_INFO()
-
-ZEND_BEGIN_ARG_INFO(arginfo_crypto_rand_no_args, 0)
-ZEND_END_ARG_INFO()
-
-static const zend_function_entry php_crypto_rand_object_methods[] = {
-	PHP_CRYPTO_ME(
-		Rand, generate,
-		arginfo_crypto_rand_generate,
-		ZEND_ACC_STATIC|ZEND_ACC_PUBLIC
-	)
-	PHP_CRYPTO_ME(
-		Rand, seed,
-		arginfo_crypto_rand_seed,
-		ZEND_ACC_STATIC|ZEND_ACC_PUBLIC
-	)
-	PHP_CRYPTO_ME(
-		Rand, cleanup,
-		arginfo_crypto_rand_no_args,
-		ZEND_ACC_STATIC|ZEND_ACC_PUBLIC
-	)
-	PHP_CRYPTO_ME(
-		Rand, loadFile,
-		arginfo_crypto_rand_load_file,
-		ZEND_ACC_STATIC|ZEND_ACC_PUBLIC
-	)
-	PHP_CRYPTO_ME(
-		Rand, writeFile,
-		arginfo_crypto_rand_write_file,
-		ZEND_ACC_STATIC|ZEND_ACC_PUBLIC
-	)
-	PHP_FE_END
-};
-
 /* class entry */
 PHP_CRYPTO_API zend_class_entry *php_crypto_rand_ce;
 
 /* {{{ PHP_MINIT_FUNCTION */
 PHP_MINIT_FUNCTION(crypto_rand)
 {
-	zend_class_entry ce;
-
 	/* Rand class */
-	INIT_CLASS_ENTRY(ce, PHP_CRYPTO_CLASS_NAME(Rand),
-			php_crypto_rand_object_methods);
-	php_crypto_rand_ce = zend_register_internal_class(&ce);
+	php_crypto_rand_ce = register_class_Crypto_Rand();
 
 	/* RandException class */
-	PHP_CRYPTO_EXCEPTION_REGISTER(ce, Rand);
+	PHP_CRYPTO_EXCEPTION_CE(Rand) = register_class_Crypto_RandException(PHP_CRYPTO_EXCEPTION_CE(Crypto));
 	PHP_CRYPTO_ERROR_INFO_REGISTER(Rand);
 
 	return SUCCESS;
@@ -119,7 +69,7 @@ PHP_MINIT_FUNCTION(crypto_rand)
 			int $num, bool $must_be_strong = true,
 			&bool $returned_strong_result = true)
 	Generates pseudo random bytes */
-PHP_CRYPTO_METHOD(Rand, generate)
+PHP_METHOD(Crypto_Rand, generate)
 {
 	zend_long num_long;
 	int num;
@@ -156,7 +106,7 @@ PHP_CRYPTO_METHOD(Rand, generate)
 /* {{{ proto static void Crypto\Rand::seed(
 			string $buf, float $entropy = (float) strlen($buf))
 	Mixes bytes in $buf into PRNG state */
-PHP_CRYPTO_METHOD(Rand, seed)
+PHP_METHOD(Crypto_Rand, seed)
 {
 	char *buf;
 	size_t buf_str_size;
@@ -183,7 +133,7 @@ PHP_CRYPTO_METHOD(Rand, seed)
 
 /* {{{ proto static void Crypto\Rand::cleanup()
    Cleans up PRNG state */
-PHP_CRYPTO_METHOD(Rand, cleanup)
+PHP_METHOD(Crypto_Rand, cleanup)
 {
 	if (zend_parse_parameters_none() == FAILURE) {
 		return;
@@ -197,7 +147,7 @@ PHP_CRYPTO_METHOD(Rand, cleanup)
 	Reads a number of bytes from file $filename and adds them
 	to the PRNG. If max_bytes is non-negative, up to to max_bytes
 	are read; if $max_bytes is negative, the complete file is read */
-PHP_CRYPTO_METHOD(Rand, loadFile)
+PHP_METHOD(Crypto_Rand, loadFile)
 {
 	char *path;
 	size_t path_len;
@@ -227,7 +177,7 @@ PHP_CRYPTO_METHOD(Rand, loadFile)
 	Writes a number of random bytes (currently 1024) to file $filename
 	which can be used to initializethe PRNG by calling
 	Crypto\Rand::loadFile() in a later session */
-PHP_CRYPTO_METHOD(Rand, writeFile)
+PHP_METHOD(Crypto_Rand, writeFile)
 {
 	char *path;
 	size_t path_len;

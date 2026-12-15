@@ -30,13 +30,8 @@ PHP_CRYPTO_ERROR_INFO_EXPORT(Rand)
 /* Class entries */
 extern PHP_CRYPTO_API zend_class_entry *php_crypto_rand_ce;
 
-/* Methods definitions */
+/* Module init for Crypto Rand */
 PHP_MINIT_FUNCTION(crypto_rand);
-PHP_CRYPTO_METHOD(Rand, generate);
-PHP_CRYPTO_METHOD(Rand, seed);
-PHP_CRYPTO_METHOD(Rand, cleanup);
-PHP_CRYPTO_METHOD(Rand, loadFile);
-PHP_CRYPTO_METHOD(Rand, writeFile);
 
 #endif	/* PHP_CRYPTO_RAND_H */
 

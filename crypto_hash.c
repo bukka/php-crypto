@@ -24,6 +24,12 @@
 #include <openssl/evp.h>
 #include <openssl/hmac.h>
 
+#if PHP_VERSION_ID < 80000
+#include "crypto_hash_legacy_arginfo.h"
+#else
+#include "crypto_hash_arginfo.h"
+#endif
+
 PHP_CRYPTO_EXCEPTION_DEFINE(Hash)
 PHP_CRYPTO_ERROR_INFO_BEGIN(Hash)
 PHP_CRYPTO_ERROR_INFO_ENTRY(
@@ -57,81 +63,6 @@ PHP_CRYPTO_ERROR_INFO_ENTRY(
 PHP_CRYPTO_ERROR_INFO_END()
 
 
-ZEND_BEGIN_ARG_INFO(arginfo_crypto_hash_algorithm, 0)
-ZEND_ARG_INFO(0, algorithm)
-ZEND_END_ARG_INFO()
-
-ZEND_BEGIN_ARG_INFO(arginfo_crypto_hash_data, 0)
-ZEND_ARG_INFO(0, data)
-ZEND_END_ARG_INFO()
-
-ZEND_BEGIN_ARG_INFO_EX(arginfo_crypto_hash_list, 0, 0, 0)
-ZEND_ARG_INFO(0, aliases)
-ZEND_ARG_INFO(0, prefix)
-ZEND_END_ARG_INFO()
-
-ZEND_BEGIN_ARG_INFO(arginfo_crypto_hash_static, 0)
-ZEND_ARG_INFO(0, name)
-ZEND_ARG_INFO(0, arguments)
-ZEND_END_ARG_INFO()
-
-ZEND_BEGIN_ARG_INFO(arginfo_crypto_hash_no_args, 0)
-ZEND_END_ARG_INFO()
-
-static const zend_function_entry php_crypto_hash_object_methods[] = {
-	PHP_CRYPTO_ME(
-		Hash, getAlgorithms,
-		arginfo_crypto_hash_list,
-		ZEND_ACC_STATIC|ZEND_ACC_PUBLIC
-	)
-	PHP_CRYPTO_ME(
-		Hash, hasAlgorithm,
-		arginfo_crypto_hash_algorithm,
-		ZEND_ACC_STATIC|ZEND_ACC_PUBLIC
-	)
-	PHP_CRYPTO_ME(
-		Hash, __callStatic,
-		arginfo_crypto_hash_static,
-		ZEND_ACC_STATIC|ZEND_ACC_PUBLIC
-	)
-	PHP_CRYPTO_ME(
-		Hash, __construct,
-		arginfo_crypto_hash_algorithm,
-		ZEND_ACC_CTOR|ZEND_ACC_PUBLIC
-	)
-	PHP_CRYPTO_ME(
-		Hash, update,
-		arginfo_crypto_hash_data,
-		ZEND_ACC_PUBLIC
-	)
-	PHP_CRYPTO_ME(
-		Hash, getAlgorithmName,
-		arginfo_crypto_hash_no_args,
-		ZEND_ACC_PUBLIC
-	)
-	PHP_CRYPTO_ME(
-		Hash, digest,
-		arginfo_crypto_hash_no_args,
-		ZEND_ACC_PUBLIC
-	)
-	PHP_CRYPTO_ME(
-		Hash, hexdigest,
-		arginfo_crypto_hash_no_args,
-		ZEND_ACC_PUBLIC
-	)
-	PHP_CRYPTO_ME(
-		Hash, getSize,
-		arginfo_crypto_hash_no_args,
-		ZEND_ACC_PUBLIC
-	)
-	PHP_CRYPTO_ME(
-		Hash, getBlockSize,
-		arginfo_crypto_hash_no_args,
-		ZEND_ACC_PUBLIC
-	)
-	PHP_FE_END
-};
-
 PHP_CRYPTO_EXCEPTION_DEFINE(MAC)
 PHP_CRYPTO_ERROR_INFO_BEGIN(MAC)
 PHP_CRYPTO_ERROR_INFO_ENTRY(
@@ -143,20 +74,6 @@ PHP_CRYPTO_ERROR_INFO_ENTRY(
 	"The key length for MAC is invalid"
 )
 PHP_CRYPTO_ERROR_INFO_END()
-
-ZEND_BEGIN_ARG_INFO(arginfo_crypto_mac_construct, 0)
-ZEND_ARG_INFO(0, algorithm)
-ZEND_ARG_INFO(0, key)
-ZEND_END_ARG_INFO()
-
-static const zend_function_entry php_crypto_mac_object_methods[] = {
-	PHP_CRYPTO_ME(
-		MAC, __construct,
-		arginfo_crypto_mac_construct,
-		ZEND_ACC_PUBLIC
-	)
-	PHP_FE_END
-};
 
 /* class entries */
 PHP_CRYPTO_API zend_class_entry *php_crypto_hash_ce;
@@ -278,39 +195,30 @@ static zend_object *php_crypto_hash_object_clone(php_crypto_handler_object *hand
 /* {{{ PHP_MINIT_FUNCTION */
 PHP_MINIT_FUNCTION(crypto_hash)
 {
-	zend_class_entry ce;
-
 	/* Hash class */
-	INIT_CLASS_ENTRY(ce, PHP_CRYPTO_CLASS_NAME(Hash), php_crypto_hash_object_methods);
-	ce.create_object = php_crypto_hash_object_create;
-	php_crypto_hash_ce = zend_register_internal_class(&ce);
+	php_crypto_hash_ce = register_class_Crypto_Hash();
+	php_crypto_hash_ce->create_object = php_crypto_hash_object_create;
 	memcpy(&php_crypto_hash_object_handlers, zend_get_std_object_handlers(), sizeof(zend_object_handlers));
 	php_crypto_hash_object_handlers.offset = offsetof(php_crypto_hash_object, std);
 	php_crypto_hash_object_handlers.free_obj = php_crypto_hash_object_free;
 	php_crypto_hash_object_handlers.clone_obj = php_crypto_hash_object_clone;
-	zend_declare_property_null(php_crypto_hash_ce,
-			"algorithm", sizeof("algorithm")-1, ZEND_ACC_PROTECTED);
 
 	/* HashException registration */
-	PHP_CRYPTO_EXCEPTION_REGISTER(ce, Hash);
+	PHP_CRYPTO_EXCEPTION_CE(Hash) = register_class_Crypto_HashException(PHP_CRYPTO_EXCEPTION_CE(Crypto));
 	PHP_CRYPTO_ERROR_INFO_REGISTER(Hash);
 
 	/* MAC class */
-	INIT_CLASS_ENTRY(ce, PHP_CRYPTO_CLASS_NAME(MAC), php_crypto_mac_object_methods);
-	php_crypto_mac_ce = zend_register_internal_class_ex(&ce, php_crypto_hash_ce);
-	php_crypto_mac_ce->ce_flags |= ZEND_ACC_EXPLICIT_ABSTRACT_CLASS;
+	php_crypto_mac_ce = register_class_Crypto_MAC(php_crypto_hash_ce);
 
 	/* MACException registration */
-	PHP_CRYPTO_EXCEPTION_REGISTER_EX(ce, MAC, Hash);
+	PHP_CRYPTO_EXCEPTION_CE(MAC) = register_class_Crypto_MACException(PHP_CRYPTO_EXCEPTION_CE(Hash));
 	PHP_CRYPTO_ERROR_INFO_REGISTER(MAC);
 
 	/* HMAC class */
-	INIT_CLASS_ENTRY(ce, PHP_CRYPTO_CLASS_NAME(HMAC), NULL);
-	php_crypto_hmac_ce = zend_register_internal_class_ex(&ce, php_crypto_mac_ce);
+	php_crypto_hmac_ce = register_class_Crypto_HMAC(php_crypto_mac_ce);
 
 	/* CMAC class */
-	INIT_CLASS_ENTRY(ce, PHP_CRYPTO_CLASS_NAME(CMAC), NULL);
-	php_crypto_cmac_ce = zend_register_internal_class_ex(&ce, php_crypto_mac_ce);
+	php_crypto_cmac_ce = register_class_Crypto_CMAC(php_crypto_mac_ce);
 
 	return SUCCESS;
 }
@@ -480,7 +388,7 @@ static inline void php_crypto_hash_digest(INTERNAL_FUNCTION_PARAMETERS, int enco
 /* {{{ proto static string Crypto\Hash::getAlgorithms(bool $aliases = false,
 			string $prefix = null)
 	Returns hash algorithms */
-PHP_CRYPTO_METHOD(Hash, getAlgorithms)
+PHP_METHOD(Crypto_Hash, getAlgorithms)
 {
 	php_crypto_object_fn_get_names(INTERNAL_FUNCTION_PARAM_PASSTHRU, OBJ_NAME_TYPE_MD_METH);
 }
@@ -488,7 +396,7 @@ PHP_CRYPTO_METHOD(Hash, getAlgorithms)
 
 /* {{{ proto static bool Crypto\Hash::hasAlgorithm(string $algorithm)
 	Finds out whether algorithm exists */
-PHP_CRYPTO_METHOD(Hash, hasAlgorithm)
+PHP_METHOD(Crypto_Hash, hasAlgorithm)
 {
 	char *algorithm;
 	size_t algorithm_len;
@@ -508,7 +416,7 @@ PHP_CRYPTO_METHOD(Hash, hasAlgorithm)
 
 /* {{{ proto static Crypto\Hash::__callStatic(string $name, array $arguments)
 	Hash magic method for calling static methods */
-PHP_CRYPTO_METHOD(Hash, __callStatic)
+PHP_METHOD(Crypto_Hash, __callStatic)
 {
 	char *algorithm;
 	size_t algorithm_len;
@@ -558,7 +466,7 @@ PHP_CRYPTO_METHOD(Hash, __callStatic)
 
 /* {{{ proto Crypto\Hash::__construct(string $algorithm)
 	Hash constructor */
-PHP_CRYPTO_METHOD(Hash, __construct)
+PHP_METHOD(Crypto_Hash, __construct)
 {
 	php_crypto_hash_object *intern;
 	char *algorithm, *algorithm_uc;
@@ -587,7 +495,7 @@ PHP_CRYPTO_METHOD(Hash, __construct)
 
 /* {{{ proto string Crypto\Hash::getAlgorithmName()
 	Returns hash algorithm string */
-PHP_CRYPTO_METHOD(Hash, getAlgorithmName)
+PHP_METHOD(Crypto_Hash, getAlgorithmName)
 {
 	zval *algorithm;
 	zval rv;
@@ -599,7 +507,7 @@ PHP_CRYPTO_METHOD(Hash, getAlgorithmName)
 
 /* {{{ proto void Crypto\Hash::update(string $data)
 	Updates hash */
-PHP_CRYPTO_METHOD(Hash, update)
+PHP_METHOD(Crypto_Hash, update)
 {
 	php_crypto_hash_object *intern;
 	char *data;
@@ -617,7 +525,7 @@ PHP_CRYPTO_METHOD(Hash, update)
 
 /* {{{ proto string Crypto\Hash::digest()
 	Return hash digest in raw foramt */
-PHP_CRYPTO_METHOD(Hash, digest)
+PHP_METHOD(Crypto_Hash, digest)
 {
 	php_crypto_hash_digest(INTERNAL_FUNCTION_PARAM_PASSTHRU, 0);
 }
@@ -625,7 +533,7 @@ PHP_CRYPTO_METHOD(Hash, digest)
 
 /* {{{ proto string Crypto\Hash::hexdigest()
 	Return hash digest in hex format */
-PHP_CRYPTO_METHOD(Hash, hexdigest)
+PHP_METHOD(Crypto_Hash, hexdigest)
 {
 	php_crypto_hash_digest(INTERNAL_FUNCTION_PARAM_PASSTHRU, 1);
 }
@@ -633,7 +541,7 @@ PHP_CRYPTO_METHOD(Hash, hexdigest)
 
 /* {{{ proto int Crypto\Hash::getBlockSize()
 	Returns hash block size */
-PHP_CRYPTO_METHOD(Hash, getBlockSize)
+PHP_METHOD(Crypto_Hash, getBlockSize)
 {
 	int block_size;
 	php_crypto_hash_object *intern;
@@ -664,7 +572,7 @@ PHP_CRYPTO_METHOD(Hash, getBlockSize)
 
 /* {{{ proto int Crypto\Hash::getSize()
 	Returns hash size */
-PHP_CRYPTO_METHOD(Hash, getSize)
+PHP_METHOD(Crypto_Hash, getSize)
 {
 	int hash_size;
 	php_crypto_hash_object *intern;
@@ -693,9 +601,9 @@ PHP_CRYPTO_METHOD(Hash, getSize)
 	RETURN_LONG(hash_size);
 }
 
-/* {{{ proto Crypto\MAC::__construct(string $algorithm, string $key)
+/* {{{ proto Crypto\MAC::__construct(string $key, string $algorithm)
 	Create a MAC (used by MAC subclasses - HMAC and CMAC) */
-PHP_CRYPTO_METHOD(MAC, __construct)
+PHP_METHOD(Crypto_MAC, __construct)
 {
 	php_crypto_hash_object *intern;
 	char *algorithm, *algorithm_uc, *key;

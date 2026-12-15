@@ -21,6 +21,12 @@
 
 #include <openssl/evp.h>
 
+#if PHP_VERSION_ID < 80000
+#include "crypto_kdf_legacy_arginfo.h"
+#else
+#include "crypto_kdf_arginfo.h"
+#endif
+
 PHP_CRYPTO_EXCEPTION_DEFINE(KDF)
 PHP_CRYPTO_ERROR_INFO_BEGIN(KDF)
 PHP_CRYPTO_ERROR_INFO_ENTRY(
@@ -56,108 +62,6 @@ PHP_CRYPTO_ERROR_INFO_ENTRY(
 	"Iterations count is too high"
 )
 PHP_CRYPTO_ERROR_INFO_END()
-
-ZEND_BEGIN_ARG_INFO_EX(arginfo_crypto_kdf_new, 0, 0, 1)
-ZEND_ARG_INFO(0, length)
-ZEND_ARG_INFO(0, salt)
-ZEND_END_ARG_INFO()
-
-ZEND_BEGIN_ARG_INFO(arginfo_crypto_kdf_derive, 0)
-ZEND_ARG_INFO(0, password)
-ZEND_END_ARG_INFO()
-
-ZEND_BEGIN_ARG_INFO(arginfo_crypto_kdf_length, 0)
-ZEND_ARG_INFO(0, length)
-ZEND_END_ARG_INFO()
-
-ZEND_BEGIN_ARG_INFO(arginfo_crypto_kdf_salt, 0)
-ZEND_ARG_INFO(0, salt)
-ZEND_END_ARG_INFO()
-
-ZEND_BEGIN_ARG_INFO(arginfo_crypto_kdf_no_args, 0)
-ZEND_END_ARG_INFO()
-
-static const zend_function_entry php_crypto_kdf_object_methods[] = {
-	PHP_CRYPTO_ME(
-		KDF, __construct,
-		arginfo_crypto_kdf_new,
-		ZEND_ACC_CTOR|ZEND_ACC_PUBLIC
-	)
-	PHP_CRYPTO_ABSTRACT_ME(
-		KDF, derive,
-		arginfo_crypto_kdf_derive
-	)
-	PHP_CRYPTO_ME(
-		KDF, getLength,
-		arginfo_crypto_kdf_no_args,
-		ZEND_ACC_PUBLIC
-	)
-	PHP_CRYPTO_ME(
-		KDF, setLength,
-		arginfo_crypto_kdf_length,
-		ZEND_ACC_PUBLIC
-	)
-	PHP_CRYPTO_ME(
-		KDF, getSalt,
-		arginfo_crypto_kdf_no_args,
-		ZEND_ACC_PUBLIC
-	)
-	PHP_CRYPTO_ME(
-		KDF, setSalt,
-		arginfo_crypto_kdf_salt,
-		ZEND_ACC_PUBLIC
-	)
-	PHP_FE_END
-};
-
-ZEND_BEGIN_ARG_INFO_EX(arginfo_crypto_pbkdf2_new, 0, 0, 2)
-ZEND_ARG_INFO(0, hashAlgorithm)
-ZEND_ARG_INFO(0, length)
-ZEND_ARG_INFO(0, salt)
-ZEND_ARG_INFO(0, iterations)
-ZEND_END_ARG_INFO()
-
-ZEND_BEGIN_ARG_INFO(arginfo_crypto_pbkdf2_iterations, 0)
-ZEND_ARG_INFO(0, iterations)
-ZEND_END_ARG_INFO()
-
-ZEND_BEGIN_ARG_INFO(arginfo_crypto_pbkdf2_hash_algorithm, 0)
-ZEND_ARG_INFO(0, hashAlgorithm)
-ZEND_END_ARG_INFO()
-
-static const zend_function_entry php_crypto_pbkdf2_object_methods[] = {
-	PHP_CRYPTO_ME(
-		PBKDF2, __construct,
-		arginfo_crypto_pbkdf2_new,
-		ZEND_ACC_CTOR|ZEND_ACC_PUBLIC
-	)
-	PHP_CRYPTO_ME(
-		PBKDF2, derive,
-		arginfo_crypto_kdf_derive,
-		ZEND_ACC_PUBLIC
-	)
-	PHP_CRYPTO_ME(
-		PBKDF2, getIterations,
-		arginfo_crypto_kdf_no_args,
-		ZEND_ACC_PUBLIC
-	)
-	PHP_CRYPTO_ME(
-		PBKDF2, setIterations,
-		arginfo_crypto_pbkdf2_iterations,
-		ZEND_ACC_PUBLIC
-	)
-	PHP_CRYPTO_ME(
-		PBKDF2, getHashAlgorithm,
-		arginfo_crypto_kdf_no_args,
-		ZEND_ACC_PUBLIC
-	)
-	PHP_CRYPTO_ME(
-		PBKDF2, setHashAlgorithm,
-		arginfo_crypto_pbkdf2_hash_algorithm,
-		ZEND_ACC_PUBLIC
-	)
-	PHP_FE_END
-};
 
 PHP_CRYPTO_API zend_class_entry *php_crypto_kdf_ce;
 PHP_CRYPTO_API zend_class_entry *php_crypto_pbkdf2_ce;
@@ -228,28 +132,23 @@ static zend_object *php_crypto_kdf_object_clone(php_crypto_handler_object *handl
 /* {{{ PHP_MINIT_FUNCTION */
 PHP_MINIT_FUNCTION(crypto_kdf)
 {
-	zend_class_entry ce;
-
-	/* Hash class */
-	INIT_CLASS_ENTRY(ce, PHP_CRYPTO_CLASS_NAME(KDF), php_crypto_kdf_object_methods);
-	ce.create_object = php_crypto_kdf_object_create;
-	php_crypto_kdf_ce = zend_register_internal_class(&ce);
+	/* KDF class */
+	php_crypto_kdf_ce = register_class_Crypto_KDF();
+	php_crypto_kdf_ce->create_object = php_crypto_kdf_object_create;
 	memcpy(&php_crypto_kdf_object_handlers, zend_get_std_object_handlers(), sizeof(zend_object_handlers));
 	php_crypto_kdf_object_handlers.offset = offsetof(php_crypto_kdf_object, std);
 	php_crypto_kdf_object_handlers.free_obj = php_crypto_kdf_object_free;
 	php_crypto_kdf_object_handlers.clone_obj = php_crypto_kdf_object_clone;
-	php_crypto_kdf_ce->ce_flags |= ZEND_ACC_EXPLICIT_ABSTRACT_CLASS;
 
-	/* HashException registration */
-	PHP_CRYPTO_EXCEPTION_REGISTER(ce, KDF);
+	/* KDFException registration */
+	PHP_CRYPTO_EXCEPTION_CE(KDF) = register_class_Crypto_KDFException(PHP_CRYPTO_EXCEPTION_CE(Crypto));
 	PHP_CRYPTO_ERROR_INFO_REGISTER(KDF);
 
 	/* PBKDF2 class */
-	INIT_CLASS_ENTRY(ce, PHP_CRYPTO_CLASS_NAME(PBKDF2), php_crypto_pbkdf2_object_methods);
-	php_crypto_pbkdf2_ce = zend_register_internal_class_ex(&ce, php_crypto_kdf_ce);
+	php_crypto_pbkdf2_ce = register_class_Crypto_PBKDF2(php_crypto_kdf_ce);
 
 	/* PBKDF2 Exception registration */
-	PHP_CRYPTO_EXCEPTION_REGISTER_EX(ce, PBKDF2, KDF);
+	PHP_CRYPTO_EXCEPTION_CE(PBKDF2) = register_class_Crypto_PBKDF2Exception(PHP_CRYPTO_EXCEPTION_CE(KDF));
 	PHP_CRYPTO_ERROR_INFO_REGISTER(PBKDF2);
 
 	return SUCCESS;
@@ -307,7 +206,7 @@ static int php_crypto_kdf_set_salt(php_crypto_kdf_object *intern,
 
 /* {{{ proto Crypto\KDF::__construct(int $length, string $salt = NULL)
 	KDF constructor */
-PHP_CRYPTO_METHOD(KDF, __construct)
+PHP_METHOD(Crypto_KDF, __construct)
 {
 	php_crypto_kdf_object *intern;
 	char *salt = NULL;
@@ -329,7 +228,7 @@ PHP_CRYPTO_METHOD(KDF, __construct)
 
 /* {{{ proto int Crypto\KDF::getLength()
 	Get key length */
-PHP_CRYPTO_METHOD(KDF, getLength)
+PHP_METHOD(Crypto_KDF, getLength)
 {
 	php_crypto_kdf_object *intern;
 
@@ -344,7 +243,7 @@ PHP_CRYPTO_METHOD(KDF, getLength)
 
 /* {{{ proto bool Crypto\KDF::setLength(int $length)
 	Set key length */
-PHP_CRYPTO_METHOD(KDF, setLength)
+PHP_METHOD(Crypto_KDF, setLength)
 {
 	php_crypto_kdf_object *intern;
 	zend_long key_len;
@@ -360,7 +259,7 @@ PHP_CRYPTO_METHOD(KDF, setLength)
 
 /* {{{ proto string Crypto\KDF::getSalt()
 	Get salt */
-PHP_CRYPTO_METHOD(KDF, getSalt)
+PHP_METHOD(Crypto_KDF, getSalt)
 {
 	php_crypto_kdf_object *intern;
 
@@ -379,7 +278,7 @@ PHP_CRYPTO_METHOD(KDF, getSalt)
 
 /* {{{ proto bool Crypto\KDF::setSalt(string $salt)
 	Set salt */
-PHP_CRYPTO_METHOD(KDF, setSalt)
+PHP_METHOD(Crypto_KDF, setSalt)
 {
 	php_crypto_kdf_object *intern;
 	char *salt = NULL;
@@ -432,7 +331,7 @@ static int php_crypto_pbkdf2_set_iterations(php_crypto_kdf_object *intern,
 /* {{{ proto Crypto\PBKDF2::__construct(string $hashAlgorithm, int $length,
 			string $salt = NULL, int $iterations = 1000)
 	KDF constructor */
-PHP_CRYPTO_METHOD(PBKDF2, __construct)
+PHP_METHOD(Crypto_PBKDF2, __construct)
 {
 	php_crypto_kdf_object *intern;
 	char *hash_alg, *salt = NULL;
@@ -456,7 +355,7 @@ PHP_CRYPTO_METHOD(PBKDF2, __construct)
 
 /* {{{ proto string Crypto\PBKDF2::derive(string $password)
 	Deriver hash for password */
-PHP_CRYPTO_METHOD(PBKDF2, derive)
+PHP_METHOD(Crypto_PBKDF2, derive)
 {
 	php_crypto_kdf_object *intern;
 	zend_string *key;
@@ -490,7 +389,7 @@ PHP_CRYPTO_METHOD(PBKDF2, derive)
 
 /* {{{ proto int Crypto\PBKDF2::getIterations()
 	Get iterations */
-PHP_CRYPTO_METHOD(PBKDF2, getIterations)
+PHP_METHOD(Crypto_PBKDF2, getIterations)
 {
 	php_crypto_kdf_object *intern;
 
@@ -505,7 +404,7 @@ PHP_CRYPTO_METHOD(PBKDF2, getIterations)
 
 /* {{{ proto bool Crypto\PBKDF2::setIterations(int $iterations)
 	Set iterations */
-PHP_CRYPTO_METHOD(PBKDF2, setIterations)
+PHP_METHOD(Crypto_PBKDF2, setIterations)
 {
 	php_crypto_kdf_object *intern;
 	zend_long iterations;
@@ -522,7 +421,7 @@ PHP_CRYPTO_METHOD(PBKDF2, setIterations)
 
 /* {{{ proto string Crypto\PBKDF2::getHashAlgorithm()
 	Get hash algorithm */
-PHP_CRYPTO_METHOD(PBKDF2, getHashAlgorithm)
+PHP_METHOD(Crypto_PBKDF2, getHashAlgorithm)
 {
 	const EVP_MD *md;
 	php_crypto_kdf_object *intern;
@@ -543,7 +442,7 @@ PHP_CRYPTO_METHOD(PBKDF2, getHashAlgorithm)
 
 /* {{{ proto bool Crypto\PBKDF2::setHashAlgorithm(string $hashAlgorithm)
 	Set hash algorithm */
-PHP_CRYPTO_METHOD(PBKDF2, setHashAlgorithm)
+PHP_METHOD(Crypto_PBKDF2, setHashAlgorithm)
 {
 	php_crypto_kdf_object *intern;
 	char *hash_alg;

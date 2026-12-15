@@ -21,6 +21,12 @@
 
 #include <openssl/evp.h>
 
+#if PHP_VERSION_ID < 80000
+#include "crypto_base64_legacy_arginfo.h"
+#else
+#include "crypto_base64_arginfo.h"
+#endif
+
 PHP_CRYPTO_EXCEPTION_DEFINE(Base64)
 PHP_CRYPTO_ERROR_INFO_BEGIN(Base64)
 PHP_CRYPTO_ERROR_INFO_ENTRY(
@@ -48,52 +54,6 @@ PHP_CRYPTO_ERROR_INFO_ENTRY(
 	"Input data length can't exceed max integer length"
 )
 PHP_CRYPTO_ERROR_INFO_END()
-
-ZEND_BEGIN_ARG_INFO(arginfo_crypto_base64_data, 0)
-ZEND_ARG_INFO(0, data)
-ZEND_END_ARG_INFO()
-
-ZEND_BEGIN_ARG_INFO(arginfo_crypto_base64_no_args, 0)
-ZEND_END_ARG_INFO()
-
-static const zend_function_entry php_crypto_base64_object_methods[] = {
-	PHP_CRYPTO_ME(
-		Base64, encode,
-		arginfo_crypto_base64_data,
-		ZEND_ACC_STATIC|ZEND_ACC_PUBLIC
-	)
-	PHP_CRYPTO_ME(
-		Base64, decode,
-		arginfo_crypto_base64_data,
-		ZEND_ACC_STATIC|ZEND_ACC_PUBLIC
-	)
-	PHP_CRYPTO_ME(
-		Base64, __construct,
-		arginfo_crypto_base64_no_args,
-		ZEND_ACC_CTOR|ZEND_ACC_PUBLIC
-	)
-	PHP_CRYPTO_ME(
-		Base64, encodeUpdate,
-		arginfo_crypto_base64_data,
-		ZEND_ACC_PUBLIC
-	)
-	PHP_CRYPTO_ME(
-		Base64, encodeFinish,
-		arginfo_crypto_base64_no_args,
-		ZEND_ACC_PUBLIC
-	)
-	PHP_CRYPTO_ME(
-		Base64, decodeUpdate,
-		arginfo_crypto_base64_data,
-		ZEND_ACC_PUBLIC
-	)
-	PHP_CRYPTO_ME(
-		Base64, decodeFinish,
-		arginfo_crypto_base64_no_args,
-		ZEND_ACC_PUBLIC
-	)
-	PHP_FE_END
-};
 
 /* class entry */
 PHP_CRYPTO_API zend_class_entry *php_crypto_base64_ce;
@@ -152,19 +112,16 @@ static zend_object *php_crypto_base64_object_clone(php_crypto_handler_object *ha
 /* {{{ PHP_MINIT_FUNCTION */
 PHP_MINIT_FUNCTION(crypto_base64)
 {
-	zend_class_entry ce;
-
 	/* Base64 class */
-	INIT_CLASS_ENTRY(ce, PHP_CRYPTO_CLASS_NAME(Base64), php_crypto_base64_object_methods);
-	ce.create_object = php_crypto_base64_object_create;
-	php_crypto_base64_ce = zend_register_internal_class(&ce);
+	php_crypto_base64_ce = register_class_Crypto_Base64();
+	php_crypto_base64_ce->create_object = php_crypto_base64_object_create;
 	memcpy(&php_crypto_base64_object_handlers, zend_get_std_object_handlers(), sizeof(zend_object_handlers));
 	php_crypto_base64_object_handlers.offset = offsetof(php_crypto_base64_object, std);
 	php_crypto_base64_object_handlers.free_obj = php_crypto_base64_object_free;
 	php_crypto_base64_object_handlers.clone_obj = php_crypto_base64_object_clone;
 
 	/* Base64Exception class */
-	PHP_CRYPTO_EXCEPTION_REGISTER(ce, Base64);
+	PHP_CRYPTO_EXCEPTION_CE(Base64) = register_class_Crypto_Base64Exception(PHP_CRYPTO_EXCEPTION_CE(Crypto));
 	PHP_CRYPTO_ERROR_INFO_REGISTER(Base64);
 
 	return SUCCESS;
@@ -249,7 +206,7 @@ static inline void php_crypto_base64_decode_finish(EVP_ENCODE_CTX *ctx,
 
 /* {{{ proto string Crypto\Base64::encode(string $data)
 	Encodes string $data to base64 encoding */
-PHP_CRYPTO_METHOD(Base64, encode)
+PHP_METHOD(Crypto_Base64, encode)
 {
 	char *in;
 	size_t in_len;
@@ -283,7 +240,7 @@ PHP_CRYPTO_METHOD(Base64, encode)
 
 /* {{{ proto string Crypto\Base64::decode(string $data)
 	Decodes base64 string $data to raw encoding */
-PHP_CRYPTO_METHOD(Base64, decode)
+PHP_METHOD(Crypto_Base64, decode)
 {
 	char *in;
 	size_t in_len;
@@ -317,7 +274,7 @@ PHP_CRYPTO_METHOD(Base64, decode)
 
 /* {{{ proto Crypto\Base64::__construct()
    Base64 constructor */
-PHP_CRYPTO_METHOD(Base64, __construct)
+PHP_METHOD(Crypto_Base64, __construct)
 {
 	if (zend_parse_parameters_none() == FAILURE) {
 		return;
@@ -327,7 +284,7 @@ PHP_CRYPTO_METHOD(Base64, __construct)
 /* {{{ proto Crypto\Base64::encode(string $data)
 	Encodes block of characters from $data and saves the reminder of
 	the last block to the encoding context */
-PHP_CRYPTO_METHOD(Base64, encodeUpdate)
+PHP_METHOD(Crypto_Base64, encodeUpdate)
 {
 	char *in;
 	size_t in_len;
@@ -366,7 +323,7 @@ PHP_CRYPTO_METHOD(Base64, encodeUpdate)
 
 /* {{{ proto Crypto\Base64::encodeFinish()
 	Encodes characters that left in the encoding context */
-PHP_CRYPTO_METHOD(Base64, encodeFinish)
+PHP_METHOD(Crypto_Base64, encodeFinish)
 {
 	char out[PHP_CRYPTO_BASE64_ENCODING_SIZE_MIN+1];
 	int out_len;
@@ -394,7 +351,7 @@ PHP_CRYPTO_METHOD(Base64, encodeFinish)
 /* {{{ proto Crypto\Base64::decode(string $data)
 	Decodes block of characters from $data and saves the reminder
 	of the last block to the encoding context */
-PHP_CRYPTO_METHOD(Base64, decodeUpdate)
+PHP_METHOD(Crypto_Base64, decodeUpdate)
 {
 	char *in;
 	size_t in_len;
@@ -433,7 +390,7 @@ PHP_CRYPTO_METHOD(Base64, decodeUpdate)
 
 /* {{{ proto Crypto\Base64::decodeFinish()
 	Decodes characters that left in the encoding context */
-PHP_CRYPTO_METHOD(Base64, decodeFinish)
+PHP_METHOD(Crypto_Base64, decodeFinish)
 {
 	char buff[PHP_CRYPTO_BASE64_DECODING_SIZE_MIN];
 	int final_len;

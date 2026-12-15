@@ -23,6 +23,12 @@
 
 #include <openssl/evp.h>
 
+#if PHP_VERSION_ID < 80000
+#include "crypto_cipher_legacy_arginfo.h"
+#else
+#include "crypto_cipher_arginfo.h"
+#endif
+
 /* ERRORS */
 
 PHP_CRYPTO_EXCEPTION_DEFINE(Cipher)
@@ -155,174 +161,6 @@ PHP_CRYPTO_ERROR_INFO_END()
 
 /* ARG INFOS */
 
-ZEND_BEGIN_ARG_INFO(arginfo_crypto_cipher_algorithm, 0)
-ZEND_ARG_INFO(0, algorithm)
-ZEND_END_ARG_INFO()
-
-ZEND_BEGIN_ARG_INFO(arginfo_crypto_cipher_data, 0)
-ZEND_ARG_INFO(0, data)
-ZEND_END_ARG_INFO()
-
-ZEND_BEGIN_ARG_INFO_EX(arginfo_crypto_cipher_list, 0, 0, 0)
-ZEND_ARG_INFO(0, aliases)
-ZEND_ARG_INFO(0, prefix)
-ZEND_END_ARG_INFO()
-
-ZEND_BEGIN_ARG_INFO(arginfo_crypto_cipher_static, 0)
-ZEND_ARG_INFO(0, name)
-ZEND_ARG_INFO(0, arguments)
-ZEND_END_ARG_INFO()
-
-ZEND_BEGIN_ARG_INFO_EX(arginfo_crypto_cipher_construct, 0, 0, 1)
-ZEND_ARG_INFO(0, algorithm)
-ZEND_ARG_INFO(0, mode)
-ZEND_ARG_INFO(0, key_size)
-ZEND_END_ARG_INFO()
-
-ZEND_BEGIN_ARG_INFO_EX(arginfo_crypto_cipher_init, 0, 0, 1)
-ZEND_ARG_INFO(0, key)
-ZEND_ARG_INFO(0, iv)
-ZEND_END_ARG_INFO()
-
-ZEND_BEGIN_ARG_INFO(arginfo_crypto_cipher_mode, 0)
-ZEND_ARG_INFO(0, mode)
-ZEND_END_ARG_INFO()
-
-ZEND_BEGIN_ARG_INFO(arginfo_crypto_cipher_set_tag_len, 0)
-ZEND_ARG_INFO(0, tag_length)
-ZEND_END_ARG_INFO()
-
-ZEND_BEGIN_ARG_INFO(arginfo_crypto_cipher_set_tag, 0)
-ZEND_ARG_INFO(0, tag)
-ZEND_END_ARG_INFO()
-
-ZEND_BEGIN_ARG_INFO(arginfo_crypto_cipher_set_aad, 0)
-ZEND_ARG_INFO(0, aad)
-ZEND_END_ARG_INFO()
-
-ZEND_BEGIN_ARG_INFO_EX(arginfo_crypto_cipher_crypt, 0, 0, 2)
-ZEND_ARG_INFO(0, data)
-ZEND_ARG_INFO(0, key)
-ZEND_ARG_INFO(0, iv)
-ZEND_END_ARG_INFO()
-
-ZEND_BEGIN_ARG_INFO(arginfo_crypto_cipher_no_args, 0)
-ZEND_END_ARG_INFO()
-
-static const zend_function_entry php_crypto_cipher_object_methods[] = {
-	PHP_CRYPTO_ME(
-		Cipher, getAlgorithms,
-		arginfo_crypto_cipher_list,
-		ZEND_ACC_STATIC|ZEND_ACC_PUBLIC
-	)
-	PHP_CRYPTO_ME(
-		Cipher, hasAlgorithm,
-		arginfo_crypto_cipher_algorithm,
-		ZEND_ACC_STATIC|ZEND_ACC_PUBLIC
-	)
-	PHP_CRYPTO_ME(
-		Cipher, hasMode,
-		arginfo_crypto_cipher_mode,
-		ZEND_ACC_STATIC|ZEND_ACC_PUBLIC
-	)
-	PHP_CRYPTO_ME(
-		Cipher, __callStatic,
-		arginfo_crypto_cipher_static,
-		ZEND_ACC_STATIC|ZEND_ACC_PUBLIC
-	)
-	PHP_CRYPTO_ME(
-		Cipher, __construct,
-		arginfo_crypto_cipher_construct,
-		ZEND_ACC_CTOR|ZEND_ACC_PUBLIC
-	)
-	PHP_CRYPTO_ME(
-		Cipher, getAlgorithmName,
-		arginfo_crypto_cipher_no_args,
-		ZEND_ACC_PUBLIC
-	)
-	PHP_CRYPTO_ME(
-		Cipher, encryptInit,
-		arginfo_crypto_cipher_init,
-		ZEND_ACC_PUBLIC
-	)
-	PHP_CRYPTO_ME(
-		Cipher, encryptUpdate,
-		arginfo_crypto_cipher_data,
-		ZEND_ACC_PUBLIC
-	)
-	PHP_CRYPTO_ME(
-		Cipher, encryptFinish,
-		arginfo_crypto_cipher_no_args,
-		ZEND_ACC_PUBLIC
-	)
-	PHP_CRYPTO_ME(
-		Cipher, encrypt,
-		arginfo_crypto_cipher_crypt,
-		ZEND_ACC_PUBLIC
-	)
-	PHP_CRYPTO_ME(
-		Cipher, decryptInit,
-		arginfo_crypto_cipher_init,
-		ZEND_ACC_PUBLIC
-	)
-	PHP_CRYPTO_ME(
-		Cipher, decryptUpdate,
-		arginfo_crypto_cipher_data,
-		ZEND_ACC_PUBLIC
-	)
-	PHP_CRYPTO_ME(
-		Cipher, decryptFinish,
-		arginfo_crypto_cipher_no_args,
-		ZEND_ACC_PUBLIC
-	)
-	PHP_CRYPTO_ME(
-		Cipher, decrypt,
-		arginfo_crypto_cipher_crypt,
-		ZEND_ACC_PUBLIC
-	)
-	PHP_CRYPTO_ME(
-		Cipher, getBlockSize,
-		arginfo_crypto_cipher_no_args,
-		ZEND_ACC_PUBLIC
-	)
-	PHP_CRYPTO_ME(
-		Cipher, getKeyLength,
-		arginfo_crypto_cipher_no_args,
-		ZEND_ACC_PUBLIC
-	)
-	PHP_CRYPTO_ME(
-		Cipher, getIVLength,
-		arginfo_crypto_cipher_no_args,
-		ZEND_ACC_PUBLIC
-	)
-	PHP_CRYPTO_ME(
-		Cipher, getMode,
-		arginfo_crypto_cipher_no_args,
-		ZEND_ACC_PUBLIC
-	)
-	PHP_CRYPTO_ME(
-		Cipher, getTag,
-		arginfo_crypto_cipher_no_args,
-		ZEND_ACC_PUBLIC
-	)
-	PHP_CRYPTO_ME(
-		Cipher, setTag,
-		arginfo_crypto_cipher_set_tag,
-		ZEND_ACC_PUBLIC
-	)
-	PHP_CRYPTO_ME(
-		Cipher, setTagLength,
-		arginfo_crypto_cipher_set_tag_len,
-		ZEND_ACC_PUBLIC
-	)
-	PHP_CRYPTO_ME(
-		Cipher, setAAD,
-		arginfo_crypto_cipher_set_aad,
-		ZEND_ACC_PUBLIC
-	)
-	PHP_FE_END
-};
-
 /* cipher modes lookup table */
 static const php_crypto_cipher_mode php_crypto_cipher_modes[] = {
 	PHP_CRYPTO_CIPHER_MODE_ENTRY(ECB)
@@ -438,29 +276,17 @@ static zend_object *php_crypto_cipher_object_clone(php_crypto_handler_object *ha
 /* {{{ PHP_MINIT_FUNCTION */
 PHP_MINIT_FUNCTION(crypto_cipher)
 {
-	zend_class_entry ce;
-	const php_crypto_cipher_mode *mode;
-
 	/* CipherException registration */
-	PHP_CRYPTO_EXCEPTION_REGISTER(ce, Cipher);
+	PHP_CRYPTO_EXCEPTION_CE(Cipher) = register_class_Crypto_CipherException(PHP_CRYPTO_EXCEPTION_CE(Crypto));
 	PHP_CRYPTO_ERROR_INFO_REGISTER(Cipher);
 
 	/* Cipher class */
-	INIT_CLASS_ENTRY(ce, PHP_CRYPTO_CLASS_NAME(Cipher), php_crypto_cipher_object_methods);
-	ce.create_object = php_crypto_cipher_object_create;
-	php_crypto_cipher_ce = zend_register_internal_class(&ce);
+	php_crypto_cipher_ce = register_class_Crypto_Cipher();
+	php_crypto_cipher_ce->create_object = php_crypto_cipher_object_create;
 	memcpy(&php_crypto_cipher_object_handlers, zend_get_std_object_handlers(), sizeof(zend_object_handlers));
 	php_crypto_cipher_object_handlers.offset = offsetof(php_crypto_cipher_object, std);
 	php_crypto_cipher_object_handlers.free_obj = php_crypto_cipher_object_free;
 	php_crypto_cipher_object_handlers.clone_obj = php_crypto_cipher_object_clone;
-	zend_declare_property_null(php_crypto_cipher_ce,
-			"algorithm", sizeof("algorithm")-1, ZEND_ACC_PROTECTED);
-
-	/* Cipher constants for modes */
-	for (mode = php_crypto_cipher_modes; mode->name[0]; mode++) {
-		zend_declare_class_constant_long(php_crypto_cipher_ce,
-				mode->constant, strlen(mode->constant), mode->value);
-	}
 
 	return SUCCESS;
 }
@@ -1082,7 +908,7 @@ static inline void php_crypto_cipher_crypt(INTERNAL_FUNCTION_PARAMETERS, int enc
 /* {{{ proto static string Crypto\Cipher::getAlgorithms(bool $aliases = false,
 			string $prefix = null)
 	Returns cipher algorithms */
-PHP_CRYPTO_METHOD(Cipher, getAlgorithms)
+PHP_METHOD(Crypto_Cipher, getAlgorithms)
 {
 	php_crypto_object_fn_get_names(INTERNAL_FUNCTION_PARAM_PASSTHRU,
 			OBJ_NAME_TYPE_CIPHER_METH);
@@ -1091,7 +917,7 @@ PHP_CRYPTO_METHOD(Cipher, getAlgorithms)
 
 /* {{{ proto static bool Crypto\Cipher::hasAlgorithm(string $algorithm)
 	Finds out whether algorithm exists */
-PHP_CRYPTO_METHOD(Cipher, hasAlgorithm)
+PHP_METHOD(Crypto_Cipher, hasAlgorithm)
 {
 	char *algorithm;
 	size_t algorithm_len;
@@ -1111,7 +937,7 @@ PHP_CRYPTO_METHOD(Cipher, hasAlgorithm)
 
 /* {{{ proto static bool Crypto\Cipher::hasMode(int $mode)
 	Finds out whether the cipher mode is defined */
-PHP_CRYPTO_METHOD(Cipher, hasMode)
+PHP_METHOD(Crypto_Cipher, hasMode)
 {
 	zend_long mode;
 
@@ -1125,7 +951,7 @@ PHP_CRYPTO_METHOD(Cipher, hasMode)
 
 /* {{{ proto static Crypto\Cipher::__callStatic(string $name, array $arguments)
 	Cipher magic method for calling static methods */
-PHP_CRYPTO_METHOD(Cipher, __callStatic)
+PHP_METHOD(Crypto_Cipher, __callStatic)
 {
 	char *algorithm;
 	int argc;
@@ -1167,7 +993,7 @@ PHP_CRYPTO_METHOD(Cipher, __callStatic)
 
 /* {{{ proto Crypto\Cipher::__construct(string $algorithm, int $mode = NULL, string $key_size = NULL)
 	Cipher constructor */
-PHP_CRYPTO_METHOD(Cipher, __construct)
+PHP_METHOD(Crypto_Cipher, __construct)
 {
 	char *algorithm, *algorithm_uc;
 	size_t algorithm_len;
@@ -1187,7 +1013,7 @@ PHP_CRYPTO_METHOD(Cipher, __construct)
 
 /* {{{ proto string Crypto\Cipher::getAlgorithmName()
 	Returns cipher algorithm string */
-PHP_CRYPTO_METHOD(Cipher, getAlgorithmName)
+PHP_METHOD(Crypto_Cipher, getAlgorithmName)
 {
 	zval *algorithm;
 	zval rv;
@@ -1199,63 +1025,63 @@ PHP_CRYPTO_METHOD(Cipher, getAlgorithmName)
 
 /* {{{ proto bool Crypto\Cipher::encryptInit(string $key, string $iv = null)
 	Initializes cipher encryption */
-PHP_CRYPTO_METHOD(Cipher, encryptInit)
+PHP_METHOD(Crypto_Cipher, encryptInit)
 {
 	php_crypto_cipher_init(INTERNAL_FUNCTION_PARAM_PASSTHRU, 1);
 }
 
 /* {{{ proto string Crypto\Cipher::encryptUpdate(string $data)
 	Updates cipher encryption */
-PHP_CRYPTO_METHOD(Cipher, encryptUpdate)
+PHP_METHOD(Crypto_Cipher, encryptUpdate)
 {
 	php_crypto_cipher_update(INTERNAL_FUNCTION_PARAM_PASSTHRU, 1);
 }
 
 /* {{{ proto string Crypto\Cipher::encryptFinish()
 	Finalizes cipher encryption */
-PHP_CRYPTO_METHOD(Cipher, encryptFinish)
+PHP_METHOD(Crypto_Cipher, encryptFinish)
 {
 	php_crypto_cipher_finish(INTERNAL_FUNCTION_PARAM_PASSTHRU, 1);
 }
 
 /* {{{ proto string Crypto\Cipher::encrypt(string $data, string $key, string $iv = null)
 	Encrypts text to ciphertext */
-PHP_CRYPTO_METHOD(Cipher, encrypt)
+PHP_METHOD(Crypto_Cipher, encrypt)
 {
 	php_crypto_cipher_crypt(INTERNAL_FUNCTION_PARAM_PASSTHRU, 1);
 }
 
 /* {{{ proto void Crypto\Cipher::decryptInit(string $key, string $iv = null)
 	Initializes cipher decryption */
-PHP_CRYPTO_METHOD(Cipher, decryptInit)
+PHP_METHOD(Crypto_Cipher, decryptInit)
 {
 	php_crypto_cipher_init(INTERNAL_FUNCTION_PARAM_PASSTHRU, 0);
 }
 
 /* {{{ proto string Crypto\Cipher::decryptUpdate(string $data)
 	Updates cipher decryption */
-PHP_CRYPTO_METHOD(Cipher, decryptUpdate)
+PHP_METHOD(Crypto_Cipher, decryptUpdate)
 {
 	php_crypto_cipher_update(INTERNAL_FUNCTION_PARAM_PASSTHRU, 0);
 }
 
 /* {{{ proto string Crypto\Cipher::decryptFinish()
 	Finalizes cipher decryption */
-PHP_CRYPTO_METHOD(Cipher, decryptFinish)
+PHP_METHOD(Crypto_Cipher, decryptFinish)
 {
 	php_crypto_cipher_finish(INTERNAL_FUNCTION_PARAM_PASSTHRU, 0);
 }
 
 /* {{{ proto string Crypto\Cipher::decrypt(string $data, string $key, string $iv = null)
 	Decrypts ciphertext to decrypted text */
-PHP_CRYPTO_METHOD(Cipher, decrypt)
+PHP_METHOD(Crypto_Cipher, decrypt)
 {
 	php_crypto_cipher_crypt(INTERNAL_FUNCTION_PARAM_PASSTHRU, 0);
 }
 
 /* {{{ proto int Crypto\Cipher::getBlockSize()
 	Returns cipher block size */
-PHP_CRYPTO_METHOD(Cipher, getBlockSize)
+PHP_METHOD(Crypto_Cipher, getBlockSize)
 {
 	php_crypto_cipher_object *intern;
 
@@ -1269,7 +1095,7 @@ PHP_CRYPTO_METHOD(Cipher, getBlockSize)
 
 /* {{{ proto int Crypto\Cipher::getKeyLength()
 	Returns cipher key length */
-PHP_CRYPTO_METHOD(Cipher, getKeyLength)
+PHP_METHOD(Crypto_Cipher, getKeyLength)
 {
 	php_crypto_cipher_object *intern;
 
@@ -1283,7 +1109,7 @@ PHP_CRYPTO_METHOD(Cipher, getKeyLength)
 
 /* {{{ proto int Crypto\Cipher::getIVLength()
 	Returns cipher IV length */
-PHP_CRYPTO_METHOD(Cipher, getIVLength)
+PHP_METHOD(Crypto_Cipher, getIVLength)
 {
 	php_crypto_cipher_object *intern;
 
@@ -1297,7 +1123,7 @@ PHP_CRYPTO_METHOD(Cipher, getIVLength)
 
 /* {{{ proto int Crypto\Cipher::getMode()
 	Returns cipher mode */
-PHP_CRYPTO_METHOD(Cipher, getMode)
+PHP_METHOD(Crypto_Cipher, getMode)
 {
 	php_crypto_cipher_object *intern;
 
@@ -1312,7 +1138,7 @@ PHP_CRYPTO_METHOD(Cipher, getMode)
 
 /* {{{ proto string Crypto\Cipher::getTag()
 	Returns authentication tag */
-PHP_CRYPTO_METHOD(Cipher, getTag)
+PHP_METHOD(Crypto_Cipher, getTag)
 {
 	php_crypto_cipher_object *intern;
 	const php_crypto_cipher_mode *mode;
@@ -1350,7 +1176,7 @@ PHP_CRYPTO_METHOD(Cipher, getTag)
 
 /* {{{ proto bool Crypto\Cipher::setTag(string $tag)
 	Sets authentication tag */
-PHP_CRYPTO_METHOD(Cipher, setTag)
+PHP_METHOD(Crypto_Cipher, setTag)
 {
 	php_crypto_cipher_object *intern;
 	const php_crypto_cipher_mode *mode;
@@ -1392,7 +1218,7 @@ PHP_CRYPTO_METHOD(Cipher, setTag)
 
 /* {{{ proto bool Crypto\Cipher::setTagLength(int $tag_length)
 	Set authentication tag length */
-PHP_CRYPTO_METHOD(Cipher, setTagLength)
+PHP_METHOD(Crypto_Cipher, setTagLength)
 {
 	php_crypto_cipher_object *intern;
 	const php_crypto_cipher_mode *mode;
@@ -1426,7 +1252,7 @@ PHP_CRYPTO_METHOD(Cipher, setTagLength)
 
 /* {{{ proto bool Crypto\Cipher::setAAD(string $aad)
 	Sets additional application data for authenticated encryption */
-PHP_CRYPTO_METHOD(Cipher, setAAD)
+PHP_METHOD(Crypto_Cipher, setAAD)
 {
 	php_crypto_cipher_object *intern;
 	char *aad;

@@ -55,6 +55,24 @@
    <file role="src" name="crypto_object.c"/>
    <file role="src" name="crypto_rand.c"/>
    <file role="src" name="crypto_stream.c"/>
+   <file role="src" name="crypto.stub.php"/>
+   <file role="src" name="crypto_base64.stub.php"/>
+   <file role="src" name="crypto_cipher.stub.php"/>
+   <file role="src" name="crypto_hash.stub.php"/>
+   <file role="src" name="crypto_kdf.stub.php"/>
+   <file role="src" name="crypto_rand.stub.php"/>
+   <file role="src" name="crypto_arginfo.h"/>
+   <file role="src" name="crypto_base64_arginfo.h"/>
+   <file role="src" name="crypto_base64_legacy_arginfo.h"/>
+   <file role="src" name="crypto_cipher_arginfo.h"/>
+   <file role="src" name="crypto_cipher_legacy_arginfo.h"/>
+   <file role="src" name="crypto_hash_arginfo.h"/>
+   <file role="src" name="crypto_hash_legacy_arginfo.h"/>
+   <file role="src" name="crypto_kdf_arginfo.h"/>
+   <file role="src" name="crypto_kdf_legacy_arginfo.h"/>
+   <file role="src" name="crypto_legacy_arginfo.h"/>
+   <file role="src" name="crypto_rand_arginfo.h"/>
+   <file role="src" name="crypto_rand_legacy_arginfo.h"/>
    <dir name="docs">
     <file role="doc" name="Crypto.php"/>
     <file role="doc" name="base64.md"/>

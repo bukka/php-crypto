@@ -54,43 +54,6 @@ extern zend_module_entry crypto_module_entry;
 #define PHP_CRYPTO_VERSION "0.3.2"
 
 
-/* NAMESPACE */
-
-/* Crypto namespace name */
-#define PHP_CRYPTO_NS_NAME "Crypto"
-
-/* Namespace separator */
-#define PHP_CRYPTO_NS_SEPARATOR "\\"
-
-/* Crypto class name (including namespace) */
-#define PHP_CRYPTO_CLASS_NAME(classname) \
-	PHP_CRYPTO_NS_NAME PHP_CRYPTO_NS_SEPARATOR #classname
-
-/* Crypto method definition */
-#define PHP_CRYPTO_METHOD(classname, method) \
-	PHP_METHOD(Crypto_##_##classname, method)
-
-/* Crypto method entry */
-#define PHP_CRYPTO_ME(classname, name, arg_info, flags) \
-	PHP_ME(Crypto_##_##classname, name, arg_info, flags)
-
-/* Crypto abstract method entry */
-#define PHP_CRYPTO_ABSTRACT_ME(classname, name, arg_info) \
-	PHP_ABSTRACT_ME(Crypto_##_##classname, name, arg_info)
-
-/* Macros for dealing with Crypto sub namespaces (not used yet) */
-#define PHP_CRYPTO_NS_NAMESPACE(ns) \
-	PHP_CRYPTO_NS_NAME PHP_CRYPTO_NS_SEPARATOR #ns
-#define PHP_CRYPTO_NS_CLASS_NAME(ns, classname) \
-	PHP_CRYPTO_NS_NAMESPACE(ns) PHP_CRYPTO_NS_SEPARATOR #classname
-#define PHP_CRYPTO_NS_METHOD(ns, classname, method) \
-	PHP_METHOD(Crypto_##ns##_##classname, method)
-#define PHP_CRYPTO_NS_ME(ns, classname, name, arg_info, flags) \
-	PHP_ME(Crypto_##ns##_##classname, name, arg_info, flags)
-#define PHP_CRYPTO_NS_ABSTRACT_ME(ns, classname, name, arg_info) \
-	PHP_ABSTRACT_ME(Crypto_##ns##_##classname, name, arg_info)
-
-
 /* PHP VERSIONS COMPATIBILITY */
 
 #if PHP_VERSION_ID < 80200
@@ -163,16 +126,6 @@ PHP_CRYPTO_API void php_crypto_error(
 
 #define PHP_CRYPTO_EXCEPTION_DEFINE(ename) \
 	PHP_CRYPTO_API zend_class_entry *PHP_CRYPTO_EXCEPTION_CE(ename);
-
-#define PHP_CRYPTO_EXCEPTION_REGISTER_CE(ce, ename, epname_ce) \
-	INIT_CLASS_ENTRY(ce, PHP_CRYPTO_CLASS_NAME(ename ## Exception), NULL); \
-	PHP_CRYPTO_EXCEPTION_CE(ename) = zend_register_internal_class_ex(&ce, epname_ce)
-
-#define PHP_CRYPTO_EXCEPTION_REGISTER_EX(ce, ename, epname) \
-	PHP_CRYPTO_EXCEPTION_REGISTER_CE(ce, ename, PHP_CRYPTO_EXCEPTION_CE(epname))
-
-#define PHP_CRYPTO_EXCEPTION_REGISTER(ce, ename) \
-	PHP_CRYPTO_EXCEPTION_REGISTER_EX(ce, ename, Crypto)
 
 /* Macros for error info */
 
