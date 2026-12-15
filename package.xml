@@ -118,6 +118,8 @@
     <file role="test" name="Cipher___clone_early.phpt"/>
     <file role="test" name="Cipher___construct_basic.phpt"/>
     <file role="test" name="Cipher___construct_key_size.phpt"/>
+    <file role="test" name="Cipher_aead_errors.phpt"/>
+    <file role="test" name="Cipher_aead_vectors.phpt"/>
     <file role="test" name="Cipher_decryptFinish_basic.phpt"/>
     <file role="test" name="Cipher_decryptInit_basic.phpt"/>
     <file role="test" name="Cipher_decryptUpdate_basic.phpt"/>
@@ -127,6 +129,8 @@
     <file role="test" name="Cipher_encryptUpdate_basic.phpt"/>
     <file role="test" name="Cipher_encrypt_basic.phpt"/>
     <file role="test" name="Cipher_finish_no_update_aead.phpt"/>
+    <file role="test" name="Cipher_gcm_siv.phpt"/>
+    <file role="test" name="Cipher_gcm_siv_empty.phpt"/>
     <file role="test" name="Cipher_getAlgorithmName_basic.phpt"/>
     <file role="test" name="Cipher_getAlgorithms_all_basic.phpt"/>
     <file role="test" name="Cipher_getAlgorithms_ccm_basic.phpt"/>
@@ -144,6 +148,7 @@
     <file role="test" name="Cipher_setTagLength_gcm_basic.phpt"/>
     <file role="test" name="Cipher_setTag_ccm_basic.phpt"/>
     <file role="test" name="Cipher_setTag_gcm_basic.phpt"/>
+    <file role="test" name="Cipher_stream_ciphers.phpt"/>
     <file role="test" name="CryptoException_getOpenSSLErrors_basic.phpt"/>
     <file role="test" name="CryptoException_getOpenSSLErrors_cipher.phpt"/>
     <file role="test" name="Hash___callStatic_basic.phpt"/>
@@ -203,6 +208,7 @@
     <file role="test" name="stream_file_plain_read.phpt"/>
     <file role="test" name="stream_file_plain_seek.phpt"/>
     <file role="test" name="stream_file_plain_write.phpt"/>
+    <file role="test" name="stream_filters_cipher_aead.phpt"/>
     <file role="test" name="stream_filters_cipher_cbc_dec_failed.phpt"/>
     <file role="test" name="stream_filters_cipher_cbc_dec_read.phpt"/>
     <file role="test" name="stream_filters_cipher_cbc_dec_write.phpt"/>
@@ -215,6 +221,7 @@
     <file role="test" name="stream_filters_cipher_gcm_dec_write.phpt"/>
     <file role="test" name="stream_filters_cipher_gcm_enc_read.phpt"/>
     <file role="test" name="stream_filters_cipher_gcm_enc_write.phpt"/>
+    <file role="test" name="stream_filters_cipher_gcm_siv_error.phpt"/>
     <file role="test" name="stream_filters_cipher_init_failed.phpt"/>
     <file role="test" name="stream_filters_type_unknown.phpt"/>
    </dir>

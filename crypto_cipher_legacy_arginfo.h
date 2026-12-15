@@ -1,5 +1,5 @@
 /* This is a generated file, edit crypto_cipher.stub.php instead.
- * Stub hash: 7005e1044d677e078ce5e1652d8b6865e40af181 */
+ * Stub hash: ddf89b3038a177065b1433d75b795cffbd9c58ec */
 
 ZEND_BEGIN_ARG_INFO_EX(arginfo_class_Crypto_Cipher_getAlgorithms, 0, 0, 0)
 	ZEND_ARG_INFO(0, aliases)
@@ -191,6 +191,18 @@ static zend_class_entry *register_class_Crypto_Cipher(void)
 	zend_string *const_MODE_CCM_name = zend_string_init_interned("MODE_CCM", sizeof("MODE_CCM") - 1, true);
 	zend_declare_class_constant_ex(class_entry, const_MODE_CCM_name, &const_MODE_CCM_value, ZEND_ACC_PUBLIC, NULL);
 	zend_string_release_ex(const_MODE_CCM_name, true);
+
+	zval const_MODE_OCB_value;
+	ZVAL_LONG(&const_MODE_OCB_value, EVP_CIPH_OCB_MODE);
+	zend_string *const_MODE_OCB_name = zend_string_init_interned("MODE_OCB", sizeof("MODE_OCB") - 1, true);
+	zend_declare_class_constant_ex(class_entry, const_MODE_OCB_name, &const_MODE_OCB_value, ZEND_ACC_PUBLIC, NULL);
+	zend_string_release_ex(const_MODE_OCB_name, true);
+
+	zval const_MODE_GCM_SIV_value;
+	ZVAL_LONG(&const_MODE_GCM_SIV_value, EVP_CIPH_GCM_SIV_MODE);
+	zend_string *const_MODE_GCM_SIV_name = zend_string_init_interned("MODE_GCM_SIV", sizeof("MODE_GCM_SIV") - 1, true);
+	zend_declare_class_constant_ex(class_entry, const_MODE_GCM_SIV_name, &const_MODE_GCM_SIV_value, ZEND_ACC_PUBLIC, NULL);
+	zend_string_release_ex(const_MODE_GCM_SIV_name, true);
 
 	zval const_MODE_XTS_value;
 	ZVAL_LONG(&const_MODE_XTS_value, EVP_CIPH_XTS_MODE);

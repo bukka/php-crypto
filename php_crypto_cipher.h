@@ -35,7 +35,7 @@ typedef enum {
 
 typedef struct {
 	php_crypto_cipher_status status;
-	const EVP_CIPHER *alg;
+	EVP_CIPHER *alg;
 	EVP_CIPHER_CTX *cipher;
 	unsigned char *aad;
 	int aad_len;
@@ -82,16 +82,21 @@ PHP_CRYPTO_ERROR_INFO_EXPORT(Cipher)
 /* Maximal algorithm length of the cipher algorithm name */
 #define PHP_CRYPTO_CIPHER_ALGORITHM_LEN_MAX 1024
 
-/* Mode string length */
-#define PHP_CRYPTO_CIPHER_MODE_LEN 3
+/* GCM-SIV mode is available since OpenSSL 3.2 */
+#ifndef EVP_CIPH_GCM_SIV_MODE
+#define EVP_CIPH_GCM_SIV_MODE 0x10005
+#endif
 
 /* Cipher mode lookup table entry struct */
 typedef struct {
-	const char name[PHP_CRYPTO_CIPHER_MODE_LEN+1];
+	const char *name;
 	long value;
 	bool auth_enc; /* authenticated encryption */
-	bool auth_inlen_init;
-	int auth_ivlen_flag;
+	bool auth_inlen_init; /* data length has to be set before AAD */
+	bool auth_tag_len_init; /* tag length has to be set before processing of any data */
+	bool auth_tag_len_fixed; /* only the maximal tag length is supported */
+	bool auth_single_update; /* all data have to be processed by one update */
+	int auth_ivlen_flag; /* it is 0 if the IV length cannot be changed */
 	int auth_set_tag_flag;
 	int auth_get_tag_flag;
 } php_crypto_cipher_mode;
@@ -103,24 +108,28 @@ typedef struct {
 /* Macros for cipher mode lookup table */
 #define PHP_CRYPTO_CIPHER_MODE_ENTRY_EX( \
 	mode_name, \
-	mode_auth_enc, \
+	mode_value, \
 	mode_auth_inlen_init, \
-	mode_auth_ivlen_flag, \
-	mode_auth_stag_flag, \
-	mode_auth_gtag_flag) \
+	mode_auth_tag_len_init, \
+	mode_auth_tag_len_fixed, \
+	mode_auth_single_update, \
+	mode_auth_ivlen_flag) \
 	{ \
-		#mode_name, \
-		EVP_CIPH_ ## mode_name ## _MODE, \
-		mode_auth_enc, \
+		mode_name, \
+		mode_value, \
+		1, \
 		mode_auth_inlen_init, \
+		mode_auth_tag_len_init, \
+		mode_auth_tag_len_fixed, \
+		mode_auth_single_update, \
 		mode_auth_ivlen_flag, \
-		mode_auth_stag_flag, \
-		mode_auth_gtag_flag \
-	},
-#define PHP_CRYPTO_CIPHER_MODE_ENTRY(mode_name) \
-	PHP_CRYPTO_CIPHER_MODE_ENTRY_EX(mode_name, 0, 0, 0, 0, 0)
+		EVP_CTRL_AEAD_SET_TAG, \
+		EVP_CTRL_AEAD_GET_TAG \
+	}
+#define PHP_CRYPTO_CIPHER_MODE_ENTRY(mode_name, mode_value) \
+	{ mode_name, mode_value, 0, 0, 0, 0, 0, 0, 0, 0 }
 #define PHP_CRYPTO_CIPHER_MODE_ENTRY_END \
-	{ "", 0, 0, 0, 0, 0, 0 }
+	{ NULL, 0, 0, 0, 0, 0, 0, 0, 0, 0 }
 
 /* Cipher authentication tag length max, min and default */
 #define PHP_CRYPTO_CIPHER_AUTH_TAG_LENGTH_MIN      4
@@ -140,11 +149,14 @@ extern PHP_CRYPTO_API zend_class_entry *php_crypto_cipher_ce;
 PHP_MINIT_FUNCTION(crypto_cipher);
 
 /* API FUNCTIONS */
-PHP_CRYPTO_API const EVP_CIPHER *php_crypto_get_cipher_algorithm(
+
+/* The returned cipher has to be freed using EVP_CIPHER_free */
+PHP_CRYPTO_API EVP_CIPHER *php_crypto_get_cipher_algorithm(
 		char *algorithm,
 		size_t algorithm_len);
 
-PHP_CRYPTO_API const EVP_CIPHER *php_crypto_get_cipher_algorithm_from_params(
+/* The returned cipher has to be freed using EVP_CIPHER_free */
+PHP_CRYPTO_API EVP_CIPHER *php_crypto_get_cipher_algorithm_from_params(
 		char *algorithm,
 		size_t algorithm_len,
 		zval *pz_mode,
@@ -153,15 +165,25 @@ PHP_CRYPTO_API const EVP_CIPHER *php_crypto_get_cipher_algorithm_from_params(
 PHP_CRYPTO_API const php_crypto_cipher_mode *php_crypto_get_cipher_mode_ex(
 		long mode_value);
 
+/* Returns NULL if the cipher mode is not supported */
 PHP_CRYPTO_API const php_crypto_cipher_mode *php_crypto_get_cipher_mode(
 		const EVP_CIPHER *cipher);
 
-PHP_CRYPTO_API int php_crypto_cipher_check_tag_len(zend_long tag_len);
+PHP_CRYPTO_API int php_crypto_cipher_check_tag_len(
+		const php_crypto_cipher_mode *mode,
+		zend_long tag_len);
+
 PHP_CRYPTO_API int php_crypto_cipher_set_tag(
 		EVP_CIPHER_CTX *cipher_ctx,
 		const php_crypto_cipher_mode *mode,
 		unsigned char *tag,
 		int tag_len);
+
+/* It does not emit any error */
+PHP_CRYPTO_API int php_crypto_cipher_set_iv_len(
+		EVP_CIPHER_CTX *cipher_ctx,
+		const php_crypto_cipher_mode *mode,
+		int iv_len);
 
 PHP_CRYPTO_API int php_crypto_cipher_write_aad(
 		EVP_CIPHER_CTX *cipher_ctx,

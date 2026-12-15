@@ -59,13 +59,13 @@ it must not be set)
 - `aad` => *string* - additional application data (optional only
 for auth modes)
 
-If a `mode` is `GCM` and an action is `encrypt`, then the resulted
-tag can be found in stream meta as
+If the cipher is authenticated (`GCM` and `OCB` mode or `ChaCha20-Poly1305`)
+and an action is `encrypt`, then the resulted tag can be found in stream meta as
 ```
 X-PHP-Crypto-Auth-Tag: <tag>
 ```
 
-If the action for GCM mode is `decrypt`, then the result can be
+If the action for the authenticated cipher is `decrypt`, then the result can be
 found as
 ```
 X-PHP-Crypto-Auth-Result: <result>
@@ -86,8 +86,8 @@ and no error is reported.
 - If the stream is used for writing, then the decrypted data are already
 in the file and it should be deleted.
 
-A CCM mode is not supported for stream because data can be updated
-just once which doesn't make sense for stream operations.
+The CCM and GCM-SIV modes are not supported for stream because data can
+be updated just once which doesn't make sense for stream operations.
 
 ### Errors
 

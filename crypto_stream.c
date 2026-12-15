@@ -433,57 +433,24 @@ php_stream_ops  php_crypto_stream_ops = {
 	NULL  /* set_option */
 };
 
-/* {{{ php_crypto_stream_set_cipher */
-static int php_crypto_stream_set_cipher(php_crypto_stream_data *data,
-		zval *pz_cipher)
+/* {{{ php_crypto_stream_init_cipher */
+static int php_crypto_stream_init_cipher(php_crypto_stream_data *data,
+		HashTable *cipher_options, const EVP_CIPHER *cipher, int enc)
 {
-	HashTable *cipher_options;
-	zval *pz_action, *pz_alg, *pz_mode, *pz_key_size;
 	zval *pz_key, *pz_iv, *pz_tag, *pz_aad;
 	BIO *cipher_bio;
-	const EVP_CIPHER *cipher;
 	EVP_CIPHER_CTX *cipher_ctx;
 	const php_crypto_cipher_mode *mode;
 	unsigned char *aad;
-	int enc = 1, aad_len;
-
-	if (Z_TYPE_P(pz_cipher) != IS_ARRAY) {
-		php_crypto_error(PHP_CRYPTO_STREAM_ERROR_ARGS(CIPHER_CONTEXT_TYPE_INVALID));
-		return FAILURE;
-	}
-	cipher_options = Z_ARRVAL_P(pz_cipher);
-
-	pz_action = zend_hash_str_find(cipher_options, ZEND_STRL("action"));
-	if (!pz_action) {
-		php_crypto_error(PHP_CRYPTO_STREAM_ERROR_ARGS(CIPHER_ACTION_NOT_SUPPLIED));
-		return FAILURE;
-	}
-	if (Z_TYPE_P(pz_action) != IS_STRING ||
-			!(strncmp(Z_STRVAL_P(pz_action), "encrypt", sizeof("encrypt") - 1) == 0 ||
-			 (enc = strncmp(Z_STRVAL_P(pz_action),  "decrypt", sizeof("decrypt") - 1)) == 0)) {
-		php_crypto_error(PHP_CRYPTO_STREAM_ERROR_ARGS(CIPHER_ACTION_INVALID));
-		return FAILURE;
-	}
-
-	pz_alg = zend_hash_str_find(cipher_options, ZEND_STRL("algorithm"));
-	if (!pz_alg) {
-		php_crypto_error(PHP_CRYPTO_STREAM_ERROR_ARGS(CIPHER_ALGORITHM_NOT_SUPPLIED));
-		return FAILURE;
-	}
-	if (Z_TYPE_P(pz_alg) != IS_STRING) {
-		php_crypto_error(PHP_CRYPTO_STREAM_ERROR_ARGS(CIPHER_ALGORITHM_TYPE_INVALID));
-		return FAILURE;
-	}
-	pz_mode = zend_hash_str_find(cipher_options, ZEND_STRL("mode"));
-	pz_key_size = zend_hash_str_find(cipher_options, ZEND_STRL("key_size"));
-	cipher = php_crypto_get_cipher_algorithm_from_params(
-			Z_STRVAL_P(pz_alg), Z_STRLEN_P(pz_alg), pz_mode, pz_key_size);
-	if (!cipher) {
-		return FAILURE;
-	}
+	int aad_len;
 
 	mode = php_crypto_get_cipher_mode(cipher);
-	if (mode->auth_inlen_init) {
+	if (!mode) {
+		php_crypto_error(PHP_CRYPTO_ERROR_ARGS(Cipher, MODE_NOT_FOUND));
+		return FAILURE;
+	}
+	/* the stream data are processed in more updates */
+	if (mode->auth_single_update) {
 		php_crypto_error_ex(PHP_CRYPTO_STREAM_ERROR_ARGS(CIPHER_MODE_NOT_SUPPORTED), mode->name);
 		return FAILURE;
 	}
@@ -527,7 +494,7 @@ static int php_crypto_stream_set_cipher(php_crypto_stream_data *data,
 			php_crypto_error(PHP_CRYPTO_STREAM_ERROR_ARGS(CIPHER_TAG_TYPE_INVALID));
 			return FAILURE;
 		}
-		if (php_crypto_cipher_check_tag_len(Z_STRLEN_P(pz_tag)) == FAILURE) {
+		if (php_crypto_cipher_check_tag_len(mode, Z_STRLEN_P(pz_tag)) == FAILURE) {
 			return FAILURE;
 		}
 	}
@@ -559,8 +526,7 @@ static int php_crypto_stream_set_cipher(php_crypto_stream_data *data,
 	}
 	/* check iv length */
 	if (Z_STRLEN_P(pz_iv) != EVP_CIPHER_get_iv_length(cipher) &&
-			(!mode->auth_enc || !EVP_CIPHER_CTX_ctrl(
-				cipher_ctx, mode->auth_ivlen_flag, Z_STRLEN_P(pz_iv), NULL))) {
+			php_crypto_cipher_set_iv_len(cipher_ctx, mode, Z_STRLEN_P(pz_iv)) == FAILURE) {
 		php_crypto_error_ex(PHP_CRYPTO_STREAM_ERROR_ARGS(CIPHER_IV_LENGTH_INVALID),
 				EVP_CIPHER_get_iv_length(cipher));
 		return FAILURE;
@@ -597,6 +563,58 @@ static int php_crypto_stream_set_cipher(php_crypto_stream_data *data,
 	}
 
 	return SUCCESS;
+}
+/* }}} */
+
+/* {{{ php_crypto_stream_set_cipher */
+static int php_crypto_stream_set_cipher(php_crypto_stream_data *data,
+		zval *pz_cipher)
+{
+	HashTable *cipher_options;
+	zval *pz_action, *pz_alg, *pz_mode, *pz_key_size;
+	EVP_CIPHER *cipher;
+	int result, enc = 1;
+
+	if (Z_TYPE_P(pz_cipher) != IS_ARRAY) {
+		php_crypto_error(PHP_CRYPTO_STREAM_ERROR_ARGS(CIPHER_CONTEXT_TYPE_INVALID));
+		return FAILURE;
+	}
+	cipher_options = Z_ARRVAL_P(pz_cipher);
+
+	pz_action = zend_hash_str_find(cipher_options, ZEND_STRL("action"));
+	if (!pz_action) {
+		php_crypto_error(PHP_CRYPTO_STREAM_ERROR_ARGS(CIPHER_ACTION_NOT_SUPPLIED));
+		return FAILURE;
+	}
+	if (Z_TYPE_P(pz_action) != IS_STRING ||
+			!(strncmp(Z_STRVAL_P(pz_action), "encrypt", sizeof("encrypt") - 1) == 0 ||
+			 (enc = strncmp(Z_STRVAL_P(pz_action),  "decrypt", sizeof("decrypt") - 1)) == 0)) {
+		php_crypto_error(PHP_CRYPTO_STREAM_ERROR_ARGS(CIPHER_ACTION_INVALID));
+		return FAILURE;
+	}
+
+	pz_alg = zend_hash_str_find(cipher_options, ZEND_STRL("algorithm"));
+	if (!pz_alg) {
+		php_crypto_error(PHP_CRYPTO_STREAM_ERROR_ARGS(CIPHER_ALGORITHM_NOT_SUPPLIED));
+		return FAILURE;
+	}
+	if (Z_TYPE_P(pz_alg) != IS_STRING) {
+		php_crypto_error(PHP_CRYPTO_STREAM_ERROR_ARGS(CIPHER_ALGORITHM_TYPE_INVALID));
+		return FAILURE;
+	}
+	pz_mode = zend_hash_str_find(cipher_options, ZEND_STRL("mode"));
+	pz_key_size = zend_hash_str_find(cipher_options, ZEND_STRL("key_size"));
+	cipher = php_crypto_get_cipher_algorithm_from_params(
+			Z_STRVAL_P(pz_alg), Z_STRLEN_P(pz_alg), pz_mode, pz_key_size);
+	if (!cipher) {
+		return FAILURE;
+	}
+
+	result = php_crypto_stream_init_cipher(data, cipher_options, cipher, enc);
+	/* the cipher context has got its own reference */
+	EVP_CIPHER_free(cipher);
+
+	return result;
 }
 /* }}} */
 

@@ -17,6 +17,11 @@ List of all features for the release
 - Changed KDF class to be a wrapper of the OpenSSL EVP_KDF API supporting all KDF
   algorithms (e.g. HKDF, scrypt, Argon2)
   - Removed PBKDF2 and PBKDF2Exception classes (see docs/kdf.md for migration)
+- Added support for ChaCha20, ChaCha20-Poly1305 and OCB mode (Cipher::MODE_OCB) in Cipher
+  and crypto.file stream
+- Added support for GCM-SIV mode (Cipher::MODE_GCM_SIV) in Cipher if OpenSSL 3.2+ is used
+- Added support for authenticated ciphers available only from OpenSSL providers (e.g. SM4-GCM)
+- Changed Cipher::hasMode to return true only for modes that are supported by Cipher
 - Added CryptoException::getOpenSSLErrors method returning OpenSSL errors that caused
   the exception as OpenSSLError objects
 - Changed all classes except exceptions to be final
@@ -36,6 +41,8 @@ List of all features for the release
 - Fixed misleading exception in Rand::writeFile if the file cannot be written
 - Fixed Base64::decode and Base64::decodeFinish ignoring incomplete data
 - Fixed memory leak in Base64::decode if the data are invalid
+- Fixed crash when using ciphers with unsupported mode (e.g. AES-WRAP) in Cipher and
+  crypto.file stream
 - Fixed Cipher::encryptFinish and Cipher::decryptFinish ignoring AAD if they are called
   without any update
 - Fixed Cipher::decryptFinish not verifying tag in CCM mode if it is called without any

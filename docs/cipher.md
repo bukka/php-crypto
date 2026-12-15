@@ -39,6 +39,26 @@ on replay attack if a message length is greater than a block length.
 
 The GCM (Golias Counter Mode) is an authenticated mode.
 
+#### `Cipher::MODE_GCM_SIV`
+
+The GCM-SIV (Synthetic Initialization Vector) is an authenticated mode
+defined in RFC 8452. In contrast with GCM, an accidental reuse of the nonce
+does not break the encryption - it only reveals that the same message was
+encrypted. It has got the following limitations:
+
+- it is available since OpenSSL 3.2 which can be checked using `Cipher::hasMode`
+- all data have to be passed by a single update so it is not suitable for
+continuous cipher update and it is not supported for streams
+- the tag length is always 16 bytes and the nonce (IV) length 12 bytes
+- empty data cannot be encrypted or decrypted (`CipherException` is thrown) in
+older OpenSSL versions (it was fixed in 3.4.6, 3.5.7, 3.6.3 and 4.0.1)
+
+#### `Cipher::MODE_OCB`
+
+The OCB (Offset Codebook Mode) is an authenticated mode defined in
+RFC 7253. The nonce is passed as an IV and it can have from 1 to 15 bytes
+(the default is 12 bytes).
+
 #### `Cipher::MODE_OFB`
 
 The OFB (Output FeedBack) mode makes a block cipher into
@@ -48,6 +68,25 @@ a synchronous stream cipher
 
 The XTS (XEX-based tweaked codebook mode with ciphertext stealing)
 mode is a mode designed for hard disk storage.
+
+#### Stream ciphers
+
+The stream ciphers like `ChaCha20` do not have any mode so the algorithm name
+is everything that is needed. The `ChaCha20-Poly1305` is authenticated and it is
+used in the same way as authenticated modes. Its nonce (IV) has always 12 bytes.
+
+```php
+$cipher = new \Crypto\Cipher('ChaCha20-Poly1305');
+$cipher->setAAD($aad);
+$cipher_text = $cipher->encrypt($plain_text, $key, $nonce);
+$tag = $cipher->getTag();
+```
+
+#### Unsupported modes
+
+The ciphers with other modes (e.g. key wrapping `AES128-WRAP`) are not supported
+and `CipherException` with code `CipherException::MODE_NOT_FOUND` is thrown when
+they are initialized.
 
 
 ### Static Methods
@@ -243,6 +282,7 @@ If it's not the case, then a `CipherException` is thrown.
 
 It can throw `CipherException` with code
 
+- `CipherException::MODE_NOT_FOUND` - the cipher mode is not supported
 - `CipherException::INIT_ALG_FAILED` - initialization of cipher algorithm
 failed
 - `CipherException::INIT_CTX_FAILED` - initialization of cipher context
@@ -254,7 +294,7 @@ C INT_MAX
 - `CipherException::KEY_LENGTH_INVALID` - the key length is invalid
 - `CipherException::IV_LENGTH_INVALID` - the IV length is invalid
 - `CipherException::TAG_VERIFY_FAILED` - tag verification failed
-(only for GCM or CCM mode)
+(only for authenticated modes)
 
 ##### *Return value*
 
@@ -274,7 +314,7 @@ _**Description**_: Finalizes a decryption
 This method decrypts an outstanding incomplete block if there is
 any such block in cipher context. It also closes the context so
 the update cannot be called again unless the object is again
-initialized. In addition it finishes the authentication for GCM mode.
+initialized. In addition it finishes the authentication for authenticated modes.
 
 If the operation fails (e.g. verification fails), then
 `CipherException` is thrown. The same exception with different code
@@ -293,7 +333,7 @@ It can throw `CipherException` with code
 - `CipherException::FINISH_DECRYPT_FORBIDDEN` - cipher has not been
 initialized for decryption
 - `CipherException::TAG_VERIFY_FAILED` - tag verification failed
-(only for GCM or CCM mode)
+(only for authenticated modes)
 
 ##### *Return value*
 
@@ -332,6 +372,7 @@ If it's not the case, then a `CipherException` is thrown.
 
 It can throw `CipherException` with code
 
+- `CipherException::MODE_NOT_FOUND` - the cipher mode is not supported
 - `CipherException::INIT_ALG_FAILED` - initialization of cipher
 algorithm failed
 - `CipherException::INIT_CTX_FAILED` - initialization of cipher
@@ -390,7 +431,7 @@ C INT_MAX
 - `CipherException::UPDATE_DECRYPT_FORBIDDEN` - cipher has not been
 initialized for decryption
 - `CipherException::TAG_VERIFY_FAILED` - tag verification failed
-(only for GCM or CCM mode)
+(only for authenticated modes)
 
 ##### *Return value*
 
@@ -434,6 +475,7 @@ If it's not the case, then a `CipherException` is thrown.
 
 It can throw `CipherException` with code
 
+- `CipherException::MODE_NOT_FOUND` - the cipher mode is not supported
 - `CipherException::INIT_ALG_FAILED` - initialization of cipher
 algorithm failed
 - `CipherException::INIT_CTX_FAILED` - initialization of cipher context
@@ -520,6 +562,7 @@ If it's not the case, then a `CipherException` is thrown.
 
 It can throw `CipherException` with code
 
+- `CipherException::MODE_NOT_FOUND` - the cipher mode is not supported
 - `CipherException::INIT_ALG_FAILED` - initialization of cipher
 algorithm failed
 - `CipherException::INIT_CTX_FAILED` - initialization of cipher
@@ -723,7 +766,7 @@ This method does not throw any exception.
 
 ##### *Return value*
 
-`int`: The cipher mode constant value.
+`int`: The cipher mode constant value. It is 0 for stream ciphers.
 
 ##### *Examples*
 
@@ -741,9 +784,8 @@ if ($mode === \Crypto\Cipher::MODE_CTR) {
 _**Description**_: Returns an authentication tag.
 
 This method returns a message authentication tag. It can be used
-only for modes that supports that (GCM and CCM) and only after
-encryption is finished. In any other case, `CipherException`
-is thrown.
+only for authenticated modes and only after encryption is finished.
+In any other case, `CipherException` is thrown.
 
 The returned tag length can be set by `Cipher::setTagLength` before
 encryption. If it's not set, then the defualt length is 16.
@@ -779,7 +821,7 @@ $tag = $cipher->getTag();
 _**Description**_: Sets an additional application data.
 
 This method sets an additional application data (AAD). It can be used
-only for authenticated modes (GCM and CCM) and only before encryption
+only for authenticated modes and only before encryption
 or decryption is updated (any data are encrypted or decrypted). In any
 other case, a `CipherException` is thrown.
 
@@ -823,12 +865,12 @@ $plain_text = $cipher->decrypt($cipher_text, $key, $iv);
 _**Description**_: Sets a message authentication tag.
 
 This method sets a message authentication tag. It can be used
-only for authenticated modes (GCM and CCM) and only before
+only for authenticated modes and only before
 decryption is updated (any data are decrypted). In any other
 case, a `CipherException` is thrown.
 
-The tag length has to be between 4 and 16 bytes, otherwise
-a `CipherException` is thrown.
+The tag length has to be between 4 and 16 bytes (always 16 bytes for
+GCM-SIV mode), otherwise a `CipherException` is thrown.
 
 ##### *Parameters*
 
@@ -846,6 +888,8 @@ decryption
 4 bytes
 - `CipherException::TAG_LENGTH_HIGH` - if tag length is more than
 16 bytes
+- `CipherException::TAG_LENGTH_FIXED` - if tag length is not 16 bytes
+and the mode does not support any other length
 
 ##### *Return value*
 
@@ -865,17 +909,17 @@ _**Description**_: Sets a message authentication tag length.
 
 This method sets a length for an authentication tag that is
 later returned using `Cipher::getTag`. It can be used
-only for authenticated modes (GCM and CCM) and only before
+only for authenticated modes and only before
 encryption is updated (any data are encrypted). In any other
 case, a `CipherException` is thrown.
 
-The tag length has to be between 4 and 16 bytes, otherwise
-a `CipherException` is thrown.
+The tag length has to be between 4 and 16 bytes (always 16 bytes for
+GCM-SIV mode), otherwise a `CipherException` is thrown.
 
 The method is useful only if there is a requirement of
 different tag length than the default which is 16 bytes. The tag
-is just trimmed for GCM mode. However it's a completely different
-tag if it's used with CCM mode.
+is just trimmed for GCM mode and ChaCha20-Poly1305. However it's
+a completely different tag if it's used with CCM or OCB mode.
 
 ##### *Parameters*
 
@@ -893,6 +937,8 @@ encryption
 4 bytes
 - `CipherException::TAG_LENGTH_HIGH` - if tag length is more than
 16 bytes
+- `CipherException::TAG_LENGTH_FIXED` - if tag length is not 16 bytes
+and the mode does not support any other length
 
 ##### *Return value*
 

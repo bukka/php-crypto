@@ -79,6 +79,8 @@ final class Cipher {
     const MODE_CTR = 5;
     const MODE_GCM = 6;
     const MODE_CCM = 7;
+    const MODE_OCB = 65539;
+    const MODE_GCM_SIV = 65541;
     const MODE_XTS = 65537;
     
     /**
@@ -97,7 +99,7 @@ final class Cipher {
     public static function hasAlgorithm($algorithm) {}
     
     /**
-     * Finds out whether the cipher mode is defined in the used OpenSSL library
+     * Finds out whether the cipher mode is supported by the used OpenSSL library
      * @param int $mode
      * @return bool
      */
@@ -391,6 +393,11 @@ class CipherException extends CryptoException {
      * Input data length can't exceed max integer length
      */
     const INPUT_DATA_LENGTH_HIGH = 30;
+    
+    /**
+     * Tag length for %s cipher mode has to be 128 bits (16 characters)
+     */
+    const TAG_LENGTH_FIXED = 31;
     
 }
 

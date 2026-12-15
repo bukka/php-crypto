@@ -40,6 +40,8 @@ class Apidoc {
 					array( 'name' => 'MODE_CTR', 'value' => 0x5 ),
 					array( 'name' => 'MODE_GCM', 'value' => 0x6 ),
 					array( 'name' => 'MODE_CCM', 'value' => 0x7 ),
+					array( 'name' => 'MODE_OCB', 'value' => 0x10003 ),
+					array( 'name' => 'MODE_GCM_SIV', 'value' => 0x10005 ),
 					array( 'name' => 'MODE_XTS', 'value' => 0x10001 ),
 				),
 			),

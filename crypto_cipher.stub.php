@@ -52,6 +52,16 @@ final class Cipher
     const MODE_CCM = UNKNOWN;
     /**
      * @var int
+     * @cvalue EVP_CIPH_OCB_MODE
+     */
+    const MODE_OCB = UNKNOWN;
+    /**
+     * @var int
+     * @cvalue EVP_CIPH_GCM_SIV_MODE
+     */
+    const MODE_GCM_SIV = UNKNOWN;
+    /**
+     * @var int
      * @cvalue EVP_CIPH_XTS_MODE
      */
     const MODE_XTS = UNKNOWN;
