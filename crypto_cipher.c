@@ -282,6 +282,7 @@ PHP_MINIT_FUNCTION(crypto_cipher)
 
 	/* Cipher class */
 	php_crypto_cipher_ce = register_class_Crypto_Cipher();
+	PHP_CRYPTO_CLASS_NOT_SERIALIZABLE(php_crypto_cipher_ce);
 	php_crypto_cipher_ce->create_object = php_crypto_cipher_object_create;
 	memcpy(&php_crypto_cipher_object_handlers, zend_get_std_object_handlers(), sizeof(zend_object_handlers));
 	php_crypto_cipher_object_handlers.offset = offsetof(php_crypto_cipher_object, std);

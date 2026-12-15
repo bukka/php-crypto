@@ -16,6 +16,7 @@ class MACException extends HashException
 {
 }
 
+/** @not-serializable */
 class Hash
 {
     /** @var string|null */

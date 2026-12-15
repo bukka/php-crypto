@@ -1,5 +1,5 @@
 /* This is a generated file, edit crypto_hash.stub.php instead.
- * Stub hash: b16ab901fbe93a400cc87b908eeb2ac8c79bb7b3 */
+ * Stub hash: 375f07ab5d5935ac7841a2953afff9671f91d1b0 */
 
 ZEND_BEGIN_ARG_INFO_EX(arginfo_class_Crypto_Hash_getAlgorithms, 0, 0, 0)
 	ZEND_ARG_INFO(0, aliases)

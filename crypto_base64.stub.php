@@ -12,6 +12,7 @@ class Base64Exception extends CryptoException
 {
 }
 
+/** @not-serializable */
 class Base64
 {
     /** @return string|null */

@@ -12,6 +12,7 @@ class CipherException extends CryptoException
 {
 }
 
+/** @not-serializable */
 class Cipher
 {
     /**

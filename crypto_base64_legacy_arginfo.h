@@ -1,5 +1,5 @@
 /* This is a generated file, edit crypto_base64.stub.php instead.
- * Stub hash: e0aef4e598888bc65b814266d81c8a70f3ad695b */
+ * Stub hash: f165ad8e15313cb8a6311be7838c8ecd5b63fc74 */
 
 ZEND_BEGIN_ARG_INFO_EX(arginfo_class_Crypto_Base64_encode, 0, 0, 1)
 	ZEND_ARG_INFO(0, data)

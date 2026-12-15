@@ -114,6 +114,7 @@ PHP_MINIT_FUNCTION(crypto_base64)
 {
 	/* Base64 class */
 	php_crypto_base64_ce = register_class_Crypto_Base64();
+	PHP_CRYPTO_CLASS_NOT_SERIALIZABLE(php_crypto_base64_ce);
 	php_crypto_base64_ce->create_object = php_crypto_base64_object_create;
 	memcpy(&php_crypto_base64_object_handlers, zend_get_std_object_handlers(), sizeof(zend_object_handlers));
 	php_crypto_base64_object_handlers.offset = offsetof(php_crypto_base64_object, std);

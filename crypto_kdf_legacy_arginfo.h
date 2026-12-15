@@ -1,5 +1,5 @@
 /* This is a generated file, edit crypto_kdf.stub.php instead.
- * Stub hash: d2d1749fbb3fadd54d1eb070d0437e9e754eaf35 */
+ * Stub hash: 2b8c731e3d2ee9c9d5dd2bebedcef3814313a9e4 */
 
 ZEND_BEGIN_ARG_INFO_EX(arginfo_class_Crypto_KDF___construct, 0, 0, 1)
 	ZEND_ARG_INFO(0, length)

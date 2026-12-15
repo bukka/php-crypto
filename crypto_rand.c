@@ -56,6 +56,7 @@ PHP_MINIT_FUNCTION(crypto_rand)
 {
 	/* Rand class */
 	php_crypto_rand_ce = register_class_Crypto_Rand();
+	PHP_CRYPTO_CLASS_NOT_SERIALIZABLE(php_crypto_rand_ce);
 
 	/* RandException class */
 	PHP_CRYPTO_EXCEPTION_CE(Rand) = register_class_Crypto_RandException(PHP_CRYPTO_EXCEPTION_CE(Crypto));

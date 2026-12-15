@@ -1,5 +1,5 @@
 /* This is a generated file, edit crypto_cipher.stub.php instead.
- * Stub hash: e761553180455c8c6068eb9f226dcf042e2c3def */
+ * Stub hash: 484e71299f49a17f7de9c7d6a796f7fe8315f282 */
 
 ZEND_BEGIN_ARG_INFO_EX(arginfo_class_Crypto_Cipher_getAlgorithms, 0, 0, 0)
 	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, aliases, _IS_BOOL, 0, "false")
@@ -144,9 +144,14 @@ static zend_class_entry *register_class_Crypto_Cipher(void)
 
 	INIT_NS_CLASS_ENTRY(ce, "Crypto", "Cipher", class_Crypto_Cipher_methods);
 #if (PHP_VERSION_ID >= 80400)
-	class_entry = zend_register_internal_class_with_flags(&ce, NULL, 0);
+	class_entry = zend_register_internal_class_with_flags(&ce, NULL, ZEND_ACC_NOT_SERIALIZABLE);
 #else
 	class_entry = zend_register_internal_class_ex(&ce, NULL);
+#if (PHP_VERSION_ID >= 80100)
+	class_entry->ce_flags |= ZEND_ACC_NOT_SERIALIZABLE;
+#elif (PHP_VERSION_ID >= 80000)
+	class_entry->ce_flags |= 0;
+#endif
 #endif
 
 	zval const_MODE_ECB_value;

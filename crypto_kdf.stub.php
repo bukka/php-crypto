@@ -16,6 +16,7 @@ class PBKDF2Exception extends KDFException
 {
 }
 
+/** @not-serializable */
 abstract class KDF
 {
     public function __construct(int $length, string $salt = UNKNOWN) {}

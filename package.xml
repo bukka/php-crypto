@@ -181,6 +181,7 @@
     <file role="test" name="Rand_loadFile_basic.phpt"/>
     <file role="test" name="Rand_seed_basic.phpt"/>
     <file role="test" name="Rand_writeFile_basic.phpt"/>
+    <file role="test" name="serialize.phpt"/>
     <file role="test" name="stream_error_action_restore.phpt"/>
     <file role="test" name="stream_file_plain_include.phpt"/>
     <file role="test" name="stream_file_plain_open.phpt"/>

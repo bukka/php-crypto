@@ -12,6 +12,7 @@ class RandException extends CryptoException
 {
 }
 
+/** @not-serializable */
 class Rand
 {
     /**

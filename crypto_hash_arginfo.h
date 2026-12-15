@@ -1,5 +1,5 @@
 /* This is a generated file, edit crypto_hash.stub.php instead.
- * Stub hash: b16ab901fbe93a400cc87b908eeb2ac8c79bb7b3 */
+ * Stub hash: 375f07ab5d5935ac7841a2953afff9671f91d1b0 */
 
 ZEND_BEGIN_ARG_INFO_EX(arginfo_class_Crypto_Hash_getAlgorithms, 0, 0, 0)
 	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, aliases, _IS_BOOL, 0, "false")
@@ -102,9 +102,14 @@ static zend_class_entry *register_class_Crypto_Hash(void)
 
 	INIT_NS_CLASS_ENTRY(ce, "Crypto", "Hash", class_Crypto_Hash_methods);
 #if (PHP_VERSION_ID >= 80400)
-	class_entry = zend_register_internal_class_with_flags(&ce, NULL, 0);
+	class_entry = zend_register_internal_class_with_flags(&ce, NULL, ZEND_ACC_NOT_SERIALIZABLE);
 #else
 	class_entry = zend_register_internal_class_ex(&ce, NULL);
+#if (PHP_VERSION_ID >= 80100)
+	class_entry->ce_flags |= ZEND_ACC_NOT_SERIALIZABLE;
+#elif (PHP_VERSION_ID >= 80000)
+	class_entry->ce_flags |= 0;
+#endif
 #endif
 
 	zval property_algorithm_default_value;

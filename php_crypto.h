@@ -56,6 +56,18 @@ extern zend_module_entry crypto_module_entry;
 
 /* PHP VERSIONS COMPATIBILITY */
 
+/* The flag from stub is used since PHP 8.1. The handlers are inherited so it needs
+ * to be used before registering of the child classes. */
+#if PHP_VERSION_ID < 80100
+#include "zend_interfaces.h"
+#define PHP_CRYPTO_CLASS_NOT_SERIALIZABLE(_ce) do { \
+		(_ce)->serialize = zend_class_serialize_deny; \
+		(_ce)->unserialize = zend_class_unserialize_deny; \
+	} while (0)
+#else
+#define PHP_CRYPTO_CLASS_NOT_SERIALIZABLE(_ce)
+#endif
+
 #if PHP_VERSION_ID < 80200
 #include "ext/standard/php_string.h"
 #define php_crypto_str_toupper php_strtoupper
