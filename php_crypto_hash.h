@@ -36,7 +36,7 @@ typedef enum {
 	PHP_CRYPTO_HASH_STATUS_HASH
 } php_crypto_hash_status;
 
-PHPC_OBJ_STRUCT_BEGIN(crypto_hash)
+typedef struct {
 	php_crypto_hash_type type;
 	php_crypto_hash_status status;
 	union {
@@ -50,7 +50,15 @@ PHPC_OBJ_STRUCT_BEGIN(crypto_hash)
 	} ctx;
 	char *key;
 	int key_len;
-PHPC_OBJ_STRUCT_END()
+	zend_object std;
+} php_crypto_hash_object;
+
+static inline php_crypto_hash_object *php_crypto_hash_from_obj(zend_object *obj)
+{
+	return (php_crypto_hash_object *) ((char *) obj - offsetof(php_crypto_hash_object, std));
+}
+
+#define Z_CRYPTO_HASH_P(zv) php_crypto_hash_from_obj(Z_OBJ_P(zv))
 
 /* Hash or MAC object accessors */
 #define PHP_CRYPTO_CMAC_CTX(pobj) (pobj)->ctx.cmac

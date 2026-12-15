@@ -36,6 +36,7 @@ extern zend_module_entry crypto_module_entry;
 #endif
 
 #include <stdbool.h>
+#include <stddef.h>
 #include "php.h"
 
 #if PHP_VERSION_ID < 70400
@@ -102,6 +103,17 @@ extern zend_module_entry crypto_module_entry;
 #define php_crypto_str_toupper zend_str_toupper
 #endif
 
+/* Object handlers and property functions accept zend_object instead of zval since PHP 8.0 */
+#if PHP_VERSION_ID < 80000
+typedef zval php_crypto_handler_object;
+#define PHP_CRYPTO_HANDLER_OBJ(handler_object) Z_OBJ_P(handler_object)
+#define PHP_CRYPTO_OBJ_FOR_PROP(zv) (zv)
+#else
+typedef zend_object php_crypto_handler_object;
+#define PHP_CRYPTO_HANDLER_OBJ(handler_object) (handler_object)
+#define PHP_CRYPTO_OBJ_FOR_PROP(zv) Z_OBJ_P(zv)
+#endif
+
 
 /* NUMERIC CONVERSIONS */
 PHP_CRYPTO_API int php_crypto_str_size_to_int(
@@ -157,7 +169,7 @@ PHP_CRYPTO_API void php_crypto_error(
 
 #define PHP_CRYPTO_EXCEPTION_REGISTER_CE(ce, ename, epname_ce) \
 	INIT_CLASS_ENTRY(ce, PHP_CRYPTO_CLASS_NAME(ename ## Exception), NULL); \
-	PHP_CRYPTO_EXCEPTION_CE(ename) = PHPC_CLASS_REGISTER_EX(ce, epname_ce, NULL)
+	PHP_CRYPTO_EXCEPTION_CE(ename) = zend_register_internal_class_ex(&ce, epname_ce)
 
 #define PHP_CRYPTO_EXCEPTION_REGISTER_EX(ce, ename, epname) \
 	PHP_CRYPTO_EXCEPTION_REGISTER_CE(ce, ename, PHP_CRYPTO_EXCEPTION_CE(epname))

@@ -105,7 +105,7 @@ PHP_MINIT_FUNCTION(crypto_rand)
 	/* Rand class */
 	INIT_CLASS_ENTRY(ce, PHP_CRYPTO_CLASS_NAME(Rand),
 			php_crypto_rand_object_methods);
-	php_crypto_rand_ce = PHPC_CLASS_REGISTER(ce);
+	php_crypto_rand_ce = zend_register_internal_class(&ce);
 
 	/* RandException class */
 	PHP_CRYPTO_EXCEPTION_REGISTER(ce, Rand);

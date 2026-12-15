@@ -25,7 +25,7 @@ typedef enum {
 	PHP_CRYPTO_KDF_TYPE_PBKDF2
 } php_crypto_kdf_type;
 
-PHPC_OBJ_STRUCT_BEGIN(crypto_kdf)
+typedef struct {
 	php_crypto_kdf_type type;
 	union {
 		struct {
@@ -36,7 +36,15 @@ PHPC_OBJ_STRUCT_BEGIN(crypto_kdf)
 	char *salt;
 	int salt_len;
 	int key_len;
-PHPC_OBJ_STRUCT_END()
+	zend_object std;
+} php_crypto_kdf_object;
+
+static inline php_crypto_kdf_object *php_crypto_kdf_from_obj(zend_object *obj)
+{
+	return (php_crypto_kdf_object *) ((char *) obj - offsetof(php_crypto_kdf_object, std));
+}
+
+#define Z_CRYPTO_KDF_P(zv) php_crypto_kdf_from_obj(Z_OBJ_P(zv))
 
 
 #define PHP_CRYPTO_PBKDF2_CTX_MD(pobj) (pobj)->ctx.pbkdf2.md

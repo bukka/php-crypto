@@ -163,70 +163,65 @@ PHP_CRYPTO_API zend_class_entry *php_crypto_kdf_ce;
 PHP_CRYPTO_API zend_class_entry *php_crypto_pbkdf2_ce;
 
 /* object handler */
-PHPC_OBJ_DEFINE_HANDLER_VAR(crypto_kdf);
+static zend_object_handlers php_crypto_kdf_object_handlers;
 
-/* {{{ crypto_kdf free object handler */
-PHPC_OBJ_HANDLER_FREE(crypto_kdf)
+/* {{{ php_crypto_kdf_object_free */
+static void php_crypto_kdf_object_free(zend_object *object)
 {
-	PHPC_OBJ_HANDLER_FREE_INIT(crypto_kdf);
+	php_crypto_kdf_object *intern = php_crypto_kdf_from_obj(object);
 
-	if (PHPC_THIS->salt) {
-		efree(PHPC_THIS->salt);
+	if (intern->salt) {
+		efree(intern->salt);
 	}
 
-	PHPC_OBJ_HANDLER_FREE_DESTROY();
+	zend_object_std_dtor(&intern->std);
 }
 /* }}} */
 
-/* {{{ crypto_kdf create_ex object helper */
-PHPC_OBJ_HANDLER_CREATE_EX(crypto_kdf)
+/* {{{ php_crypto_kdf_object_create */
+static zend_object *php_crypto_kdf_object_create(zend_class_entry *class_type)
 {
-	PHPC_OBJ_HANDLER_CREATE_EX_INIT(crypto_kdf);
+	php_crypto_kdf_object *intern = zend_object_alloc(sizeof(*intern), class_type);
 
-	if (PHPC_CLASS_TYPE == php_crypto_pbkdf2_ce) {
-		PHPC_THIS->type = PHP_CRYPTO_KDF_TYPE_PBKDF2;
-		PHP_CRYPTO_PBKDF2_CTX_MD(PHPC_THIS) = NULL;
-		PHP_CRYPTO_PBKDF2_CTX_ITER(PHPC_THIS) = PHP_CRYPTO_PBKDF2_ITER_DEFAULT;
+	zend_object_std_init(&intern->std, class_type);
+	object_properties_init(&intern->std, class_type);
+	intern->std.handlers = &php_crypto_kdf_object_handlers;
+
+	if (class_type == php_crypto_pbkdf2_ce) {
+		intern->type = PHP_CRYPTO_KDF_TYPE_PBKDF2;
+		PHP_CRYPTO_PBKDF2_CTX_ITER(intern) = PHP_CRYPTO_PBKDF2_ITER_DEFAULT;
+	} else {
+		intern->type = PHP_CRYPTO_KDF_TYPE_NONE;
 	}
-	else {
-		PHPC_THIS->type = PHP_CRYPTO_KDF_TYPE_NONE;
-	}
 
-	PHPC_THIS->key_len = 0;
-	PHPC_THIS->salt = NULL;
-	PHPC_THIS->salt_len = 0;
-
-	PHPC_OBJ_HANDLER_CREATE_EX_RETURN(crypto_kdf);
+	return &intern->std;
 }
 /* }}} */
 
-/* {{{ crypto_kdf create object handler */
-PHPC_OBJ_HANDLER_CREATE(crypto_kdf)
+/* {{{ php_crypto_kdf_object_clone */
+static zend_object *php_crypto_kdf_object_clone(php_crypto_handler_object *handler_object)
 {
-	PHPC_OBJ_HANDLER_CREATE_RETURN(crypto_kdf);
-}
-/* }}} */
+	zend_object *old_object = PHP_CRYPTO_HANDLER_OBJ(handler_object);
+	zend_object *new_object = php_crypto_kdf_object_create(old_object->ce);
+	php_crypto_kdf_object *old_intern = php_crypto_kdf_from_obj(old_object);
+	php_crypto_kdf_object *new_intern = php_crypto_kdf_from_obj(new_object);
 
-/* {{{ crypto_kdf clone object handler */
-PHPC_OBJ_HANDLER_CLONE(crypto_kdf)
-{
-	bool copy_success;
-	PHPC_OBJ_HANDLER_CLONE_INIT(crypto_kdf);
+	zend_objects_clone_members(new_object, old_object);
 
-	PHPC_THAT->type = PHPC_THIS->type;
-	PHPC_THAT->key_len = PHPC_THIS->key_len;
-	if (PHPC_THIS->salt) {
-		PHPC_THAT->salt = emalloc(PHPC_THIS->salt_len + 1);
-		memcpy(PHPC_THAT->salt, PHPC_THIS->salt, PHPC_THIS->salt_len + 1);
-		PHPC_THAT->salt_len = PHPC_THIS->salt_len;
+	new_intern->type = old_intern->type;
+	new_intern->key_len = old_intern->key_len;
+	if (old_intern->salt) {
+		new_intern->salt = emalloc(old_intern->salt_len + 1);
+		memcpy(new_intern->salt, old_intern->salt, old_intern->salt_len + 1);
+		new_intern->salt_len = old_intern->salt_len;
 	}
 
-	if (PHPC_THAT->type == PHP_CRYPTO_KDF_TYPE_PBKDF2) {
-		PHP_CRYPTO_PBKDF2_CTX_MD(PHPC_THAT) = PHP_CRYPTO_PBKDF2_CTX_MD(PHPC_THIS);
-		PHP_CRYPTO_PBKDF2_CTX_ITER(PHPC_THAT) = PHP_CRYPTO_PBKDF2_CTX_ITER(PHPC_THIS);
+	if (new_intern->type == PHP_CRYPTO_KDF_TYPE_PBKDF2) {
+		PHP_CRYPTO_PBKDF2_CTX_MD(new_intern) = PHP_CRYPTO_PBKDF2_CTX_MD(old_intern);
+		PHP_CRYPTO_PBKDF2_CTX_ITER(new_intern) = PHP_CRYPTO_PBKDF2_CTX_ITER(old_intern);
 	}
 
-	PHPC_OBJ_HANDLER_CLONE_RETURN();
+	return new_object;
 }
 /* }}} */
 
@@ -237,12 +232,12 @@ PHP_MINIT_FUNCTION(crypto_kdf)
 
 	/* Hash class */
 	INIT_CLASS_ENTRY(ce, PHP_CRYPTO_CLASS_NAME(KDF), php_crypto_kdf_object_methods);
-	PHPC_CLASS_SET_HANDLER_CREATE(ce, crypto_kdf);
-	php_crypto_kdf_ce = PHPC_CLASS_REGISTER(ce);
-	PHPC_OBJ_INIT_HANDLERS(crypto_kdf);
-	PHPC_OBJ_SET_HANDLER_OFFSET(crypto_kdf);
-	PHPC_OBJ_SET_HANDLER_FREE(crypto_kdf);
-	PHPC_OBJ_SET_HANDLER_CLONE(crypto_kdf);
+	ce.create_object = php_crypto_kdf_object_create;
+	php_crypto_kdf_ce = zend_register_internal_class(&ce);
+	memcpy(&php_crypto_kdf_object_handlers, zend_get_std_object_handlers(), sizeof(zend_object_handlers));
+	php_crypto_kdf_object_handlers.offset = offsetof(php_crypto_kdf_object, std);
+	php_crypto_kdf_object_handlers.free_obj = php_crypto_kdf_object_free;
+	php_crypto_kdf_object_handlers.clone_obj = php_crypto_kdf_object_clone;
 	php_crypto_kdf_ce->ce_flags |= ZEND_ACC_EXPLICIT_ABSTRACT_CLASS;
 
 	/* HashException registration */
@@ -251,7 +246,7 @@ PHP_MINIT_FUNCTION(crypto_kdf)
 
 	/* PBKDF2 class */
 	INIT_CLASS_ENTRY(ce, PHP_CRYPTO_CLASS_NAME(PBKDF2), php_crypto_pbkdf2_object_methods);
-	php_crypto_pbkdf2_ce = PHPC_CLASS_REGISTER_EX(ce, php_crypto_kdf_ce, NULL);
+	php_crypto_pbkdf2_ce = zend_register_internal_class_ex(&ce, php_crypto_kdf_ce);
 
 	/* PBKDF2 Exception registration */
 	PHP_CRYPTO_EXCEPTION_REGISTER_EX(ce, PBKDF2, KDF);
@@ -264,7 +259,7 @@ PHP_MINIT_FUNCTION(crypto_kdf)
 /* KDF methods */
 
 /* {{{ php_crypto_kdf_set_key_len */
-static int php_crypto_kdf_set_key_len(PHPC_THIS_DECLARE(crypto_kdf),
+static int php_crypto_kdf_set_key_len(php_crypto_kdf_object *intern,
 		phpc_long_t key_len)
 {
 	int key_len_int;
@@ -278,14 +273,14 @@ static int php_crypto_kdf_set_key_len(PHPC_THIS_DECLARE(crypto_kdf),
 		return FAILURE;
 	}
 
-	PHPC_THIS->key_len = key_len_int;
+	intern->key_len = key_len_int;
 
 	return SUCCESS;
 }
 /* }}} */
 
 /* {{{ php_crypto_kdf_set_salt */
-static int php_crypto_kdf_set_salt(PHPC_THIS_DECLARE(crypto_kdf),
+static int php_crypto_kdf_set_salt(php_crypto_kdf_object *intern,
 		char *salt, phpc_str_size_t salt_len)
 {
 	int salt_len_int;
@@ -295,15 +290,15 @@ static int php_crypto_kdf_set_salt(PHPC_THIS_DECLARE(crypto_kdf),
 		return FAILURE;
 	}
 
-	if (PHPC_THIS->salt == NULL) {
-		PHPC_THIS->salt = emalloc(salt_len + 1);
-	} else if (PHPC_THIS->salt_len != salt_len) {
-		PHPC_THIS->salt = erealloc(PHPC_THIS->salt, salt_len + 1);
+	if (intern->salt == NULL) {
+		intern->salt = emalloc(salt_len + 1);
+	} else if (intern->salt_len != salt_len) {
+		intern->salt = erealloc(intern->salt, salt_len + 1);
 	}
 
-	memcpy(PHPC_THIS->salt, salt, salt_len);
-	PHPC_THIS->salt[salt_len] = '\0';
-	PHPC_THIS->salt_len = salt_len_int;
+	memcpy(intern->salt, salt, salt_len);
+	intern->salt[salt_len] = '\0';
+	intern->salt_len = salt_len_int;
 
 	return SUCCESS;
 }
@@ -314,7 +309,7 @@ static int php_crypto_kdf_set_salt(PHPC_THIS_DECLARE(crypto_kdf),
 	KDF constructor */
 PHP_CRYPTO_METHOD(KDF, __construct)
 {
-	PHPC_THIS_DECLARE(crypto_kdf);
+	php_crypto_kdf_object *intern;
 	char *salt = NULL;
 	phpc_str_size_t salt_len;
 	phpc_long_t key_len;
@@ -323,11 +318,11 @@ PHP_CRYPTO_METHOD(KDF, __construct)
 			&key_len, &salt, &salt_len) == FAILURE) {
 		return;
 	}
-	PHPC_THIS_FETCH(crypto_kdf);
+	intern = Z_CRYPTO_KDF_P(ZEND_THIS);
 
-	php_crypto_kdf_set_key_len(PHPC_THIS, key_len);
+	php_crypto_kdf_set_key_len(intern, key_len);
 	if (salt != NULL) {
-		php_crypto_kdf_set_salt(PHPC_THIS, salt, salt_len);
+		php_crypto_kdf_set_salt(intern, salt, salt_len);
 	}
 }
 /* }}} */
@@ -336,14 +331,14 @@ PHP_CRYPTO_METHOD(KDF, __construct)
 	Get key length */
 PHP_CRYPTO_METHOD(KDF, getLength)
 {
-	PHPC_THIS_DECLARE(crypto_kdf);
+	php_crypto_kdf_object *intern;
 
 	if (zend_parse_parameters_none()) {
 		return;
 	}
-	PHPC_THIS_FETCH(crypto_kdf);
+	intern = Z_CRYPTO_KDF_P(ZEND_THIS);
 
-	RETURN_LONG(PHPC_THIS->key_len);
+	RETURN_LONG(intern->key_len);
 }
 /* }}} */
 
@@ -351,15 +346,15 @@ PHP_CRYPTO_METHOD(KDF, getLength)
 	Set key length */
 PHP_CRYPTO_METHOD(KDF, setLength)
 {
-	PHPC_THIS_DECLARE(crypto_kdf);
+	php_crypto_kdf_object *intern;
 	phpc_long_t key_len;
 
 	if (zend_parse_parameters(ZEND_NUM_ARGS(), "l", &key_len) == FAILURE) {
 		return;
 	}
-	PHPC_THIS_FETCH(crypto_kdf);
+	intern = Z_CRYPTO_KDF_P(ZEND_THIS);
 
-	RETURN_BOOL(php_crypto_kdf_set_key_len(PHPC_THIS, key_len) == SUCCESS);
+	RETURN_BOOL(php_crypto_kdf_set_key_len(intern, key_len) == SUCCESS);
 }
 /* }}} */
 
@@ -367,18 +362,18 @@ PHP_CRYPTO_METHOD(KDF, setLength)
 	Get salt */
 PHP_CRYPTO_METHOD(KDF, getSalt)
 {
-	PHPC_THIS_DECLARE(crypto_kdf);
+	php_crypto_kdf_object *intern;
 
 	if (zend_parse_parameters_none()) {
 		return;
 	}
-	PHPC_THIS_FETCH(crypto_kdf);
+	intern = Z_CRYPTO_KDF_P(ZEND_THIS);
 
-	if (PHPC_THIS->salt == NULL) {
+	if (intern->salt == NULL) {
 		RETURN_NULL();
 	}
 
-	PHPC_CSTRL_RETURN(PHPC_THIS->salt, PHPC_THIS->salt_len);
+	PHPC_CSTRL_RETURN(intern->salt, intern->salt_len);
 }
 /* }}} */
 
@@ -386,7 +381,7 @@ PHP_CRYPTO_METHOD(KDF, getSalt)
 	Set salt */
 PHP_CRYPTO_METHOD(KDF, setSalt)
 {
-	PHPC_THIS_DECLARE(crypto_kdf);
+	php_crypto_kdf_object *intern;
 	char *salt = NULL;
 	phpc_str_size_t salt_len;
 
@@ -394,16 +389,16 @@ PHP_CRYPTO_METHOD(KDF, setSalt)
 			&salt, &salt_len) == FAILURE) {
 		return;
 	}
-	PHPC_THIS_FETCH(crypto_kdf);
+	intern = Z_CRYPTO_KDF_P(ZEND_THIS);
 
-	RETURN_BOOL(php_crypto_kdf_set_salt(PHPC_THIS, salt, salt_len) == SUCCESS);
+	RETURN_BOOL(php_crypto_kdf_set_salt(intern, salt, salt_len) == SUCCESS);
 }
 /* }}} */
 
 /* PBKDF2 methods */
 
 /* {{{ php_crypto_pbkdf2_set_hash_algorithm */
-static int php_crypto_pbkdf2_set_hash_algorithm(PHPC_THIS_DECLARE(crypto_kdf),
+static int php_crypto_pbkdf2_set_hash_algorithm(php_crypto_kdf_object *intern,
 		char *hash_alg)
 {
 	const EVP_MD *digest = EVP_get_digestbyname(hash_alg);
@@ -412,14 +407,14 @@ static int php_crypto_pbkdf2_set_hash_algorithm(PHPC_THIS_DECLARE(crypto_kdf),
 		php_crypto_error_ex(PHP_CRYPTO_ERROR_ARGS(PBKDF2, HASH_ALGORITHM_NOT_FOUND), hash_alg);
 		return FAILURE;
 	}
-	PHP_CRYPTO_PBKDF2_CTX_MD(PHPC_THIS) = digest;
+	PHP_CRYPTO_PBKDF2_CTX_MD(intern) = digest;
 
 	return SUCCESS;
 }
 /* }}} */
 
 /* {{{ php_crypto_pbkdf2_set_iterations */
-static int php_crypto_pbkdf2_set_iterations(PHPC_THIS_DECLARE(crypto_kdf),
+static int php_crypto_pbkdf2_set_iterations(php_crypto_kdf_object *intern,
 		 phpc_long_t iterations)
 {
 	int iterations_int;
@@ -428,7 +423,7 @@ static int php_crypto_pbkdf2_set_iterations(PHPC_THIS_DECLARE(crypto_kdf),
 		php_crypto_error(PHP_CRYPTO_ERROR_ARGS(PBKDF2, ITERATIONS_HIGH));
 		return FAILURE;
 	}
-	PHP_CRYPTO_PBKDF2_CTX_ITER(PHPC_THIS) = iterations_int;
+	PHP_CRYPTO_PBKDF2_CTX_ITER(intern) = iterations_int;
 
 	return SUCCESS;
 }
@@ -439,7 +434,7 @@ static int php_crypto_pbkdf2_set_iterations(PHPC_THIS_DECLARE(crypto_kdf),
 	KDF constructor */
 PHP_CRYPTO_METHOD(PBKDF2, __construct)
 {
-	PHPC_THIS_DECLARE(crypto_kdf);
+	php_crypto_kdf_object *intern;
 	char *hash_alg, *salt = NULL;
 	phpc_str_size_t hash_alg_len, salt_len;
 	phpc_long_t key_len, iterations = PHP_CRYPTO_PBKDF2_ITER_DEFAULT;
@@ -448,14 +443,14 @@ PHP_CRYPTO_METHOD(PBKDF2, __construct)
 			&hash_alg, &hash_alg_len, &key_len, &salt, &salt_len, &iterations) == FAILURE) {
 		return;
 	}
-	PHPC_THIS_FETCH(crypto_kdf);
+	intern = Z_CRYPTO_KDF_P(ZEND_THIS);
 
-	php_crypto_pbkdf2_set_hash_algorithm(PHPC_THIS, hash_alg);
-	php_crypto_kdf_set_key_len(PHPC_THIS, key_len);
+	php_crypto_pbkdf2_set_hash_algorithm(intern, hash_alg);
+	php_crypto_kdf_set_key_len(intern, key_len);
 	if (salt != NULL) {
-		php_crypto_kdf_set_salt(PHPC_THIS, salt, salt_len);
+		php_crypto_kdf_set_salt(intern, salt, salt_len);
 	}
-	php_crypto_pbkdf2_set_iterations(PHPC_THIS, iterations);
+	php_crypto_pbkdf2_set_iterations(intern, iterations);
 }
 /* }}} */
 
@@ -463,7 +458,7 @@ PHP_CRYPTO_METHOD(PBKDF2, __construct)
 	Deriver hash for password */
 PHP_CRYPTO_METHOD(PBKDF2, derive)
 {
-	PHPC_THIS_DECLARE(crypto_kdf);
+	php_crypto_kdf_object *intern;
 	PHPC_STR_DECLARE(key);
 	char *password;
 	phpc_str_size_t password_len;
@@ -478,16 +473,16 @@ PHP_CRYPTO_METHOD(PBKDF2, derive)
 		php_crypto_error(PHP_CRYPTO_ERROR_ARGS(KDF, PASSWORD_LENGTH_INVALID));
 		RETURN_NULL();
 	}
-	PHPC_THIS_FETCH(crypto_kdf);
-	PHPC_STR_ALLOC(key, PHPC_THIS->key_len);
+	intern = Z_CRYPTO_KDF_P(ZEND_THIS);
+	PHPC_STR_ALLOC(key, intern->key_len);
 
-	if (!PKCS5_PBKDF2_HMAC(password, password_len_int, PHPC_THIS->salt, PHPC_THIS->salt_len,
-			PHP_CRYPTO_PBKDF2_CTX_ITER(PHPC_THIS), PHP_CRYPTO_PBKDF2_CTX_MD(PHPC_THIS),
-			PHPC_THIS->key_len, PHPC_STR_VAL(key))) {
+	if (!PKCS5_PBKDF2_HMAC(password, password_len_int, intern->salt, intern->salt_len,
+			PHP_CRYPTO_PBKDF2_CTX_ITER(intern), PHP_CRYPTO_PBKDF2_CTX_MD(intern),
+			intern->key_len, PHPC_STR_VAL(key))) {
 		php_crypto_error(PHP_CRYPTO_ERROR_ARGS(KDF, DERIVATION_FAILED));
 		RETURN_NULL();
 	}
-	PHPC_STR_VAL(key)[PHPC_THIS->key_len] = '\0';
+	PHPC_STR_VAL(key)[intern->key_len] = '\0';
 
 	PHPC_STR_RETURN(key);
 }
@@ -497,14 +492,14 @@ PHP_CRYPTO_METHOD(PBKDF2, derive)
 	Get iterations */
 PHP_CRYPTO_METHOD(PBKDF2, getIterations)
 {
-	PHPC_THIS_DECLARE(crypto_kdf);
+	php_crypto_kdf_object *intern;
 
 	if (zend_parse_parameters_none()) {
 		return;
 	}
-	PHPC_THIS_FETCH(crypto_kdf);
+	intern = Z_CRYPTO_KDF_P(ZEND_THIS);
 
-	RETURN_LONG(PHP_CRYPTO_PBKDF2_CTX_ITER(PHPC_THIS));
+	RETURN_LONG(PHP_CRYPTO_PBKDF2_CTX_ITER(intern));
 }
 /* }}} */
 
@@ -512,16 +507,16 @@ PHP_CRYPTO_METHOD(PBKDF2, getIterations)
 	Set iterations */
 PHP_CRYPTO_METHOD(PBKDF2, setIterations)
 {
-	PHPC_THIS_DECLARE(crypto_kdf);
+	php_crypto_kdf_object *intern;
 	phpc_long_t iterations;
 
 	if (zend_parse_parameters(ZEND_NUM_ARGS(), "l",
 			&iterations) == FAILURE) {
 		return;
 	}
-	PHPC_THIS_FETCH(crypto_kdf);
+	intern = Z_CRYPTO_KDF_P(ZEND_THIS);
 
-	RETURN_BOOL(php_crypto_pbkdf2_set_iterations(PHPC_THIS, iterations) == SUCCESS);
+	RETURN_BOOL(php_crypto_pbkdf2_set_iterations(intern, iterations) == SUCCESS);
 }
 /* }}} */
 
@@ -530,14 +525,14 @@ PHP_CRYPTO_METHOD(PBKDF2, setIterations)
 PHP_CRYPTO_METHOD(PBKDF2, getHashAlgorithm)
 {
 	const EVP_MD *md;
-	PHPC_THIS_DECLARE(crypto_kdf);
+	php_crypto_kdf_object *intern;
 
 	if (zend_parse_parameters_none()) {
 		return;
 	}
-	PHPC_THIS_FETCH(crypto_kdf);
+	intern = Z_CRYPTO_KDF_P(ZEND_THIS);
 
-	md = PHP_CRYPTO_PBKDF2_CTX_MD(PHPC_THIS);
+	md = PHP_CRYPTO_PBKDF2_CTX_MD(intern);
 	if (md == NULL) {
 		RETURN_NULL();
 	}
@@ -550,7 +545,7 @@ PHP_CRYPTO_METHOD(PBKDF2, getHashAlgorithm)
 	Set hash algorithm */
 PHP_CRYPTO_METHOD(PBKDF2, setHashAlgorithm)
 {
-	PHPC_THIS_DECLARE(crypto_kdf);
+	php_crypto_kdf_object *intern;
 	char *hash_alg;
 	phpc_str_size_t hash_alg_len;
 
@@ -558,8 +553,8 @@ PHP_CRYPTO_METHOD(PBKDF2, setHashAlgorithm)
 			&hash_alg, &hash_alg_len) == FAILURE) {
 		return;
 	}
-	PHPC_THIS_FETCH(crypto_kdf);
+	intern = Z_CRYPTO_KDF_P(ZEND_THIS);
 
-	RETURN_BOOL(php_crypto_pbkdf2_set_hash_algorithm(PHPC_THIS, hash_alg) == SUCCESS);
+	RETURN_BOOL(php_crypto_pbkdf2_set_hash_algorithm(intern, hash_alg) == SUCCESS);
 }
 /* }}} */

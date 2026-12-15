@@ -99,47 +99,49 @@ static const zend_function_entry php_crypto_base64_object_methods[] = {
 PHP_CRYPTO_API zend_class_entry *php_crypto_base64_ce;
 
 /* object handler */
-PHPC_OBJ_DEFINE_HANDLER_VAR(crypto_base64);
+static zend_object_handlers php_crypto_base64_object_handlers;
 
-/* {{{ crypto_base64 free object handler */
-PHPC_OBJ_HANDLER_FREE(crypto_base64)
+/* {{{ php_crypto_base64_object_free */
+static void php_crypto_base64_object_free(zend_object *object)
 {
-	PHPC_OBJ_HANDLER_FREE_INIT(crypto_base64);
+	php_crypto_base64_object *intern = php_crypto_base64_from_obj(object);
 
-	EVP_ENCODE_CTX_free(PHPC_THIS->ctx);
+	EVP_ENCODE_CTX_free(intern->ctx);
 
-	PHPC_OBJ_HANDLER_FREE_DESTROY();
+	zend_object_std_dtor(&intern->std);
 }
 /* }}} */
 
-/* {{{ crypto_base64 create_ex object helper */
-PHPC_OBJ_HANDLER_CREATE_EX(crypto_base64)
+/* {{{ php_crypto_base64_object_create */
+static zend_object *php_crypto_base64_object_create(zend_class_entry *class_type)
 {
-	PHPC_OBJ_HANDLER_CREATE_EX_INIT(crypto_base64);
+	php_crypto_base64_object *intern = zend_object_alloc(sizeof(*intern), class_type);
+
+	zend_object_std_init(&intern->std, class_type);
+	object_properties_init(&intern->std, class_type);
+	intern->std.handlers = &php_crypto_base64_object_handlers;
 
 	/* allocate encode context */
-	PHPC_THIS->ctx = EVP_ENCODE_CTX_new();
+	intern->ctx = EVP_ENCODE_CTX_new();
 
-	PHPC_OBJ_HANDLER_CREATE_EX_RETURN(crypto_base64);
+	return &intern->std;
 }
 /* }}} */
 
-/* {{{ crypto_base64 create object handler */
-PHPC_OBJ_HANDLER_CREATE(crypto_base64)
+/* {{{ php_crypto_base64_object_clone */
+static zend_object *php_crypto_base64_object_clone(php_crypto_handler_object *handler_object)
 {
-	PHPC_OBJ_HANDLER_CREATE_RETURN(crypto_base64);
-}
-/* }}} */
+	zend_object *old_object = PHP_CRYPTO_HANDLER_OBJ(handler_object);
+	zend_object *new_object = php_crypto_base64_object_create(old_object->ce);
+	php_crypto_base64_object *old_intern = php_crypto_base64_from_obj(old_object);
+	php_crypto_base64_object *new_intern = php_crypto_base64_from_obj(new_object);
 
-/* {{{ crypto_base64 clone object handler */
-PHPC_OBJ_HANDLER_CLONE(crypto_base64)
-{
-	PHPC_OBJ_HANDLER_CLONE_INIT(crypto_base64);
+	zend_objects_clone_members(new_object, old_object);
 
-	PHPC_THAT->status = PHPC_THIS->status;
-	EVP_ENCODE_CTX_copy(PHPC_THAT->ctx, PHPC_THIS->ctx);
+	new_intern->status = old_intern->status;
+	EVP_ENCODE_CTX_copy(new_intern->ctx, old_intern->ctx);
 
-	PHPC_OBJ_HANDLER_CLONE_RETURN();
+	return new_object;
 }
 /* }}} */
 
@@ -154,12 +156,12 @@ PHP_MINIT_FUNCTION(crypto_base64)
 
 	/* Base64 class */
 	INIT_CLASS_ENTRY(ce, PHP_CRYPTO_CLASS_NAME(Base64), php_crypto_base64_object_methods);
-	PHPC_CLASS_SET_HANDLER_CREATE(ce, crypto_base64);
-	php_crypto_base64_ce = PHPC_CLASS_REGISTER(ce);
-	PHPC_OBJ_INIT_HANDLERS(crypto_base64);
-	PHPC_OBJ_SET_HANDLER_OFFSET(crypto_base64);
-	PHPC_OBJ_SET_HANDLER_FREE(crypto_base64);
-	PHPC_OBJ_SET_HANDLER_CLONE(crypto_base64);
+	ce.create_object = php_crypto_base64_object_create;
+	php_crypto_base64_ce = zend_register_internal_class(&ce);
+	memcpy(&php_crypto_base64_object_handlers, zend_get_std_object_handlers(), sizeof(zend_object_handlers));
+	php_crypto_base64_object_handlers.offset = offsetof(php_crypto_base64_object, std);
+	php_crypto_base64_object_handlers.free_obj = php_crypto_base64_object_free;
+	php_crypto_base64_object_handlers.clone_obj = php_crypto_base64_object_clone;
 
 	/* Base64Exception class */
 	PHP_CRYPTO_EXCEPTION_REGISTER(ce, Base64);
@@ -331,26 +333,26 @@ PHP_CRYPTO_METHOD(Base64, encodeUpdate)
 	phpc_str_size_t in_len;
 	int update_len, real_len;
 	PHPC_STR_DECLARE(out);
-	PHPC_THIS_DECLARE(crypto_base64);
+	php_crypto_base64_object *intern;
 
 	if (zend_parse_parameters(ZEND_NUM_ARGS(), "s", &in, &in_len) == FAILURE) {
 		return;
 	}
 
-	PHPC_THIS_FETCH(crypto_base64);
+	intern = Z_CRYPTO_BASE64_P(ZEND_THIS);
 
-	if (PHPC_THIS->status == PHP_CRYPTO_BASE64_STATUS_DECODE) {
+	if (intern->status == PHP_CRYPTO_BASE64_STATUS_DECODE) {
 		php_crypto_error(PHP_CRYPTO_ERROR_ARGS(Base64, ENCODE_UPDATE_FORBIDDEN));
 		RETURN_FALSE;
 	}
-	if (PHPC_THIS->status == PHP_CRYPTO_BASE64_STATUS_CLEAR) {
-		php_crypto_base64_encode_init(PHPC_THIS->ctx);
-		PHPC_THIS->status = PHP_CRYPTO_BASE64_STATUS_ENCODE;
+	if (intern->status == PHP_CRYPTO_BASE64_STATUS_CLEAR) {
+		php_crypto_base64_encode_init(intern->ctx);
+		intern->status = PHP_CRYPTO_BASE64_STATUS_ENCODE;
 	}
 
 	real_len = EVP_ENCODE_LENGTH(in_len);
 	PHPC_STR_ALLOC(out, real_len);
-	if (php_crypto_base64_encode_update(PHPC_THIS->ctx,
+	if (php_crypto_base64_encode_update(intern->ctx,
 			PHPC_STR_VAL(out), &update_len, in, in_len) == FAILURE) {
 		PHPC_STR_RELEASE(out);
 		RETURN_NULL();
@@ -368,20 +370,20 @@ PHP_CRYPTO_METHOD(Base64, encodeFinish)
 {
 	char out[PHP_CRYPTO_BASE64_ENCODING_SIZE_MIN+1];
 	int out_len;
-	PHPC_THIS_DECLARE(crypto_base64);
+	php_crypto_base64_object *intern;
 
 	if (zend_parse_parameters_none() == FAILURE) {
 		return;
 	}
 
-	PHPC_THIS_FETCH(crypto_base64);
+	intern = Z_CRYPTO_BASE64_P(ZEND_THIS);
 
-	if (PHPC_THIS->status != PHP_CRYPTO_BASE64_STATUS_ENCODE) {
+	if (intern->status != PHP_CRYPTO_BASE64_STATUS_ENCODE) {
 		php_crypto_error(PHP_CRYPTO_ERROR_ARGS(Base64, ENCODE_FINISH_FORBIDDEN));
 		RETURN_FALSE;
 	}
 
-	php_crypto_base64_encode_finish(PHPC_THIS->ctx, out, &out_len);
+	php_crypto_base64_encode_finish(intern->ctx, out, &out_len);
 	if (out_len == 0) {
 		RETURN_EMPTY_STRING();
 	}
@@ -398,26 +400,26 @@ PHP_CRYPTO_METHOD(Base64, decodeUpdate)
 	phpc_str_size_t in_len;
 	int update_len, real_len;
 	PHPC_STR_DECLARE(out);
-	PHPC_THIS_DECLARE(crypto_base64);
+	php_crypto_base64_object *intern;
 
 	if (zend_parse_parameters(ZEND_NUM_ARGS(), "s", &in, &in_len) == FAILURE) {
 		return;
 	}
 
-	PHPC_THIS_FETCH(crypto_base64);
+	intern = Z_CRYPTO_BASE64_P(ZEND_THIS);
 
-	if (PHPC_THIS->status == PHP_CRYPTO_BASE64_STATUS_ENCODE) {
+	if (intern->status == PHP_CRYPTO_BASE64_STATUS_ENCODE) {
 		php_crypto_error(PHP_CRYPTO_ERROR_ARGS(Base64, DECODE_UPDATE_FORBIDDEN));
 		RETURN_FALSE;
 	}
-	if (PHPC_THIS->status == PHP_CRYPTO_BASE64_STATUS_CLEAR) {
-		php_crypto_base64_decode_init(PHPC_THIS->ctx);
-		PHPC_THIS->status = PHP_CRYPTO_BASE64_STATUS_DECODE;
+	if (intern->status == PHP_CRYPTO_BASE64_STATUS_CLEAR) {
+		php_crypto_base64_decode_init(intern->ctx);
+		intern->status = PHP_CRYPTO_BASE64_STATUS_DECODE;
 	}
 
 	real_len = EVP_DECODE_LENGTH(in_len);
 	PHPC_STR_ALLOC(out, real_len);
-	if (php_crypto_base64_decode_update(PHPC_THIS->ctx,
+	if (php_crypto_base64_decode_update(intern->ctx,
 			PHPC_STR_VAL(out), &update_len, in, in_len) == FAILURE) {
 		PHPC_STR_RELEASE(out);
 		RETURN_FALSE;
@@ -435,20 +437,20 @@ PHP_CRYPTO_METHOD(Base64, decodeFinish)
 {
 	char buff[PHP_CRYPTO_BASE64_DECODING_SIZE_MIN];
 	int final_len;
-	PHPC_THIS_DECLARE(crypto_base64);
+	php_crypto_base64_object *intern;
 
 	if (zend_parse_parameters_none() == FAILURE) {
 		return;
 	}
 
-	PHPC_THIS_FETCH(crypto_base64);
+	intern = Z_CRYPTO_BASE64_P(ZEND_THIS);
 
-	if (PHPC_THIS->status != PHP_CRYPTO_BASE64_STATUS_DECODE) {
+	if (intern->status != PHP_CRYPTO_BASE64_STATUS_DECODE) {
 		php_crypto_error(PHP_CRYPTO_ERROR_ARGS(Base64, DECODE_FINISH_FORBIDDEN));
 		RETURN_FALSE;
 	}
 
-	php_crypto_base64_decode_finish(PHPC_THIS->ctx, buff, &final_len);
+	php_crypto_base64_decode_finish(intern->ctx, buff, &final_len);
 	if (final_len == 0) {
 		RETURN_EMPTY_STRING();
 	}

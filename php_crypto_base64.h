@@ -28,10 +28,18 @@ typedef enum {
 	PHP_CRYPTO_BASE64_STATUS_DECODE
 } php_crypto_base64_status;
 
-PHPC_OBJ_STRUCT_BEGIN(crypto_base64)
+typedef struct {
 	php_crypto_base64_status status;
 	EVP_ENCODE_CTX *ctx;
-PHPC_OBJ_STRUCT_END()
+	zend_object std;
+} php_crypto_base64_object;
+
+static inline php_crypto_base64_object *php_crypto_base64_from_obj(zend_object *obj)
+{
+	return (php_crypto_base64_object *) ((char *) obj - offsetof(php_crypto_base64_object, std));
+}
+
+#define Z_CRYPTO_BASE64_P(zv) php_crypto_base64_from_obj(Z_OBJ_P(zv))
 
 /* Base64 macros for endoding and decoding context size */
 #define PHP_CRYPTO_BASE64_DECODING_SIZE_MIN 50

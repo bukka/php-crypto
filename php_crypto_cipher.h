@@ -33,7 +33,7 @@ typedef enum {
 	PHP_CRYPTO_CIPHER_STATUS_DECRYPT_FINAL
 } php_crypto_cipher_status;
 
-PHPC_OBJ_STRUCT_BEGIN(crypto_cipher)
+typedef struct {
 	php_crypto_cipher_status status;
 	const EVP_CIPHER *alg;
 	EVP_CIPHER_CTX *cipher;
@@ -41,7 +41,15 @@ PHPC_OBJ_STRUCT_BEGIN(crypto_cipher)
 	int aad_len;
 	unsigned char *tag;
 	int tag_len;
-PHPC_OBJ_STRUCT_END()
+	zend_object std;
+} php_crypto_cipher_object;
+
+static inline php_crypto_cipher_object *php_crypto_cipher_from_obj(zend_object *obj)
+{
+	return (php_crypto_cipher_object *) ((char *) obj - offsetof(php_crypto_cipher_object, std));
+}
+
+#define Z_CRYPTO_CIPHER_P(zv) php_crypto_cipher_from_obj(Z_OBJ_P(zv))
 
 /* Cipher status accessors */
 #define PHP_CRYPTO_CIPHER_IS_IN_INIT_STATE(pobj) \

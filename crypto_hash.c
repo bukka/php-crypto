@@ -165,97 +165,98 @@ PHP_CRYPTO_API zend_class_entry *php_crypto_hmac_ce;
 PHP_CRYPTO_API zend_class_entry *php_crypto_cmac_ce;
 
 /* object handler */
-PHPC_OBJ_DEFINE_HANDLER_VAR(crypto_hash);
+static zend_object_handlers php_crypto_hash_object_handlers;
 
-/* algorithm name getter macros */
-#define PHP_CRYPTO_HASH_GET_ALGORITHM_NAME_EX(this_object) \
-	PHPC_READ_PROPERTY(php_crypto_hash_ce, this_object, \
-		"algorithm", sizeof("algorithm")-1, 1)
-
-#define PHP_CRYPTO_HASH_GET_ALGORITHM_NAME(this_object) \
-	Z_STRVAL_P(PHP_CRYPTO_HASH_GET_ALGORITHM_NAME_EX(this_object))
-
-/* {{{ crypto_hash free object handler */
-PHPC_OBJ_HANDLER_FREE(crypto_hash)
+/* {{{ php_crypto_hash_get_algorithm_name */
+static inline zval *php_crypto_hash_get_algorithm_name(zval *object, zval *rv)
 {
-	PHPC_OBJ_HANDLER_FREE_INIT(crypto_hash);
-
-	if (PHPC_THIS->type == PHP_CRYPTO_HASH_TYPE_MD) {
-		EVP_MD_CTX_free(PHP_CRYPTO_HASH_CTX(PHPC_THIS));
-	} else if (PHPC_THIS->type == PHP_CRYPTO_HASH_TYPE_HMAC) {
-		HMAC_CTX_free(PHP_CRYPTO_HMAC_CTX(PHPC_THIS));
-	}
-	else if (PHPC_THIS->type == PHP_CRYPTO_HASH_TYPE_CMAC) {
-		CMAC_CTX_free(PHP_CRYPTO_CMAC_CTX(PHPC_THIS));
-	}
-
-	if (PHPC_THIS->key) {
-		efree(PHPC_THIS->key);
-	}
-
-	PHPC_OBJ_HANDLER_FREE_DESTROY();
+	return zend_read_property(php_crypto_hash_ce, PHP_CRYPTO_OBJ_FOR_PROP(object),
+			"algorithm", sizeof("algorithm")-1, 1, rv);
 }
 /* }}} */
 
-/* {{{ crypto_hash create_ex object helper */
-PHPC_OBJ_HANDLER_CREATE_EX(crypto_hash)
+/* {{{ php_crypto_hash_object_free */
+static void php_crypto_hash_object_free(zend_object *object)
 {
-	PHPC_OBJ_HANDLER_CREATE_EX_INIT(crypto_hash);
+	php_crypto_hash_object *intern = php_crypto_hash_from_obj(object);
 
-	if (PHPC_CLASS_TYPE == php_crypto_hash_ce) {
-		PHPC_THIS->type = PHP_CRYPTO_HASH_TYPE_MD;
-		PHP_CRYPTO_HASH_CTX(PHPC_THIS) = EVP_MD_CTX_new();
-	} else if (PHPC_CLASS_TYPE == php_crypto_hmac_ce) {
-		PHPC_THIS->type = PHP_CRYPTO_HASH_TYPE_HMAC;
-		PHP_CRYPTO_HMAC_CTX(PHPC_THIS) = HMAC_CTX_new();
+	switch (intern->type) {
+		case PHP_CRYPTO_HASH_TYPE_MD:
+			EVP_MD_CTX_free(PHP_CRYPTO_HASH_CTX(intern));
+			break;
+		case PHP_CRYPTO_HASH_TYPE_HMAC:
+			HMAC_CTX_free(PHP_CRYPTO_HMAC_CTX(intern));
+			break;
+		case PHP_CRYPTO_HASH_TYPE_CMAC:
+			CMAC_CTX_free(PHP_CRYPTO_CMAC_CTX(intern));
+			break;
+		case PHP_CRYPTO_HASH_TYPE_NONE:
+			break;
 	}
-	else if (PHPC_CLASS_TYPE == php_crypto_cmac_ce) {
-		PHPC_THIS->type = PHP_CRYPTO_HASH_TYPE_CMAC;
-		PHP_CRYPTO_CMAC_CTX(PHPC_THIS) = CMAC_CTX_new();
-	}
-	else {
-		PHPC_THIS->type = PHP_CRYPTO_HASH_TYPE_NONE;
+	if (intern->key) {
+		efree(intern->key);
 	}
 
-	PHPC_THIS->key = NULL;
-	PHPC_THIS->key_len = 0;
-
-	PHPC_OBJ_HANDLER_CREATE_EX_RETURN(crypto_hash);
+	zend_object_std_dtor(&intern->std);
 }
 /* }}} */
 
-/* {{{ crypto_hash create object handler */
-PHPC_OBJ_HANDLER_CREATE(crypto_hash)
+/* {{{ php_crypto_hash_object_create */
+static zend_object *php_crypto_hash_object_create(zend_class_entry *class_type)
 {
-	PHPC_OBJ_HANDLER_CREATE_RETURN(crypto_hash);
+	php_crypto_hash_object *intern = zend_object_alloc(sizeof(*intern), class_type);
+
+	zend_object_std_init(&intern->std, class_type);
+	object_properties_init(&intern->std, class_type);
+	intern->std.handlers = &php_crypto_hash_object_handlers;
+
+	if (class_type == php_crypto_hash_ce) {
+		intern->type = PHP_CRYPTO_HASH_TYPE_MD;
+		PHP_CRYPTO_HASH_CTX(intern) = EVP_MD_CTX_new();
+	} else if (class_type == php_crypto_hmac_ce) {
+		intern->type = PHP_CRYPTO_HASH_TYPE_HMAC;
+		PHP_CRYPTO_HMAC_CTX(intern) = HMAC_CTX_new();
+	} else if (class_type == php_crypto_cmac_ce) {
+		intern->type = PHP_CRYPTO_HASH_TYPE_CMAC;
+		PHP_CRYPTO_CMAC_CTX(intern) = CMAC_CTX_new();
+	} else {
+		intern->type = PHP_CRYPTO_HASH_TYPE_NONE;
+	}
+
+	return &intern->std;
 }
 /* }}} */
 
-/* {{{ crypto_hash clone object handler */
-PHPC_OBJ_HANDLER_CLONE(crypto_hash)
+/* {{{ php_crypto_hash_object_clone */
+static zend_object *php_crypto_hash_object_clone(php_crypto_handler_object *handler_object)
 {
+	zend_object *old_object = PHP_CRYPTO_HANDLER_OBJ(handler_object);
+	zend_object *new_object = php_crypto_hash_object_create(old_object->ce);
+	php_crypto_hash_object *old_intern = php_crypto_hash_from_obj(old_object);
+	php_crypto_hash_object *new_intern = php_crypto_hash_from_obj(new_object);
 	bool copy_success;
-	PHPC_OBJ_HANDLER_CLONE_INIT(crypto_hash);
 
-	PHPC_THAT->status = PHPC_THIS->status;
-	PHPC_THAT->type = PHPC_THIS->type;
-	if (PHPC_THIS->key) {
-		PHPC_THAT->key = emalloc(PHPC_THIS->key_len + 1);
-		memcpy(PHPC_THAT->key, PHPC_THIS->key, PHPC_THIS->key_len + 1);
-		PHPC_THAT->key_len = PHPC_THIS->key_len;
+	zend_objects_clone_members(new_object, old_object);
+
+	new_intern->status = old_intern->status;
+	new_intern->type = old_intern->type;
+	if (old_intern->key) {
+		new_intern->key = emalloc(old_intern->key_len + 1);
+		memcpy(new_intern->key, old_intern->key, old_intern->key_len + 1);
+		new_intern->key_len = old_intern->key_len;
 	}
 
-	if (PHPC_THAT->type == PHP_CRYPTO_HASH_TYPE_MD) {
+	if (new_intern->type == PHP_CRYPTO_HASH_TYPE_MD) {
 		copy_success = EVP_MD_CTX_copy(
-				PHP_CRYPTO_HASH_CTX(PHPC_THAT), PHP_CRYPTO_HASH_CTX(PHPC_THIS));
-		PHP_CRYPTO_HASH_ALG(PHPC_THAT) = EVP_MD_CTX_get0_md(PHP_CRYPTO_HASH_CTX(PHPC_THIS));
-	} else if (PHPC_THAT->type == PHP_CRYPTO_HASH_TYPE_HMAC) {
+				PHP_CRYPTO_HASH_CTX(new_intern), PHP_CRYPTO_HASH_CTX(old_intern));
+		PHP_CRYPTO_HASH_ALG(new_intern) = EVP_MD_CTX_get0_md(PHP_CRYPTO_HASH_CTX(old_intern));
+	} else if (new_intern->type == PHP_CRYPTO_HASH_TYPE_HMAC) {
 		copy_success = HMAC_CTX_copy(
-				PHP_CRYPTO_HMAC_CTX(PHPC_THAT), PHP_CRYPTO_HMAC_CTX(PHPC_THIS));
+				PHP_CRYPTO_HMAC_CTX(new_intern), PHP_CRYPTO_HMAC_CTX(old_intern));
 	}
-	else if (PHPC_THAT->type == PHP_CRYPTO_HASH_TYPE_CMAC) {
+	else if (new_intern->type == PHP_CRYPTO_HASH_TYPE_CMAC) {
 		copy_success = CMAC_CTX_copy(
-				PHP_CRYPTO_CMAC_CTX(PHPC_THAT), PHP_CRYPTO_CMAC_CTX(PHPC_THIS));
+				PHP_CRYPTO_CMAC_CTX(new_intern), PHP_CRYPTO_CMAC_CTX(old_intern));
 	}
 	else {
 		copy_success = 0;
@@ -265,7 +266,7 @@ PHPC_OBJ_HANDLER_CLONE(crypto_hash)
 		php_error(E_ERROR, "Cloning of Hash object failed");
 	}
 
-	PHPC_OBJ_HANDLER_CLONE_RETURN();
+	return new_object;
 }
 /* }}} */
 
@@ -276,12 +277,12 @@ PHP_MINIT_FUNCTION(crypto_hash)
 
 	/* Hash class */
 	INIT_CLASS_ENTRY(ce, PHP_CRYPTO_CLASS_NAME(Hash), php_crypto_hash_object_methods);
-	PHPC_CLASS_SET_HANDLER_CREATE(ce, crypto_hash);
-	php_crypto_hash_ce = PHPC_CLASS_REGISTER(ce);
-	PHPC_OBJ_INIT_HANDLERS(crypto_hash);
-	PHPC_OBJ_SET_HANDLER_OFFSET(crypto_hash);
-	PHPC_OBJ_SET_HANDLER_FREE(crypto_hash);
-	PHPC_OBJ_SET_HANDLER_CLONE(crypto_hash);
+	ce.create_object = php_crypto_hash_object_create;
+	php_crypto_hash_ce = zend_register_internal_class(&ce);
+	memcpy(&php_crypto_hash_object_handlers, zend_get_std_object_handlers(), sizeof(zend_object_handlers));
+	php_crypto_hash_object_handlers.offset = offsetof(php_crypto_hash_object, std);
+	php_crypto_hash_object_handlers.free_obj = php_crypto_hash_object_free;
+	php_crypto_hash_object_handlers.clone_obj = php_crypto_hash_object_clone;
 	zend_declare_property_null(php_crypto_hash_ce,
 			"algorithm", sizeof("algorithm")-1, ZEND_ACC_PROTECTED);
 
@@ -291,7 +292,7 @@ PHP_MINIT_FUNCTION(crypto_hash)
 
 	/* MAC class */
 	INIT_CLASS_ENTRY(ce, PHP_CRYPTO_CLASS_NAME(MAC), php_crypto_mac_object_methods);
-	php_crypto_mac_ce = PHPC_CLASS_REGISTER_EX(ce, php_crypto_hash_ce, NULL);
+	php_crypto_mac_ce = zend_register_internal_class_ex(&ce, php_crypto_hash_ce);
 	php_crypto_mac_ce->ce_flags |= ZEND_ACC_EXPLICIT_ABSTRACT_CLASS;
 
 	/* MACException registration */
@@ -300,11 +301,11 @@ PHP_MINIT_FUNCTION(crypto_hash)
 
 	/* HMAC class */
 	INIT_CLASS_ENTRY(ce, PHP_CRYPTO_CLASS_NAME(HMAC), NULL);
-	php_crypto_hmac_ce = PHPC_CLASS_REGISTER_EX(ce, php_crypto_mac_ce, NULL);
+	php_crypto_hmac_ce = zend_register_internal_class_ex(&ce, php_crypto_mac_ce);
 
 	/* CMAC class */
 	INIT_CLASS_ENTRY(ce, PHP_CRYPTO_CLASS_NAME(CMAC), NULL);
-	php_crypto_cmac_ce = PHPC_CLASS_REGISTER_EX(ce, php_crypto_mac_ce, NULL);
+	php_crypto_cmac_ce = zend_register_internal_class_ex(&ce, php_crypto_mac_ce);
 
 	return SUCCESS;
 }
@@ -317,7 +318,7 @@ static inline void php_crypto_hash_set_algorithm_name(zval *object,
 		char *algorithm, phpc_str_size_t algorithm_len)
 {
 	php_crypto_str_toupper(algorithm, algorithm_len);
-	zend_update_property_stringl(php_crypto_hash_ce, PHPC_OBJ_FOR_PROP(object),
+	zend_update_property_stringl(php_crypto_hash_ce, PHP_CRYPTO_OBJ_FOR_PROP(object),
 			"algorithm", sizeof("algorithm")-1, algorithm, algorithm_len);
 }
 /* }}} */
@@ -336,31 +337,31 @@ PHP_CRYPTO_API void php_crypto_hash_bin2hex(char *out, const unsigned char *in, 
 /* }}} */
 
 /* {{{ php_crypto_hash_init */
-static inline int php_crypto_hash_init(PHPC_THIS_DECLARE(crypto_hash))
+static inline int php_crypto_hash_init(php_crypto_hash_object *intern)
 {
 	int rc;
 
-	if (PHPC_THIS->type == PHP_CRYPTO_HASH_TYPE_MD) {
-		rc = EVP_DigestInit_ex(PHP_CRYPTO_HASH_CTX(PHPC_THIS),
-				PHP_CRYPTO_HASH_ALG(PHPC_THIS), NULL);
+	if (intern->type == PHP_CRYPTO_HASH_TYPE_MD) {
+		rc = EVP_DigestInit_ex(PHP_CRYPTO_HASH_CTX(intern),
+				PHP_CRYPTO_HASH_ALG(intern), NULL);
 	} else {
 		 /* It is a MAC instance and the key is required */
-		if (!PHPC_THIS->key) {
+		if (!intern->key) {
 			php_crypto_error(PHP_CRYPTO_ERROR_ARGS(Hash, INIT_FAILED));
 			return FAILURE;
 		}
 
 		/* update hash context */
-		switch (PHPC_THIS->type) {
+		switch (intern->type) {
 			case PHP_CRYPTO_HASH_TYPE_HMAC:
-				rc = HMAC_Init_ex(PHP_CRYPTO_HMAC_CTX(PHPC_THIS), PHPC_THIS->key,
-						PHPC_THIS->key_len,	PHP_CRYPTO_HMAC_ALG(PHPC_THIS), NULL);
+				rc = HMAC_Init_ex(PHP_CRYPTO_HMAC_CTX(intern), intern->key,
+						intern->key_len,	PHP_CRYPTO_HMAC_ALG(intern), NULL);
 
 				break;
 			case PHP_CRYPTO_HASH_TYPE_CMAC:
-				rc = CMAC_Init(PHP_CRYPTO_CMAC_CTX(PHPC_THIS),
-						PHPC_THIS->key, PHPC_THIS->key_len,
-						PHP_CRYPTO_CMAC_ALG(PHPC_THIS), NULL);
+				rc = CMAC_Init(PHP_CRYPTO_CMAC_CTX(intern),
+						intern->key, intern->key_len,
+						PHP_CRYPTO_CMAC_ALG(intern), NULL);
 				break;
 			default:
 				rc = 0;
@@ -372,33 +373,33 @@ static inline int php_crypto_hash_init(PHPC_THIS_DECLARE(crypto_hash))
 		php_crypto_error(PHP_CRYPTO_ERROR_ARGS(Hash, INIT_FAILED));
 		return FAILURE;
 	}
-	PHPC_THIS->status = PHP_CRYPTO_HASH_STATUS_HASH;
+	intern->status = PHP_CRYPTO_HASH_STATUS_HASH;
 	return SUCCESS;
 }
 /* }}} */
 
 /* {{{ php_crypto_hash_update */
-static inline int php_crypto_hash_update(PHPC_THIS_DECLARE(crypto_hash),
+static inline int php_crypto_hash_update(php_crypto_hash_object *intern,
 		char *data, phpc_str_size_t data_len)
 {
 	int rc;
 
 	/* check if hash is initialized and if it's not, then try to initialize */
-	if (PHPC_THIS->status != PHP_CRYPTO_HASH_STATUS_HASH &&
-			php_crypto_hash_init(PHPC_THIS) == FAILURE) {
+	if (intern->status != PHP_CRYPTO_HASH_STATUS_HASH &&
+			php_crypto_hash_init(intern) == FAILURE) {
 		return FAILURE;
 	}
 
 	/* update hash context */
-	switch (PHPC_THIS->type) {
+	switch (intern->type) {
 		case PHP_CRYPTO_HASH_TYPE_MD:
-			rc = EVP_DigestUpdate(PHP_CRYPTO_HASH_CTX(PHPC_THIS), data, data_len);
+			rc = EVP_DigestUpdate(PHP_CRYPTO_HASH_CTX(intern), data, data_len);
 			break;
 		case PHP_CRYPTO_HASH_TYPE_HMAC:
-			rc = HMAC_Update(PHP_CRYPTO_HMAC_CTX(PHPC_THIS), (unsigned char *) data, data_len);
+			rc = HMAC_Update(PHP_CRYPTO_HMAC_CTX(intern), (unsigned char *) data, data_len);
 			break;
 		case PHP_CRYPTO_HASH_TYPE_CMAC:
-			rc = CMAC_Update(PHP_CRYPTO_CMAC_CTX(PHPC_THIS), data, data_len);
+			rc = CMAC_Update(PHP_CRYPTO_CMAC_CTX(intern), data, data_len);
 			break;
 		default:
 			rc = 0;
@@ -416,7 +417,7 @@ static inline int php_crypto_hash_update(PHPC_THIS_DECLARE(crypto_hash),
 /* {{{ php_crypto_hash_digest */
 static inline void php_crypto_hash_digest(INTERNAL_FUNCTION_PARAMETERS, int encode_to_hex)
 {
-	PHPC_THIS_DECLARE(crypto_hash);
+	php_crypto_hash_object *intern;
 	PHPC_STR_DECLARE(hash);
 	unsigned char hash_value[EVP_MAX_MD_SIZE + 1];
 	unsigned int hash_len;
@@ -427,24 +428,24 @@ static inline void php_crypto_hash_digest(INTERNAL_FUNCTION_PARAMETERS, int enco
 		return;
 	}
 
-	PHPC_THIS_FETCH(crypto_hash);
+	intern = Z_CRYPTO_HASH_P(ZEND_THIS);
 
 	/* check if hash is initialized and if it's not, then try to initialize */
-	if (PHPC_THIS->status != PHP_CRYPTO_HASH_STATUS_HASH &&
-			php_crypto_hash_init(PHPC_THIS) == FAILURE) {
+	if (intern->status != PHP_CRYPTO_HASH_STATUS_HASH &&
+			php_crypto_hash_init(intern) == FAILURE) {
 		RETURN_FALSE;
 	}
 
 	/* finalize hash context */
-	switch (PHPC_THIS->type) {
+	switch (intern->type) {
 		case PHP_CRYPTO_HASH_TYPE_MD:
-			rc = EVP_DigestFinal(PHP_CRYPTO_HASH_CTX(PHPC_THIS), hash_value, &hash_len);
+			rc = EVP_DigestFinal(PHP_CRYPTO_HASH_CTX(intern), hash_value, &hash_len);
 			break;
 		case PHP_CRYPTO_HASH_TYPE_HMAC:
-			rc = HMAC_Final(PHP_CRYPTO_HMAC_CTX(PHPC_THIS), hash_value, &hash_len);
+			rc = HMAC_Final(PHP_CRYPTO_HMAC_CTX(intern), hash_value, &hash_len);
 			break;
 		case PHP_CRYPTO_HASH_TYPE_CMAC:
-			rc = CMAC_Final(PHP_CRYPTO_CMAC_CTX(PHPC_THIS), hash_value, &hash_len_size);
+			rc = CMAC_Final(PHP_CRYPTO_CMAC_CTX(intern), hash_value, &hash_len_size);
 			/* this is safe because the hash_len_size is always really small */
 			hash_len = hash_len_size;
 			break;
@@ -457,7 +458,7 @@ static inline void php_crypto_hash_digest(INTERNAL_FUNCTION_PARAMETERS, int enco
 		RETURN_FALSE;
 	}
 	hash_value[hash_len] = 0;
-	PHPC_THIS->status = PHP_CRYPTO_HASH_STATUS_CLEAR;
+	intern->status = PHP_CRYPTO_HASH_STATUS_CLEAR;
 
 	if (encode_to_hex) {
 		unsigned int hash_hex_len = hash_len * 2;
@@ -510,7 +511,7 @@ PHP_CRYPTO_METHOD(Hash, __callStatic)
 	zval *args, *pz_arg;
 	phpc_val *ppv_arg;
 	const EVP_MD *digest;
-	PHPC_THIS_DECLARE(crypto_hash);
+	php_crypto_hash_object *intern;
 
 	if (zend_parse_parameters(ZEND_NUM_ARGS(), "sa",
 			&algorithm, &algorithm_len, &args) == FAILURE) {
@@ -531,15 +532,15 @@ PHP_CRYPTO_METHOD(Hash, __callStatic)
 
 	object_init_ex(return_value, php_crypto_hash_ce);
 	php_crypto_hash_set_algorithm_name(return_value, algorithm, algorithm_len);
-	PHPC_THIS_FETCH_FROM_ZVAL(crypto_hash, return_value);
-	PHP_CRYPTO_HASH_ALG(PHPC_THIS) = digest;
+	intern = Z_CRYPTO_HASH_P(return_value);
+	PHP_CRYPTO_HASH_ALG(intern) = digest;
 
 	if (argc == 1) {
 		PHPC_HASH_INTERNAL_POINTER_RESET(Z_ARRVAL_P(args));
 		PHPC_HASH_GET_CURRENT_DATA(Z_ARRVAL_P(args), ppv_arg);
 		convert_to_string_ex(ppv_arg);
 		PHPC_PVAL_TO_PZVAL(ppv_arg, pz_arg);
-		if (php_crypto_hash_update(PHPC_THIS,
+		if (php_crypto_hash_update(intern,
 				Z_STRVAL_P(pz_arg), Z_STRLEN_P(pz_arg)) == FAILURE) {
 			RETURN_NULL();
 		}
@@ -551,7 +552,7 @@ PHP_CRYPTO_METHOD(Hash, __callStatic)
 	Hash constructor */
 PHP_CRYPTO_METHOD(Hash, __construct)
 {
-	PHPC_THIS_DECLARE(crypto_hash);
+	php_crypto_hash_object *intern;
 	char *algorithm, *algorithm_uc;
 	phpc_str_size_t algorithm_len;
 	const EVP_MD *digest;
@@ -563,13 +564,13 @@ PHP_CRYPTO_METHOD(Hash, __construct)
 
 	algorithm_uc = estrdup(algorithm);
 	php_crypto_hash_set_algorithm_name(ZEND_THIS, algorithm_uc, strlen(algorithm_uc));
-	PHPC_THIS_FETCH(crypto_hash);
+	intern = Z_CRYPTO_HASH_P(ZEND_THIS);
 
 	digest = EVP_get_digestbyname(algorithm);
 	if (!digest) {
 		php_crypto_error_ex(PHP_CRYPTO_ERROR_ARGS(Hash, HASH_ALGORITHM_NOT_FOUND), algorithm);
 	} else {
-		PHP_CRYPTO_HASH_ALG(PHPC_THIS) = digest;
+		PHP_CRYPTO_HASH_ALG(intern) = digest;
 	}
 
 	efree(algorithm_uc);
@@ -581,9 +582,9 @@ PHP_CRYPTO_METHOD(Hash, __construct)
 PHP_CRYPTO_METHOD(Hash, getAlgorithmName)
 {
 	zval *algorithm;
-	PHPC_READ_PROPERTY_RV_DECLARE;
+	zval rv;
 
-	algorithm = PHP_CRYPTO_HASH_GET_ALGORITHM_NAME_EX(ZEND_THIS);
+	algorithm = php_crypto_hash_get_algorithm_name(ZEND_THIS, &rv);
 	RETURN_ZVAL(algorithm, 1, 0);
 }
 /* }}} */
@@ -592,7 +593,7 @@ PHP_CRYPTO_METHOD(Hash, getAlgorithmName)
 	Updates hash */
 PHP_CRYPTO_METHOD(Hash, update)
 {
-	PHPC_THIS_DECLARE(crypto_hash);
+	php_crypto_hash_object *intern;
 	char *data;
 	phpc_str_size_t data_len;
 
@@ -600,8 +601,8 @@ PHP_CRYPTO_METHOD(Hash, update)
 		return;
 	}
 
-	PHPC_THIS_FETCH(crypto_hash);
-	php_crypto_hash_update(PHPC_THIS, data, data_len);
+	intern = Z_CRYPTO_HASH_P(ZEND_THIS);
+	php_crypto_hash_update(intern, data, data_len);
 	ZVAL_ZVAL(return_value, ZEND_THIS, 1, 0);
 }
 /* }}} */
@@ -627,24 +628,24 @@ PHP_CRYPTO_METHOD(Hash, hexdigest)
 PHP_CRYPTO_METHOD(Hash, getBlockSize)
 {
 	int block_size;
-	PHPC_THIS_DECLARE(crypto_hash);
+	php_crypto_hash_object *intern;
 
 	if (zend_parse_parameters_none() == FAILURE) {
 		return;
 	}
 
-	PHPC_THIS_FETCH(crypto_hash);
+	intern = Z_CRYPTO_HASH_P(ZEND_THIS);
 
 	/* find out block size */
-	switch (PHPC_THIS->type) {
+	switch (intern->type) {
 		case PHP_CRYPTO_HASH_TYPE_MD:
-			block_size = EVP_MD_get_block_size(PHP_CRYPTO_HASH_ALG(PHPC_THIS));
+			block_size = EVP_MD_get_block_size(PHP_CRYPTO_HASH_ALG(intern));
 			break;
 		case PHP_CRYPTO_HASH_TYPE_HMAC:
-			block_size = EVP_MD_get_block_size(PHP_CRYPTO_HMAC_ALG(PHPC_THIS));
+			block_size = EVP_MD_get_block_size(PHP_CRYPTO_HMAC_ALG(intern));
 			break;
 		case PHP_CRYPTO_HASH_TYPE_CMAC:
-			block_size = EVP_CIPHER_get_block_size(PHP_CRYPTO_CMAC_ALG(PHPC_THIS));
+			block_size = EVP_CIPHER_get_block_size(PHP_CRYPTO_CMAC_ALG(intern));
 			break;
 		default:
 			block_size = 0;
@@ -658,24 +659,24 @@ PHP_CRYPTO_METHOD(Hash, getBlockSize)
 PHP_CRYPTO_METHOD(Hash, getSize)
 {
 	int hash_size;
-	PHPC_THIS_DECLARE(crypto_hash);
+	php_crypto_hash_object *intern;
 
 	if (zend_parse_parameters_none() == FAILURE) {
 		return;
 	}
 
-	PHPC_THIS_FETCH(crypto_hash);
+	intern = Z_CRYPTO_HASH_P(ZEND_THIS);
 
 	/* find out block size */
-	switch (PHPC_THIS->type) {
+	switch (intern->type) {
 		case PHP_CRYPTO_HASH_TYPE_MD:
-			hash_size = EVP_MD_get_size(PHP_CRYPTO_HASH_ALG(PHPC_THIS));
+			hash_size = EVP_MD_get_size(PHP_CRYPTO_HASH_ALG(intern));
 			break;
 		case PHP_CRYPTO_HASH_TYPE_HMAC:
-			hash_size = EVP_MD_get_size(PHP_CRYPTO_HMAC_ALG(PHPC_THIS));
+			hash_size = EVP_MD_get_size(PHP_CRYPTO_HMAC_ALG(intern));
 			break;
 		case PHP_CRYPTO_HASH_TYPE_CMAC:
-			hash_size = EVP_CIPHER_get_block_size(PHP_CRYPTO_CMAC_ALG(PHPC_THIS));
+			hash_size = EVP_CIPHER_get_block_size(PHP_CRYPTO_CMAC_ALG(intern));
 			break;
 		default:
 			hash_size = 0;
@@ -688,7 +689,7 @@ PHP_CRYPTO_METHOD(Hash, getSize)
 	Create a MAC (used by MAC subclasses - HMAC and CMAC) */
 PHP_CRYPTO_METHOD(MAC, __construct)
 {
-	PHPC_THIS_DECLARE(crypto_hash);
+	php_crypto_hash_object *intern;
 	char *algorithm, *algorithm_uc, *key;
 	phpc_str_size_t algorithm_len, key_len;
 	int key_len_int;
@@ -701,17 +702,17 @@ PHP_CRYPTO_METHOD(MAC, __construct)
 	algorithm_uc = estrdup(algorithm);
 	algorithm_len = strlen(algorithm_uc);
 	php_crypto_hash_set_algorithm_name(ZEND_THIS, algorithm_uc, algorithm_len);
-	PHPC_THIS_FETCH(crypto_hash);
+	intern = Z_CRYPTO_HASH_P(ZEND_THIS);
 
-	if (PHPC_THIS->type == PHP_CRYPTO_HASH_TYPE_HMAC) {
+	if (intern->type == PHP_CRYPTO_HASH_TYPE_HMAC) {
 		const EVP_MD *digest = EVP_get_digestbyname(algorithm_uc);
 		if (!digest) {
 			goto php_crypto_mac_alg_not_found;
 		}
-		PHP_CRYPTO_HMAC_ALG(PHPC_THIS) = digest;
+		PHP_CRYPTO_HMAC_ALG(intern) = digest;
 	}
 	/* CMAC algorithm uses a cipher algorithm */
-	else if (PHPC_THIS->type == PHP_CRYPTO_HASH_TYPE_CMAC) {
+	else if (intern->type == PHP_CRYPTO_HASH_TYPE_CMAC) {
 		const EVP_CIPHER *cipher = php_crypto_get_cipher_algorithm(algorithm_uc, algorithm_len);
 		if (!cipher) {
 			goto php_crypto_mac_alg_not_found;
@@ -721,7 +722,7 @@ PHP_CRYPTO_METHOD(MAC, __construct)
 			efree(algorithm_uc);
 			return;
 		}
-		PHP_CRYPTO_CMAC_ALG(PHPC_THIS) = cipher;
+		PHP_CRYPTO_CMAC_ALG(intern) = cipher;
 	}
 
 	efree(algorithm_uc);
@@ -732,10 +733,10 @@ PHP_CRYPTO_METHOD(MAC, __construct)
 		return;
 	}
 
-	PHPC_THIS->key = emalloc(key_len + 1);
-	memcpy(PHPC_THIS->key, key, key_len);
-	PHPC_THIS->key[key_len] = '\0';
-	PHPC_THIS->key_len = key_len_int;
+	intern->key = emalloc(key_len + 1);
+	memcpy(intern->key, key, key_len);
+	intern->key[key_len] = '\0';
+	intern->key_len = key_len_int;
 	return;
 
 php_crypto_mac_alg_not_found:
