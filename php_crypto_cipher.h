@@ -152,12 +152,12 @@ PHP_MINIT_FUNCTION(crypto_cipher);
 
 /* The returned cipher has to be freed using EVP_CIPHER_free */
 PHP_CRYPTO_API EVP_CIPHER *php_crypto_get_cipher_algorithm(
-		char *algorithm,
+		const char *algorithm,
 		size_t algorithm_len);
 
 /* The returned cipher has to be freed using EVP_CIPHER_free */
 PHP_CRYPTO_API EVP_CIPHER *php_crypto_get_cipher_algorithm_from_params(
-		char *algorithm,
+		const char *algorithm,
 		size_t algorithm_len,
 		zval *pz_mode,
 		zval *pz_key_size);

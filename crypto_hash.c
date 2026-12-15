@@ -149,11 +149,15 @@ PHP_MINIT_FUNCTION(crypto_hash)
 
 /* {{{ php_crypto_hash_set_algorithm_name */
 static inline void php_crypto_hash_set_algorithm_name(zval *object,
-		char *algorithm, size_t algorithm_len)
+		const char *algorithm, size_t algorithm_len)
 {
-	php_crypto_str_toupper(algorithm, algorithm_len);
-	zend_update_property_stringl(php_crypto_hash_ce, PHP_CRYPTO_OBJ_FOR_PROP(object),
-			"algorithm", sizeof("algorithm")-1, algorithm, algorithm_len);
+	/* the supplied string belongs to the caller so only its copy can be changed */
+	zend_string *algorithm_uc = zend_string_init(algorithm, algorithm_len, 0);
+
+	php_crypto_str_toupper(ZSTR_VAL(algorithm_uc), ZSTR_LEN(algorithm_uc));
+	zend_update_property_str(php_crypto_hash_ce, PHP_CRYPTO_OBJ_FOR_PROP(object),
+			"algorithm", sizeof("algorithm")-1, algorithm_uc);
+	zend_string_release(algorithm_uc);
 }
 /* }}} */
 
@@ -329,7 +333,7 @@ PHP_METHOD(Crypto_Hash, __callStatic)
 PHP_METHOD(Crypto_Hash, __construct)
 {
 	php_crypto_hash_object *intern;
-	char *algorithm, *algorithm_uc;
+	char *algorithm;
 	size_t algorithm_len;
 	const EVP_MD *digest;
 
@@ -339,8 +343,7 @@ PHP_METHOD(Crypto_Hash, __construct)
 	}
 	php_crypto_clear_openssl_errors();
 
-	algorithm_uc = estrdup(algorithm);
-	php_crypto_hash_set_algorithm_name(ZEND_THIS, algorithm_uc, strlen(algorithm_uc));
+	php_crypto_hash_set_algorithm_name(ZEND_THIS, algorithm, strlen(algorithm));
 	intern = Z_CRYPTO_HASH_P(ZEND_THIS);
 
 	digest = EVP_get_digestbyname(algorithm);
@@ -349,8 +352,6 @@ PHP_METHOD(Crypto_Hash, __construct)
 	} else {
 		intern->alg = digest;
 	}
-
-	efree(algorithm_uc);
 }
 /* }}} */
 

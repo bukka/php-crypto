@@ -41,6 +41,8 @@ List of all features for the release
 - Fixed misleading exception in Rand::writeFile if the file cannot be written
 - Fixed Base64::decode and Base64::decodeFinish ignoring incomplete data
 - Fixed memory leak in Base64::decode if the data are invalid
+- Fixed Cipher, Hash and crypto.file stream changing the case of the supplied algorithm
+  name variable
 - Fixed crash when using ciphers with unsupported mode (e.g. AES-WRAP) in Cipher and
   crypto.file stream
 - Fixed Cipher::encryptFinish and Cipher::decryptFinish ignoring AAD if they are called

@@ -17,8 +17,8 @@ function get_meta($stream) {
 }
 
 $algorithms = array(
-	'CHACHA20-POLY1305' => str_repeat('k', 32),
-	'AES-256-OCB' => str_repeat('k', 32),
+	'chacha20-poly1305' => str_repeat('k', 32),
+	'aes-256-ocb' => str_repeat('k', 32),
 );
 
 foreach ($algorithms as $algorithm => $key) {
@@ -73,7 +73,7 @@ foreach ($algorithms as $algorithm => $key) {
 // invalid IV length
 $context = create_context(array(
 	'action' => 'encrypt',
-	'algorithm' => 'CHACHA20-POLY1305',
+	'algorithm' => 'chacha20-poly1305',
 	'key' => $key,
 	'iv' => 'nonce123',
 ));
@@ -95,17 +95,17 @@ var_dump(fopen("crypto.file://$filename", "r", false,
 @unlink(__DIR__ . "/stream_filters_cipher_aead.tmp");
 ?>
 --EXPECTF--
-CHACHA20-POLY1305 0
+chacha20-poly1305 0
 bool(true)
 bool(true)
 bool(true)
 string(7) "success"
-CHACHA20-POLY1305 21
+chacha20-poly1305 21
 bool(true)
 bool(true)
 bool(true)
 string(7) "success"
-CHACHA20-POLY1305 50001
+chacha20-poly1305 50001
 bool(true)
 bool(true)
 bool(true)
@@ -115,17 +115,17 @@ Warning: file_get_contents(): Reading from the crypto stream failed (authenticat
 string(0) ""
 bool(false)
 string(9) "short tag"
-AES-256-OCB 0
+aes-256-ocb 0
 bool(true)
 bool(true)
 bool(true)
 string(7) "success"
-AES-256-OCB 21
+aes-256-ocb 21
 bool(true)
 bool(true)
 bool(true)
 string(7) "success"
-AES-256-OCB 50001
+aes-256-ocb 50001
 bool(true)
 bool(true)
 bool(true)

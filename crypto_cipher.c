@@ -311,11 +311,15 @@ PHP_MINIT_FUNCTION(crypto_cipher)
 
 /* {{{ php_crypto_get_algorithm_object_ex */
 static inline void php_crypto_cipher_set_algorithm_name(zval *object,
-		char *algorithm, size_t algorithm_len)
+		const char *algorithm, size_t algorithm_len)
 {
-	php_crypto_str_toupper(algorithm, algorithm_len);
-	zend_update_property_stringl(php_crypto_cipher_ce, PHP_CRYPTO_OBJ_FOR_PROP(object),
-			"algorithm", sizeof("algorithm")-1, algorithm, algorithm_len);
+	/* the supplied string belongs to the caller so only its copy can be changed */
+	zend_string *algorithm_uc = zend_string_init(algorithm, algorithm_len, 0);
+
+	php_crypto_str_toupper(ZSTR_VAL(algorithm_uc), ZSTR_LEN(algorithm_uc));
+	zend_update_property_str(php_crypto_cipher_ce, PHP_CRYPTO_OBJ_FOR_PROP(object),
+			"algorithm", sizeof("algorithm")-1, algorithm_uc);
+	zend_string_release(algorithm_uc);
 }
 /* }}} */
 
@@ -333,7 +337,7 @@ static bool php_crypto_cipher_is_provided_supported(const EVP_CIPHER *cipher)
 
 /* {{{ php_crypto_get_cipher_algorithm */
 PHP_CRYPTO_API EVP_CIPHER *php_crypto_get_cipher_algorithm(
-		char *algorithm, size_t algorithm_len)
+		const char *algorithm, size_t algorithm_len)
 {
 	const EVP_CIPHER *cipher;
 	EVP_CIPHER *provided_cipher;
@@ -342,12 +346,8 @@ PHP_CRYPTO_API EVP_CIPHER *php_crypto_get_cipher_algorithm(
 		return NULL;
 	}
 
-	php_crypto_str_toupper(algorithm, algorithm_len);
+	/* the name is case insensitive */
 	cipher = EVP_get_cipherbyname(algorithm);
-	if (!cipher) {
-		zend_str_tolower(algorithm, algorithm_len);
-		cipher = EVP_get_cipherbyname(algorithm);
-	}
 	if (cipher) {
 		/* it is static so freeing does nothing */
 		return (EVP_CIPHER *) cipher;
@@ -367,7 +367,7 @@ PHP_CRYPTO_API EVP_CIPHER *php_crypto_get_cipher_algorithm(
 
 /* {{{ php_crypto_get_cipher_algorithm_from_params_ex */
 static EVP_CIPHER *php_crypto_get_cipher_algorithm_from_params_ex(
-		zval *object, char *algorithm, size_t algorithm_len, zval *pz_mode,
+		zval *object, const char *algorithm, size_t algorithm_len, zval *pz_mode,
 		zval *pz_key_size, bool is_static)
 {
 	EVP_CIPHER *cipher;
@@ -438,7 +438,7 @@ static EVP_CIPHER *php_crypto_get_cipher_algorithm_from_params_ex(
 
 /* {{{ php_crypto_get_cipher_algorithm_from_params */
 PHP_CRYPTO_API EVP_CIPHER *php_crypto_get_cipher_algorithm_from_params(
-		char *algorithm, size_t algorithm_len, zval *pz_mode, zval *pz_key_size)
+		const char *algorithm, size_t algorithm_len, zval *pz_mode, zval *pz_key_size)
 {
 	return php_crypto_get_cipher_algorithm_from_params_ex(
 			NULL, algorithm, algorithm_len, pz_mode, pz_key_size, 0);
@@ -457,7 +457,7 @@ static void php_crypto_cipher_set_alg(php_crypto_cipher_object *intern, EVP_CIPH
 
 /* {{{ php_crypto_set_cipher_algorithm_ex */
 static int php_crypto_set_cipher_algorithm_ex(php_crypto_cipher_object *intern,
-		char *algorithm, size_t algorithm_len)
+		const char *algorithm, size_t algorithm_len)
 {
 	EVP_CIPHER *cipher = php_crypto_get_cipher_algorithm(algorithm, algorithm_len);
 	if (!cipher) {
@@ -470,7 +470,7 @@ static int php_crypto_set_cipher_algorithm_ex(php_crypto_cipher_object *intern,
 
 /* {{{ php_crypto_set_cipher_algorithm */
 static int php_crypto_set_cipher_algorithm(zval *object,
-		char *algorithm, size_t algorithm_len)
+		const char *algorithm, size_t algorithm_len)
 {
 	php_crypto_cipher_object *intern = Z_CRYPTO_CIPHER_P(object);
 	php_crypto_cipher_set_algorithm_name(object, algorithm, algorithm_len);
@@ -480,7 +480,7 @@ static int php_crypto_set_cipher_algorithm(zval *object,
 
 /* {{{ php_crypto_set_cipher_algorithm_from_params_ex */
 static int php_crypto_set_cipher_algorithm_from_params_ex(
-		zval *object, char *algorithm, size_t algorithm_len,
+		zval *object, const char *algorithm, size_t algorithm_len,
 		zval *pz_mode, zval *pz_key_size, bool is_static)
 {
 	php_crypto_cipher_object *intern = Z_CRYPTO_CIPHER_P(object);
@@ -498,7 +498,7 @@ static int php_crypto_set_cipher_algorithm_from_params_ex(
 
 /* {{{ php_crypto_set_cipher_algorithm_from_params */
 static int php_crypto_set_cipher_algorithm_from_params(
-		zval *object, char *algorithm, size_t algorithm_len,
+		zval *object, const char *algorithm, size_t algorithm_len,
 		zval *pz_mode, zval *pz_key_size)
 {
 	return php_crypto_set_cipher_algorithm_from_params_ex(
@@ -1071,7 +1071,7 @@ static void php_crypto_cipher_do_all(php_crypto_names *names)
 /* }}} */
 
 /* {{{ php_crypto_cipher_has_algorithm */
-static bool php_crypto_cipher_has_algorithm(char *algorithm, size_t algorithm_len)
+static bool php_crypto_cipher_has_algorithm(const char *algorithm, size_t algorithm_len)
 {
 	EVP_CIPHER *cipher = php_crypto_get_cipher_algorithm(algorithm, algorithm_len);
 	EVP_CIPHER_free(cipher);
@@ -1118,8 +1118,7 @@ PHP_METHOD(Crypto_Cipher, hasMode)
 
 	if (mode == EVP_CIPH_GCM_SIV_MODE) {
 		/* it depends on the used OpenSSL version */
-		char algorithm[] = "AES-128-GCM-SIV";
-		RETURN_BOOL(php_crypto_cipher_has_algorithm(algorithm, sizeof(algorithm) - 1));
+		RETURN_BOOL(php_crypto_cipher_has_algorithm(ZEND_STRL("AES-128-GCM-SIV")));
 	}
 	RETURN_BOOL(php_crypto_get_cipher_mode_ex(mode) != NULL);
 }
@@ -1172,7 +1171,7 @@ PHP_METHOD(Crypto_Cipher, __callStatic)
 	Cipher constructor */
 PHP_METHOD(Crypto_Cipher, __construct)
 {
-	char *algorithm, *algorithm_uc;
+	char *algorithm;
 	size_t algorithm_len;
 	zval *mode = NULL, *key_size = NULL;
 
@@ -1182,10 +1181,8 @@ PHP_METHOD(Crypto_Cipher, __construct)
 	}
 	php_crypto_clear_openssl_errors();
 
-	algorithm_uc = estrdup(algorithm);
 	php_crypto_set_cipher_algorithm_from_params(
-			ZEND_THIS, algorithm_uc, strlen(algorithm_uc), mode, key_size);
-	efree(algorithm_uc);
+			ZEND_THIS, algorithm, strlen(algorithm), mode, key_size);
 }
 /* }}} */
 
