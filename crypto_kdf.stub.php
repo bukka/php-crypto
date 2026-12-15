@@ -12,42 +12,19 @@ class KDFException extends CryptoException
 {
 }
 
-class PBKDF2Exception extends KDFException
-{
-}
-
 /** @not-serializable */
-abstract class KDF
+final class KDF
 {
-    public function __construct(int $length, string $salt = UNKNOWN) {}
+    /** @var string|null */
+    protected $algorithm = null;
 
-    /** @return string|null */
-    abstract public function derive(string $password);
+    public static function getAlgorithms(bool $aliases = false, string $prefix = UNKNOWN): array {}
 
-    /** @return int */
-    public function getLength() {}
+    public static function hasAlgorithm(string $algorithm): bool {}
 
-    /** @return bool */
-    public function setLength(int $length) {}
+    public function __construct(string $algorithm, array $params = []) {}
 
-    /** @return string|null */
-    public function getSalt() {}
+    public function getAlgorithmName(): string {}
 
-    /** @return bool */
-    public function setSalt(string $salt) {}
-}
-
-final class PBKDF2 extends KDF
-{
-    public function __construct(string $hashAlgorithm, int $length, string $salt = UNKNOWN, int $iterations = 1000) {}
-
-    public function derive(string $password): string|null {}
-
-    public function getIterations(): int {}
-
-    public function setIterations(int $iterations): bool {}
-
-    public function getHashAlgorithm(): string|null {}
-
-    public function setHashAlgorithm(string $hashAlgorithm): bool {}
+    public function derive(int $length, array $params = []): string {}
 }

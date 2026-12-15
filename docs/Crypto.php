@@ -565,138 +565,91 @@ class MACException extends \Exception {
 }
 
 /**
- * Abstract class for KDF subclasses
+ * Class providing key derivation functions
  */
-abstract class KDF {
+final class KDF {
+    /**
+     * Returns KDF algorithms
+     * @param bool $aliases
+     * @param string $prefix
+     * @return array
+     */
+    public static function getAlgorithms($aliases = false, $prefix = null) {}
+    
+    /**
+     * Finds out whether algorithm exists
+     * @param string $algorithm
+     * @return bool
+     */
+    public static function hasAlgorithm($algorithm) {}
+    
     /**
      * KDF constructor
-     * @param int $length
-     * @param string $salt
+     * @param string $algorithm
+     * @param array $params
      */
-    public function __construct($length, $salt = NULL) {}
+    public function __construct($algorithm, $params = []) {}
     
     /**
-     * Get key length
-     * @return int
-     */
-    public function getLength() {}
-    
-    /**
-     * Set key length
-     * @param int $length
-     * @return bool
-     */
-    public function setLength($length) {}
-    
-    /**
-     * Get salt
+     * Returns KDF algorithm string
      * @return string
      */
-    public function getSalt() {}
+    public function getAlgorithmName() {}
     
     /**
-     * Set salt
-     * @param string $salt
-     * @return bool
+     * Derives key of the requested length
+     * @param int $length
+     * @param array $params
+     * @return string
      */
-    public function setSalt($salt) {}
+    public function derive($length, $params = []) {}
     
 }
 
 /**
  * Exception class for KDF errors
  */
-class KDFException {
+class KDFException extends \Exception {
     
     /**
-     * The key lenght is too low
+     * KDF algorithm '%s' not found
      */
-    const KEY_LENGTH_LOW = 1;
+    const KDF_ALGORITHM_NOT_FOUND = 1;
     
     /**
-     * The key lenght is too high
+     * KDF parameter '%s' is not supported by the algorithm
      */
-    const KEY_LENGTH_HIGH = 2;
+    const PARAM_NOT_SUPPORTED = 2;
     
     /**
-     * The salt is too long
+     * KDF parameter '%s' has an invalid type
      */
-    const SALT_LENGTH_HIGH = 3;
+    const PARAM_TYPE_INVALID = 3;
     
     /**
-     * The password is too long
+     * KDF parameter '%s' must not contain null bytes
      */
-    const PASSWORD_LENGTH_INVALID = 4;
+    const PARAM_VALUE_INVALID = 4;
     
     /**
-     * KDF derivation failed
+     * Initialization of KDF algorithm '%s' failed (invalid parameters)
      */
-    const DERIVATION_FAILED = 5;
-    
-}
-
-/**
- * Class providing PBKDF2 functionality
- */
-final class PBKDF2 extends KDF {
-    /**
-     * KDF constructor
-     * @param string $hashAlgorithm
-     * @param int $length
-     * @param string $salt
-     * @param int $iterations
-     */
-    public function __construct($hashAlgorithm, $length, $salt = NULL, $iterations = 1000) {}
+    const INIT_FAILED = 5;
     
     /**
-     * Deriver hash for password
-     * @param string $password
-     * @return string
+     * The key length is too low
      */
-    public function derive($password) {}
+    const KEY_LENGTH_LOW = 6;
     
     /**
-     * Get iterations
-     * @return int
+     * The key length is too high
      */
-    public function getIterations() {}
+    const KEY_LENGTH_HIGH = 7;
     
     /**
-     * Set iterations
-     * @param int $iterations
-     * @return bool
+     * KDF derivation failed (missing or invalid parameters)
      */
-    public function setIterations($iterations) {}
-    
-    /**
-     * Get hash algorithm
-     * @return string
-     */
-    public function getHashAlgorithm() {}
-    
-    /**
-     * Set hash algorithm
-     * @param string $hashAlgorithm
-     * @return bool
-     */
-    public function setHashAlgorithm($hashAlgorithm) {}
-    
-}
-
-/**
- * Exception class for PBKDF2 errors
- */
-class PBKDF2Exception extends KDFException {
-    
-    /**
-     * Hash algorithm '%s' not found
-     */
-    const HASH_ALGORITHM_NOT_FOUND = 1;
-    
-    /**
-     * Iterations count is too high
-     */
-    const ITERATIONS_HIGH = 2;
+    const DERIVATION_FAILED = 8;
     
 }
 

@@ -1,67 +1,228 @@
 ## KDF
 
-The `KDF` abstract class represent base class for all Key Derivation Functions.
-It is a parent of [`PBKDF2`](pbkdf2.md).
+The `KDF` class provides key derivation functions. It is a wrapper of the OpenSSL `EVP_KDF`
+API so it supports all algorithms that are provided by the used OpenSSL version.
+
+The class is final and its objects can be cloned but not serialized.
+
+### Parameters
+
+The inputs of the algorithm (including the password or key) are passed as an array of parameters.
+The names are the same as the OpenSSL parameter names. The following table contains the most
+common algorithms.
+
+| Algorithm             | Parameters                                                             | OpenSSL |
+|-----------------------|------------------------------------------------------------------------|---------|
+| `PBKDF2`              | `pass`, `salt`, `iter`, `digest`                                       | 3.0     |
+| `SCRYPT`              | `pass`, `salt`, `n`, `r`, `p`, `maxmem_bytes`                          | 3.0     |
+| `HKDF`                | `key`, `salt`, `info`, `digest`, `mode`                                | 3.0     |
+| `ARGON2ID`, `ARGON2I`, `ARGON2D` | `pass`, `salt`, `secret`, `ad`, `iter`, `memcost`, `lanes`, `threads` | 3.2     |
+
+All supported parameters are described in the OpenSSL documentation of the algorithm
+(e.g. [EVP_KDF-PBKDF2](https://docs.openssl.org/3.0/man7/EVP_KDF-PBKDF2/)).
+
+The parameters can be passed to the constructor, to `KDF::derive` or to both of them. If the same
+parameter is passed to both, then the one passed to `KDF::derive` is used for that call. It is
+usually best to pass the settings to the constructor and the password and salt to `KDF::derive`.
+
+The type of the value has to match the type of the parameter. It means that it has to be
+`string` for strings and `int` or `bool` for numbers. Values are not converted. The
+parameters that are not supported by the algorithm are not ignored and result in
+an exception. The `size` parameter cannot be used because the length is an argument
+of `KDF::derive`.
+
+**The cost parameters should be always set because the OpenSSL defaults might be too low for
+passwords.** For example `PBKDF2` uses SHA1 and 2048 iterations if `digest` and `iter` are
+not set.
+
+### Migration from PBKDF2
+
+The `PBKDF2` class and `PBKDF2Exception` were removed in version 0.4.0 and `KDF` is no longer
+an abstract class that can be extended.
+
+```php
+// before
+$pbkdf2 = new \Crypto\PBKDF2('sha256', 32, $salt, 100000);
+$key = $pbkdf2->derive($password);
+
+// after
+$kdf = new \Crypto\KDF('PBKDF2', ['digest' => 'sha256', 'iter' => 100000]);
+$key = $kdf->derive(32, ['pass' => $password, 'salt' => $salt]);
+```
+
+The other differences are:
+
+- The default number of iterations was 1000 in the `PBKDF2` class. It has to be set explicitly
+(`'iter' => 1000`) to get the same key if it was not passed to the constructor.
+- The hash algorithm was always required but now SHA1 is used if `digest` is not set.
+- The getters and setters were removed. The changed values can be passed to `KDF::derive`.
+- All errors are reported using `KDFException`.
+
+### Static Methods
+
+#### `KDF::getAlgorithms($aliases = false, $prefix = null)`
+
+_**Description**_: Returns all KDF algorithms.
+
+This static method returns a sorted list of all algorithms that are available in
+the loaded OpenSSL providers. Some algorithms have aliases (including object identifiers)
+that are returned if the `$aliases` parameter is `true`. The `$prefix` allows filtering by
+the supplied prefix string.
+
+##### *Parameters*
+
+*aliases* : `bool` - whether to show aliases
+*prefix* : `string` - prefix that is used for filtering of the result
+
+##### *Throws*
+
+This method does not throw any exception.
+
+##### *Return value*
+
+`array`: list of supported KDF algorithms
+
+##### *Examples*
+
+```php
+print_r(\Crypto\KDF::getAlgorithms());
+```
+
+#### `KDF::hasAlgorithm($algorithm)`
+
+_**Description**_: Finds out whether the supplied algorithm is supported
+
+This static method checks if the supplied KDF algorithm is supported.
+
+##### *Parameters*
+
+*algorithm* : `string` - algorithm name
+
+##### *Throws*
+
+This method does not throw any exception.
+
+##### *Return value*
+
+`bool`: if the algorithm is supported, returns `true`, otherwise `false`
+
+##### *Examples*
+
+```php
+if (\Crypto\KDF::hasAlgorithm('ARGON2ID')) {
+    // use Argon2id
+}
+```
 
 ### Instance Methods
 
-#### `KDF::__construct($length, $salt = NUL)`
+#### `KDF::__construct($algorithm, $params = [])`
 
-_**Description**_: Creates a new `KDF` class.
+_**Description**_: Creates a new `KDF` object.
 
-The `KDF` class is an abstract class which means that it can't be instantiated.
-This constructor defines just logic for its subclasses. It sets a supplied
-length and salt if supplied. It can throw `KDFException` if the salt size
-or length is over the max limits.
+The constructor checks if the algorithm is found, if it supports all supplied
+parameters and if their values are accepted by OpenSSL. If not, then `KDFException` is thrown.
+It does not check if all required parameters are set because they can be passed
+to `KDF::derive`.
 
 ##### *Parameters*
 
-*length* : `int` - the key length
-*salt* : `string` - the salt
+*algorithm* : `string` - the KDF algorithm name (e.g. `PBKDF2`, `HKDF`)
+*params* : `array` - the [algorithm parameters](#parameters)
 
 ##### *Return value*
 
-`KDF`: New instances of the `KDF` subclass.
+`KDF`: New instance of the `KDF` class.
 
 ##### *Throws*
 
 It can throw `KDFException` with code
 
-- `KDFException::KEY_LENGTH_LOW` - the supplied key length is too low
-- `KDFException::KEY_LENGTH_HIGH` - the supplied key length is too high
-- `KDFException::SALT_LENGTH_HIGH` - if the data length exceeds
-C INT_MAX
+- `KDFException::KDF_ALGORITHM_NOT_FOUND` - the supplied algorithm is not found
+- `KDFException::PARAM_NOT_SUPPORTED` - the algorithm does not support the parameter
+- `KDFException::PARAM_TYPE_INVALID` - the type of the parameter value is invalid
+- `KDFException::PARAM_VALUE_INVALID` - the text value (e.g. name of the hash algorithm)
+contains a null byte
+- `KDFException::INIT_FAILED` - some parameter value is invalid
 
-#### `KDF::derive($password)`
+##### *Examples*
 
-_**Description**_: An abstract method to derive the key from the password.
+```php
+$kdf = new \Crypto\KDF('PBKDF2', ['digest' => 'sha256', 'iter' => 600000]);
+```
 
-The `derive` abstract method has to be used in all subclasses to derive
-the key from the supplied password. If the derivation fails, it must
-throw `KDFException`.
+If the parameters are passed by user, then it might be a good idea to
+wrap it in a try/catch block:
+```php
+try {
+    $kdf = new \Crypto\KDF('PBKDF2', ['digest' => $hash_algorithm, 'iter' => 600000]);
+}
+catch (\Crypto\KDFException $e) {
+    echo $e->getMessage();
+}
+```
+
+#### `KDF::derive($length, $params = [])`
+
+_**Description**_: Derives a key.
+
+This method derives a key of the requested length using parameters passed to the constructor
+and `$params`. The object is not changed so the method can be called repeatedly and
+`$params` are not used for the next calls.
 
 ##### *Parameters*
 
-*password* : `string` - the password
-
-##### *Return value*
-
-`string`: Derived key.
+*length* : `int` - the length of the derived key in bytes
+*params* : `array` - the [algorithm parameters](#parameters)
 
 ##### *Throws*
 
-The implementing method can throw `KDFException` with code
+It can throw `KDFException` with code
 
-- `KDFException::DERIVATION_FAILED` - the derivation failed
-- `KDFException::PASSWORD_LENGTH_INVALID` - if the password length
-exceeds C INT_MAX
+- `KDFException::PARAM_NOT_SUPPORTED` - the algorithm does not support the parameter
+- `KDFException::PARAM_TYPE_INVALID` - the type of the parameter value is invalid
+- `KDFException::PARAM_VALUE_INVALID` - the text value (e.g. name of the hash algorithm)
+contains a null byte
+- `KDFException::KEY_LENGTH_LOW` - the length is lower than 1
+- `KDFException::KEY_LENGTH_HIGH` - the length exceeds C INT_MAX
+- `KDFException::DERIVATION_FAILED` - the derivation failed which means that some required
+parameter is missing or that the length or some parameter value is invalid
 
-#### `KDF::getLength()`
+##### *Return value*
 
-_**Description**_: Returns a length of the derived key.
+`string`: The derived key in binary encoding.
 
-This method returns a lenght of the key that will be or was derived
-by the `KDF::derive`.
+##### *Examples*
+
+```php
+// PBKDF2
+$kdf = new \Crypto\KDF('PBKDF2', ['digest' => 'sha256', 'iter' => 600000]);
+$key = $kdf->derive(32, ['pass' => $password, 'salt' => $salt]);
+
+// scrypt (it requires 128 * n * r bytes of memory and maxmem_bytes is 32 MiB by default)
+$kdf = new \Crypto\KDF('SCRYPT', [
+    'n' => 131072,
+    'r' => 8,
+    'p' => 1,
+    'maxmem_bytes' => 256 * 1024 * 1024,
+]);
+$key = $kdf->derive(32, ['pass' => $password, 'salt' => $salt]);
+
+// Argon2id (memcost is in KiB)
+$kdf = new \Crypto\KDF('ARGON2ID', ['memcost' => 65536, 'iter' => 3, 'lanes' => 4]);
+$key = $kdf->derive(32, ['pass' => $password, 'salt' => $salt]);
+
+// more keys from a single secret using HKDF
+$kdf = new \Crypto\KDF('HKDF', ['digest' => 'sha256', 'key' => $secret, 'salt' => $salt]);
+$encryption_key = $kdf->derive(16, ['info' => 'encryption']);
+$mac_key = $kdf->derive(32, ['info' => 'authentication']);
+```
+
+#### `KDF::getAlgorithmName()`
+
+_**Description**_: Returns a KDF algorithm name.
+
+It returns the name that was passed to the constructor converted to upper case.
 
 ##### *Parameters*
 
@@ -73,65 +234,12 @@ This method does not throw any exception.
 
 ##### *Return value*
 
-`int`: The lenght of the derived key.
+`string`: The name of the KDF algorithm (e.g. `PBKDF2`)
 
-#### `KDF::getSalt()`
+##### *Examples*
 
-_**Description**_: Returns salt for the key derivation.
-
-This method returns salt string that will be used when deriving a key
-using `KDF::derive`.
-
-##### *Parameters*
-
-This method has no parameters.
-
-##### *Throws*
-
-This method does not throw any exception.
-
-##### *Return value*
-
-`string`: The salt.
-
-#### `KDF::setLength($length)`
-
-_**Description**_: Sets a length for the derived key.
-
-This method sets a length that will be the string length of the derived key.
-
-##### *Parameters*
-
-*length* : `int` - key length
-
-##### *Throws*
-
-It can throw `KDFException` with code
-
-- `KDFException::KEY_LENGTH_LOW` - if key length is less than 0
-- `KDFException::KEY_LENGTH_HIGH` - if key length is more than C INT_MAX
-value
-
-##### *Return value*
-
-`bool`: true if the key length was set succesfully
-
-#### `KDF::setSalt($salt)`
-
-_**Description**_: Sets salt for the key derivation.
-
-This method sets salt that will be used when deriving key using `KDF::derive`.
-
-##### *Parameters*
-
-*salt* : `string` - salt for the key derivation
-
-##### *Throws*
-
-It can throw `KDFException` with code
-
-- `KDFException::SALT_LENGTH_HIGH` - if the salt length is more than C INT_MAX
-
-##### *Return value*
-
-`bool`: true if the salt was set succesfully
+```php
+$kdf = new \Crypto\KDF('pbkdf2');
+// this will output PBKDF2
+echo $kdf->getAlgorithmName();
+```

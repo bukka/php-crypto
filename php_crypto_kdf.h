@@ -20,22 +20,12 @@
 #include "php.h"
 #include "php_crypto.h"
 
-typedef enum {
-	PHP_CRYPTO_KDF_TYPE_NONE,
-	PHP_CRYPTO_KDF_TYPE_PBKDF2
-} php_crypto_kdf_type;
+#include <openssl/kdf.h>
 
 typedef struct {
-	php_crypto_kdf_type type;
-	union {
-		struct {
-			const EVP_MD *md;
-			int iter;
-		} pbkdf2;
-	} ctx;
-	char *salt;
-	int salt_len;
-	int key_len;
+	EVP_KDF *kdf;
+	/* parameters passed to the constructor */
+	HashTable *params;
 	zend_object std;
 } php_crypto_kdf_object;
 
@@ -46,21 +36,13 @@ static inline php_crypto_kdf_object *php_crypto_kdf_from_obj(zend_object *obj)
 
 #define Z_CRYPTO_KDF_P(zv) php_crypto_kdf_from_obj(Z_OBJ_P(zv))
 
-
-#define PHP_CRYPTO_PBKDF2_CTX_MD(pobj) (pobj)->ctx.pbkdf2.md
-#define PHP_CRYPTO_PBKDF2_CTX_ITER(pobj) (pobj)->ctx.pbkdf2.iter
-
-#define PHP_CRYPTO_PBKDF2_ITER_DEFAULT 1000
-
 /* Exceptions */
 PHP_CRYPTO_EXCEPTION_EXPORT(KDF)
-PHP_CRYPTO_EXCEPTION_EXPORT(PBKDF2)
 
 /* CLASSES */
 
 /* Class entries */
 extern PHP_CRYPTO_API zend_class_entry *php_crypto_kdf_ce;
-extern PHP_CRYPTO_API zend_class_entry *php_crypto_pbkdf2_ce;
 
 /* USER METHODS */
 

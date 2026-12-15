@@ -45,9 +45,7 @@
 - Setting input and output stream based filters (hex, base64...)
 
 ## KDF
-- Add support for scrypt
-  - EVP_PBE_scrypt
-- Add support HKDF
+- Include reason of the failure (OpenSSL error) in the exception message
 
 ## Hash
 - Test context for Hash resuming

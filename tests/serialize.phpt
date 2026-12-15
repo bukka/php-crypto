@@ -2,16 +2,11 @@
 Serialization is not allowed
 --FILE--
 <?php
-class SubKDF extends Crypto\KDF {
-	function derive($password) {}
-}
-
 $objects = array(
 	new Crypto\Cipher('aes-128-cbc'),
 	new Crypto\Hash('sha256'),
 	new Crypto\MAC('HMAC', 'key', array('digest' => 'sha256')),
-	new Crypto\PBKDF2('sha256', 16),
-	new SubKDF(16),
+	new Crypto\KDF('PBKDF2', array('digest' => 'sha256')),
 	new Crypto\Base64(),
 	new Crypto\Rand(),
 );
@@ -42,9 +37,7 @@ Serialization of 'Crypto\Hash' is not allowed
 bool(false)
 Serialization of 'Crypto\MAC' is not allowed
 bool(false)
-Serialization of 'Crypto\PBKDF2' is not allowed
-bool(false)
-Serialization of 'SubKDF' is not allowed
+Serialization of 'Crypto\KDF' is not allowed
 bool(false)
 Serialization of 'Crypto\Base64' is not allowed
 bool(false)

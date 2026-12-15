@@ -2,8 +2,7 @@
 Final classes
 --FILE--
 <?php
-// KDF is a parent of other classes
-$classes = array('Cipher', 'Hash', 'MAC', 'KDF', 'PBKDF2', 'Rand', 'Base64', 'CryptoException');
+$classes = array('Cipher', 'Hash', 'MAC', 'KDF', 'Rand', 'Base64', 'CryptoException');
 foreach ($classes as $class) {
 	$rc = new ReflectionClass("Crypto\\$class");
 	echo implode(' ', Reflection::getModifierNames($rc->getModifiers())) . " $class\n";
@@ -13,8 +12,7 @@ foreach ($classes as $class) {
 final Cipher
 final Hash
 final MAC
-abstract KDF
-final PBKDF2
+final KDF
 final Rand
 final Base64
  CryptoException

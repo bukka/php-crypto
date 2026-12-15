@@ -14,8 +14,11 @@ List of all features for the release
   - MAC no longer extends Hash and MACException no longer extends HashException
   - MAC object cannot be updated after creating digest
 - Added support for CMAC keys that are longer than the cipher block size (e.g. AES-256)
-- Changed Cipher, Hash, MAC, PBKDF2, Rand and Base64 classes to be final
-- Added return types to the final classes (since PHP 8.0)
+- Changed KDF class to be a wrapper of the OpenSSL EVP_KDF API supporting all KDF
+  algorithms (e.g. HKDF, scrypt, Argon2)
+  - Removed PBKDF2 and PBKDF2Exception classes (see docs/kdf.md for migration)
+- Changed all classes except exceptions to be final
+- Added return types to all methods (since PHP 8.0)
 - Disallowed serialization of all classes except exceptions
 - Fixed crash when cloning Cipher object with AAD set
 - Fixed fatal error when cloning Cipher object before initialization

@@ -50,22 +50,13 @@ class Apidoc {
 			),
 			array(
 				'name' => 'Crypto\KDF',
-				'abstract' => true,
-				'description' => 'Abstract class for KDF subclasses',
+				'prefix' => 'final',
+				'description' => 'Class providing key derivation functions',
 			),
 			array(
 				'name' => 'Crypto\KDFException',
+				'parent' => 'Exception',
 				'description' => 'Exception class for KDF errors',
-			),
-			array(
-				'name' => 'Crypto\PBKDF2',
-				'parent' => 'Crypto\KDF',
-				'description' => 'Class providing PBKDF2 functionality',
-			),
-			array(
-				'name' => 'Crypto\PBKDF2Exception',
-				'parent' => 'Crypto\KDFException',
-				'description' => 'Exception class for PBKDF2 errors',
 			),
 			array(
 				'name' => 'Crypto\Base64',
@@ -115,10 +106,6 @@ class Apidoc {
 				),
 				'Crypto\KDFException' => array(
 					'name' => 'KDF',
-					'file' => '/crypto_kdf.c',
-				),
-				'Crypto\PBKDF2Exception' => array(
-					'name' => 'PBKDF2',
 					'file' => '/crypto_kdf.c',
 				),
 				'Crypto\Base64Exception' => array(
