@@ -1,5 +1,5 @@
 /* This is a generated file, edit crypto_hash.stub.php instead.
- * Stub hash: 375f07ab5d5935ac7841a2953afff9671f91d1b0 */
+ * Stub hash: 01d16829b74ab9d0b68da8b5715ca20cd7a32de7 */
 
 ZEND_BEGIN_ARG_INFO_EX(arginfo_class_Crypto_Hash_getAlgorithms, 0, 0, 0)
 	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, aliases, _IS_BOOL, 0, "false")
@@ -142,9 +142,10 @@ static zend_class_entry *register_class_Crypto_HMAC(zend_class_entry *class_entr
 
 	INIT_NS_CLASS_ENTRY(ce, "Crypto", "HMAC", NULL);
 #if (PHP_VERSION_ID >= 80400)
-	class_entry = zend_register_internal_class_with_flags(&ce, class_entry_Crypto_MAC, 0);
+	class_entry = zend_register_internal_class_with_flags(&ce, class_entry_Crypto_MAC, ZEND_ACC_FINAL);
 #else
 	class_entry = zend_register_internal_class_ex(&ce, class_entry_Crypto_MAC);
+	class_entry->ce_flags |= ZEND_ACC_FINAL;
 #endif
 
 	return class_entry;
@@ -156,9 +157,10 @@ static zend_class_entry *register_class_Crypto_CMAC(zend_class_entry *class_entr
 
 	INIT_NS_CLASS_ENTRY(ce, "Crypto", "CMAC", NULL);
 #if (PHP_VERSION_ID >= 80400)
-	class_entry = zend_register_internal_class_with_flags(&ce, class_entry_Crypto_MAC, 0);
+	class_entry = zend_register_internal_class_with_flags(&ce, class_entry_Crypto_MAC, ZEND_ACC_FINAL);
 #else
 	class_entry = zend_register_internal_class_ex(&ce, class_entry_Crypto_MAC);
+	class_entry->ce_flags |= ZEND_ACC_FINAL;
 #endif
 
 	return class_entry;

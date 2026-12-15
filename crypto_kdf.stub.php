@@ -37,22 +37,17 @@ abstract class KDF
     public function setSalt(string $salt) {}
 }
 
-class PBKDF2 extends KDF
+final class PBKDF2 extends KDF
 {
     public function __construct(string $hashAlgorithm, int $length, string $salt = UNKNOWN, int $iterations = 1000) {}
 
-    /** @return string|null */
-    public function derive(string $password) {}
+    public function derive(string $password): string|null {}
 
-    /** @return int */
-    public function getIterations() {}
+    public function getIterations(): int {}
 
-    /** @return bool */
-    public function setIterations(int $iterations) {}
+    public function setIterations(int $iterations): bool {}
 
-    /** @return string|null */
-    public function getHashAlgorithm() {}
+    public function getHashAlgorithm(): string|null {}
 
-    /** @return bool */
-    public function setHashAlgorithm(string $hashAlgorithm) {}
+    public function setHashAlgorithm(string $hashAlgorithm): bool {}
 }

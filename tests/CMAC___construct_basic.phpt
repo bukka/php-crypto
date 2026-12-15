@@ -32,17 +32,8 @@ catch (Crypto\MACException $e) {
 		echo "NOT FOUND\n";
 	}
 }
-// sub classing
-class SubCMAC extends Crypto\CMAC {
-	function __construct($key, $algorithm) {
-		parent::__construct($key, $algorithm);
-		echo $this->algorithm . "\n";
-	}
-}
-$subcmac = new SubCMAC($key, 'aes-128-cbc');
 ?>
 --EXPECT--
 FOUND
 KEY LENGTH INVALID
 NOT FOUND
-AES-128-CBC

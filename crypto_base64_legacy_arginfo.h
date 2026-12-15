@@ -1,5 +1,5 @@
 /* This is a generated file, edit crypto_base64.stub.php instead.
- * Stub hash: f165ad8e15313cb8a6311be7838c8ecd5b63fc74 */
+ * Stub hash: 3261d026cbad4961eee6e9f9aaa2434510bddde0 */
 
 ZEND_BEGIN_ARG_INFO_EX(arginfo_class_Crypto_Base64_encode, 0, 0, 1)
 	ZEND_ARG_INFO(0, data)
@@ -57,9 +57,10 @@ static zend_class_entry *register_class_Crypto_Base64(void)
 
 	INIT_NS_CLASS_ENTRY(ce, "Crypto", "Base64", class_Crypto_Base64_methods);
 #if (PHP_VERSION_ID >= 80400)
-	class_entry = zend_register_internal_class_with_flags(&ce, NULL, 0);
+	class_entry = zend_register_internal_class_with_flags(&ce, NULL, ZEND_ACC_FINAL);
 #else
 	class_entry = zend_register_internal_class_ex(&ce, NULL);
+	class_entry->ce_flags |= ZEND_ACC_FINAL;
 #endif
 
 	return class_entry;

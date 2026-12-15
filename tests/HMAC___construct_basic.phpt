@@ -15,16 +15,7 @@ catch (Crypto\MACException $e) {
 		echo "NOT FOUND\n";
 	}
 }
-// sub classing
-class SubHMAC extends Crypto\HMAC {
-	function __construct($key, $algorithm) {
-		parent::__construct($key, $algorithm);
-		echo $this->algorithm . "\n";
-	}
-}
-$subhmac = new SubHMAC('key', 'sha256');
 ?>
 --EXPECT--
 FOUND
 NOT FOUND
-SHA256

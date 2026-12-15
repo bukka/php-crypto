@@ -5,7 +5,7 @@ namespace Crypto;
 /**
  * Class providing cipher algorithms
  */
-class Cipher {
+final class Cipher {
     const MODE_ECB = 1;
     const MODE_CBC = 2;
     const MODE_CFB = 3;
@@ -474,13 +474,13 @@ class MACException extends HashException {
 /**
  * Class providing HMAC functionality
  */
-class HMAC extends MAC {
+final class HMAC extends MAC {
 }
 
 /**
  * Class providing CMAC functionality
  */
-class CMAC extends MAC {
+final class CMAC extends MAC {
 }
 
 /**
@@ -557,7 +557,7 @@ class KDFException {
 /**
  * Class providing PBKDF2 functionality
  */
-class PBKDF2 extends KDF {
+final class PBKDF2 extends KDF {
     /**
      * KDF constructor
      * @param string $hashAlgorithm
@@ -622,7 +622,7 @@ class PBKDF2Exception extends KDFException {
 /**
  * Class for base64 encoding and docoding
  */
-class Base64 {
+final class Base64 {
     /**
      * Encodes string $data to base64 encoding
      * @param string $data
@@ -708,7 +708,7 @@ class Base64Exception extends \Exception {
 /**
  * Class for generating random numbers
  */
-class Rand {
+final class Rand {
     /**
      * Generates pseudo random bytes
      * @param int $num

@@ -1,5 +1,5 @@
 /* This is a generated file, edit crypto_kdf.stub.php instead.
- * Stub hash: 2b8c731e3d2ee9c9d5dd2bebedcef3814313a9e4 */
+ * Stub hash: 43be446a4231a4eade8e72c2c1862efdcd8a7359 */
 
 ZEND_BEGIN_ARG_INFO_EX(arginfo_class_Crypto_KDF___construct, 0, 0, 1)
 	ZEND_ARG_TYPE_INFO(0, length, IS_LONG, 0)
@@ -30,17 +30,21 @@ ZEND_BEGIN_ARG_INFO_EX(arginfo_class_Crypto_PBKDF2___construct, 0, 0, 2)
 	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, iterations, IS_LONG, 0, "1000")
 ZEND_END_ARG_INFO()
 
-#define arginfo_class_Crypto_PBKDF2_derive arginfo_class_Crypto_KDF_derive
+ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_class_Crypto_PBKDF2_derive, 0, 1, IS_STRING, 1)
+	ZEND_ARG_TYPE_INFO(0, password, IS_STRING, 0)
+ZEND_END_ARG_INFO()
 
-#define arginfo_class_Crypto_PBKDF2_getIterations arginfo_class_Crypto_KDF_getLength
+ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_class_Crypto_PBKDF2_getIterations, 0, 0, IS_LONG, 0)
+ZEND_END_ARG_INFO()
 
-ZEND_BEGIN_ARG_INFO_EX(arginfo_class_Crypto_PBKDF2_setIterations, 0, 0, 1)
+ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_class_Crypto_PBKDF2_setIterations, 0, 1, _IS_BOOL, 0)
 	ZEND_ARG_TYPE_INFO(0, iterations, IS_LONG, 0)
 ZEND_END_ARG_INFO()
 
-#define arginfo_class_Crypto_PBKDF2_getHashAlgorithm arginfo_class_Crypto_KDF_getLength
+ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_class_Crypto_PBKDF2_getHashAlgorithm, 0, 0, IS_STRING, 1)
+ZEND_END_ARG_INFO()
 
-ZEND_BEGIN_ARG_INFO_EX(arginfo_class_Crypto_PBKDF2_setHashAlgorithm, 0, 0, 1)
+ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_class_Crypto_PBKDF2_setHashAlgorithm, 0, 1, _IS_BOOL, 0)
 	ZEND_ARG_TYPE_INFO(0, hashAlgorithm, IS_STRING, 0)
 ZEND_END_ARG_INFO()
 
@@ -133,9 +137,10 @@ static zend_class_entry *register_class_Crypto_PBKDF2(zend_class_entry *class_en
 
 	INIT_NS_CLASS_ENTRY(ce, "Crypto", "PBKDF2", class_Crypto_PBKDF2_methods);
 #if (PHP_VERSION_ID >= 80400)
-	class_entry = zend_register_internal_class_with_flags(&ce, class_entry_Crypto_KDF, 0);
+	class_entry = zend_register_internal_class_with_flags(&ce, class_entry_Crypto_KDF, ZEND_ACC_FINAL);
 #else
 	class_entry = zend_register_internal_class_ex(&ce, class_entry_Crypto_KDF);
+	class_entry->ce_flags |= ZEND_ACC_FINAL;
 #endif
 
 	return class_entry;

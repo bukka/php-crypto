@@ -1,26 +1,26 @@
 /* This is a generated file, edit crypto_rand.stub.php instead.
- * Stub hash: 4e249db3d173db6364f9d984d4aab85e5a214961 */
+ * Stub hash: 9cbcbffa0f3e0d1a7a17589fe16ab3afdd878cf5 */
 
-ZEND_BEGIN_ARG_INFO_EX(arginfo_class_Crypto_Rand_generate, 0, 0, 1)
+ZEND_BEGIN_ARG_WITH_RETURN_TYPE_MASK_EX(arginfo_class_Crypto_Rand_generate, 0, 1, MAY_BE_STRING|MAY_BE_FALSE)
 	ZEND_ARG_TYPE_INFO(0, num, IS_LONG, 0)
 	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, must_be_strong, _IS_BOOL, 0, "true")
 	ZEND_ARG_INFO_WITH_DEFAULT_VALUE(1, returned_strong_result, "null")
 ZEND_END_ARG_INFO()
 
-ZEND_BEGIN_ARG_INFO_EX(arginfo_class_Crypto_Rand_seed, 0, 0, 1)
+ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_class_Crypto_Rand_seed, 0, 1, IS_VOID, 0)
 	ZEND_ARG_TYPE_INFO(0, buf, IS_STRING, 0)
 	ZEND_ARG_TYPE_INFO(0, entropy, IS_DOUBLE, 0)
 ZEND_END_ARG_INFO()
 
-ZEND_BEGIN_ARG_INFO_EX(arginfo_class_Crypto_Rand_cleanup, 0, 0, 0)
+ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_class_Crypto_Rand_cleanup, 0, 0, IS_VOID, 0)
 ZEND_END_ARG_INFO()
 
-ZEND_BEGIN_ARG_INFO_EX(arginfo_class_Crypto_Rand_loadFile, 0, 0, 1)
+ZEND_BEGIN_ARG_WITH_RETURN_TYPE_MASK_EX(arginfo_class_Crypto_Rand_loadFile, 0, 1, MAY_BE_LONG|MAY_BE_FALSE)
 	ZEND_ARG_TYPE_INFO(0, filename, IS_STRING, 0)
 	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, max_bytes, IS_LONG, 0, "-1")
 ZEND_END_ARG_INFO()
 
-ZEND_BEGIN_ARG_INFO_EX(arginfo_class_Crypto_Rand_writeFile, 0, 0, 1)
+ZEND_BEGIN_ARG_WITH_RETURN_TYPE_MASK_EX(arginfo_class_Crypto_Rand_writeFile, 0, 1, MAY_BE_LONG|MAY_BE_FALSE)
 	ZEND_ARG_TYPE_INFO(0, filename, IS_STRING, 0)
 ZEND_END_ARG_INFO()
 
@@ -59,13 +59,13 @@ static zend_class_entry *register_class_Crypto_Rand(void)
 
 	INIT_NS_CLASS_ENTRY(ce, "Crypto", "Rand", class_Crypto_Rand_methods);
 #if (PHP_VERSION_ID >= 80400)
-	class_entry = zend_register_internal_class_with_flags(&ce, NULL, ZEND_ACC_NOT_SERIALIZABLE);
+	class_entry = zend_register_internal_class_with_flags(&ce, NULL, ZEND_ACC_FINAL|ZEND_ACC_NOT_SERIALIZABLE);
 #else
 	class_entry = zend_register_internal_class_ex(&ce, NULL);
 #if (PHP_VERSION_ID >= 80100)
-	class_entry->ce_flags |= ZEND_ACC_NOT_SERIALIZABLE;
+	class_entry->ce_flags |= ZEND_ACC_FINAL|ZEND_ACC_NOT_SERIALIZABLE;
 #elif (PHP_VERSION_ID >= 80000)
-	class_entry->ce_flags |= 0;
+	class_entry->ce_flags |= ZEND_ACC_FINAL;
 #endif
 #endif
 

@@ -13,25 +13,19 @@ class Base64Exception extends CryptoException
 }
 
 /** @not-serializable */
-class Base64
+final class Base64
 {
-    /** @return string|null */
-    public static function encode(string $data) {}
+    public static function encode(string $data): string|null {}
 
-    /** @return string|false */
-    public static function decode(string $data) {}
+    public static function decode(string $data): string|false {}
 
     public function __construct() {}
 
-    /** @return string|false|null */
-    public function encodeUpdate(string $data) {}
+    public function encodeUpdate(string $data): string|false|null {}
 
-    /** @return string|false */
-    public function encodeFinish() {}
+    public function encodeFinish(): string|false {}
 
-    /** @return string|false */
-    public function decodeUpdate(string $data) {}
+    public function decodeUpdate(string $data): string|false {}
 
-    /** @return string|false */
-    public function decodeFinish() {}
+    public function decodeFinish(): string|false {}
 }

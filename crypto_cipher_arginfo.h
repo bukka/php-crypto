@@ -1,20 +1,20 @@
 /* This is a generated file, edit crypto_cipher.stub.php instead.
- * Stub hash: 484e71299f49a17f7de9c7d6a796f7fe8315f282 */
+ * Stub hash: 7005e1044d677e078ce5e1652d8b6865e40af181 */
 
-ZEND_BEGIN_ARG_INFO_EX(arginfo_class_Crypto_Cipher_getAlgorithms, 0, 0, 0)
+ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_class_Crypto_Cipher_getAlgorithms, 0, 0, IS_ARRAY, 0)
 	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, aliases, _IS_BOOL, 0, "false")
 	ZEND_ARG_TYPE_INFO(0, prefix, IS_STRING, 0)
 ZEND_END_ARG_INFO()
 
-ZEND_BEGIN_ARG_INFO_EX(arginfo_class_Crypto_Cipher_hasAlgorithm, 0, 0, 1)
+ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_class_Crypto_Cipher_hasAlgorithm, 0, 1, _IS_BOOL, 0)
 	ZEND_ARG_TYPE_INFO(0, algorithm, IS_STRING, 0)
 ZEND_END_ARG_INFO()
 
-ZEND_BEGIN_ARG_INFO_EX(arginfo_class_Crypto_Cipher_hasMode, 0, 0, 1)
+ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_class_Crypto_Cipher_hasMode, 0, 1, _IS_BOOL, 0)
 	ZEND_ARG_TYPE_INFO(0, mode, IS_LONG, 0)
 ZEND_END_ARG_INFO()
 
-ZEND_BEGIN_ARG_INFO_EX(arginfo_class_Crypto_Cipher___callStatic, 0, 0, 2)
+ZEND_BEGIN_ARG_WITH_RETURN_OBJ_INFO_EX(arginfo_class_Crypto_Cipher___callStatic, 0, 2, Crypto\\Cipher, 0)
 	ZEND_ARG_TYPE_INFO(0, name, IS_STRING, 0)
 	ZEND_ARG_TYPE_INFO(0, arguments, IS_ARRAY, 0)
 ZEND_END_ARG_INFO()
@@ -25,21 +25,22 @@ ZEND_BEGIN_ARG_INFO_EX(arginfo_class_Crypto_Cipher___construct, 0, 0, 1)
 	ZEND_ARG_INFO_WITH_DEFAULT_VALUE(0, key_size, "null")
 ZEND_END_ARG_INFO()
 
-ZEND_BEGIN_ARG_INFO_EX(arginfo_class_Crypto_Cipher_getAlgorithmName, 0, 0, 0)
+ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_class_Crypto_Cipher_getAlgorithmName, 0, 0, IS_STRING, 0)
 ZEND_END_ARG_INFO()
 
-ZEND_BEGIN_ARG_INFO_EX(arginfo_class_Crypto_Cipher_encryptInit, 0, 0, 1)
+ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_class_Crypto_Cipher_encryptInit, 0, 1, _IS_BOOL, 0)
 	ZEND_ARG_TYPE_INFO(0, key, IS_STRING, 0)
 	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, iv, IS_STRING, 0, "\"\"")
 ZEND_END_ARG_INFO()
 
-ZEND_BEGIN_ARG_INFO_EX(arginfo_class_Crypto_Cipher_encryptUpdate, 0, 0, 1)
+ZEND_BEGIN_ARG_WITH_RETURN_TYPE_MASK_EX(arginfo_class_Crypto_Cipher_encryptUpdate, 0, 1, MAY_BE_STRING|MAY_BE_FALSE)
 	ZEND_ARG_TYPE_INFO(0, data, IS_STRING, 0)
 ZEND_END_ARG_INFO()
 
-#define arginfo_class_Crypto_Cipher_encryptFinish arginfo_class_Crypto_Cipher_getAlgorithmName
+ZEND_BEGIN_ARG_WITH_RETURN_TYPE_MASK_EX(arginfo_class_Crypto_Cipher_encryptFinish, 0, 0, MAY_BE_STRING|MAY_BE_FALSE)
+ZEND_END_ARG_INFO()
 
-ZEND_BEGIN_ARG_INFO_EX(arginfo_class_Crypto_Cipher_encrypt, 0, 0, 2)
+ZEND_BEGIN_ARG_WITH_RETURN_TYPE_MASK_EX(arginfo_class_Crypto_Cipher_encrypt, 0, 2, MAY_BE_STRING|MAY_BE_FALSE)
 	ZEND_ARG_TYPE_INFO(0, data, IS_STRING, 0)
 	ZEND_ARG_TYPE_INFO(0, key, IS_STRING, 0)
 	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, iv, IS_STRING, 0, "\"\"")
@@ -49,29 +50,30 @@ ZEND_END_ARG_INFO()
 
 #define arginfo_class_Crypto_Cipher_decryptUpdate arginfo_class_Crypto_Cipher_encryptUpdate
 
-#define arginfo_class_Crypto_Cipher_decryptFinish arginfo_class_Crypto_Cipher_getAlgorithmName
+#define arginfo_class_Crypto_Cipher_decryptFinish arginfo_class_Crypto_Cipher_encryptFinish
 
 #define arginfo_class_Crypto_Cipher_decrypt arginfo_class_Crypto_Cipher_encrypt
 
-#define arginfo_class_Crypto_Cipher_getBlockSize arginfo_class_Crypto_Cipher_getAlgorithmName
+ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_class_Crypto_Cipher_getBlockSize, 0, 0, IS_LONG, 0)
+ZEND_END_ARG_INFO()
 
-#define arginfo_class_Crypto_Cipher_getKeyLength arginfo_class_Crypto_Cipher_getAlgorithmName
+#define arginfo_class_Crypto_Cipher_getKeyLength arginfo_class_Crypto_Cipher_getBlockSize
 
-#define arginfo_class_Crypto_Cipher_getIVLength arginfo_class_Crypto_Cipher_getAlgorithmName
+#define arginfo_class_Crypto_Cipher_getIVLength arginfo_class_Crypto_Cipher_getBlockSize
 
-#define arginfo_class_Crypto_Cipher_getMode arginfo_class_Crypto_Cipher_getAlgorithmName
+#define arginfo_class_Crypto_Cipher_getMode arginfo_class_Crypto_Cipher_getBlockSize
 
-#define arginfo_class_Crypto_Cipher_getTag arginfo_class_Crypto_Cipher_getAlgorithmName
+#define arginfo_class_Crypto_Cipher_getTag arginfo_class_Crypto_Cipher_encryptFinish
 
-ZEND_BEGIN_ARG_INFO_EX(arginfo_class_Crypto_Cipher_setTag, 0, 0, 1)
+ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_class_Crypto_Cipher_setTag, 0, 1, _IS_BOOL, 0)
 	ZEND_ARG_TYPE_INFO(0, tag, IS_STRING, 0)
 ZEND_END_ARG_INFO()
 
-ZEND_BEGIN_ARG_INFO_EX(arginfo_class_Crypto_Cipher_setTagLength, 0, 0, 1)
+ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_class_Crypto_Cipher_setTagLength, 0, 1, _IS_BOOL, 0)
 	ZEND_ARG_TYPE_INFO(0, tag_length, IS_LONG, 0)
 ZEND_END_ARG_INFO()
 
-ZEND_BEGIN_ARG_INFO_EX(arginfo_class_Crypto_Cipher_setAAD, 0, 0, 1)
+ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_class_Crypto_Cipher_setAAD, 0, 1, _IS_BOOL, 0)
 	ZEND_ARG_TYPE_INFO(0, aad, IS_STRING, 0)
 ZEND_END_ARG_INFO()
 
@@ -144,13 +146,13 @@ static zend_class_entry *register_class_Crypto_Cipher(void)
 
 	INIT_NS_CLASS_ENTRY(ce, "Crypto", "Cipher", class_Crypto_Cipher_methods);
 #if (PHP_VERSION_ID >= 80400)
-	class_entry = zend_register_internal_class_with_flags(&ce, NULL, ZEND_ACC_NOT_SERIALIZABLE);
+	class_entry = zend_register_internal_class_with_flags(&ce, NULL, ZEND_ACC_FINAL|ZEND_ACC_NOT_SERIALIZABLE);
 #else
 	class_entry = zend_register_internal_class_ex(&ce, NULL);
 #if (PHP_VERSION_ID >= 80100)
-	class_entry->ce_flags |= ZEND_ACC_NOT_SERIALIZABLE;
+	class_entry->ce_flags |= ZEND_ACC_FINAL|ZEND_ACC_NOT_SERIALIZABLE;
 #elif (PHP_VERSION_ID >= 80000)
-	class_entry->ce_flags |= 0;
+	class_entry->ce_flags |= ZEND_ACC_FINAL;
 #endif
 #endif
 

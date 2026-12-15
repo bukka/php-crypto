@@ -8,6 +8,8 @@ List of all features for the release
 - Removed phpc dependency
 - Added support for PHP 8.6
 - Added stub files for generating of arginfo and class registration
+- Changed Cipher, HMAC, CMAC, PBKDF2, Rand and Base64 classes to be final
+- Added return types to the final classes (since PHP 8.0)
 - Disallowed serialization of all classes except exceptions
 - Fixed order of the MAC constructor parameters in reflection
 - Fixed crash when cloning Cipher object with AAD set

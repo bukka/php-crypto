@@ -1,5 +1,5 @@
 /* This is a generated file, edit crypto_kdf.stub.php instead.
- * Stub hash: 2b8c731e3d2ee9c9d5dd2bebedcef3814313a9e4 */
+ * Stub hash: 43be446a4231a4eade8e72c2c1862efdcd8a7359 */
 
 ZEND_BEGIN_ARG_INFO_EX(arginfo_class_Crypto_KDF___construct, 0, 0, 1)
 	ZEND_ARG_INFO(0, length)
@@ -129,9 +129,10 @@ static zend_class_entry *register_class_Crypto_PBKDF2(zend_class_entry *class_en
 
 	INIT_NS_CLASS_ENTRY(ce, "Crypto", "PBKDF2", class_Crypto_PBKDF2_methods);
 #if (PHP_VERSION_ID >= 80400)
-	class_entry = zend_register_internal_class_with_flags(&ce, class_entry_Crypto_KDF, 0);
+	class_entry = zend_register_internal_class_with_flags(&ce, class_entry_Crypto_KDF, ZEND_ACC_FINAL);
 #else
 	class_entry = zend_register_internal_class_ex(&ce, class_entry_Crypto_KDF);
+	class_entry->ce_flags |= ZEND_ACC_FINAL;
 #endif
 
 	return class_entry;

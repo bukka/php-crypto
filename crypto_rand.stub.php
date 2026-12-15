@@ -13,23 +13,18 @@ class RandException extends CryptoException
 }
 
 /** @not-serializable */
-class Rand
+final class Rand
 {
     /**
      * @param bool $returned_strong_result
-     * @return string|false
      */
-    public static function generate(int $num, bool $must_be_strong = true, &$returned_strong_result = null) {}
+    public static function generate(int $num, bool $must_be_strong = true, &$returned_strong_result = null): string|false {}
 
-    /** @return void */
-    public static function seed(string $buf, float $entropy = UNKNOWN) {}
+    public static function seed(string $buf, float $entropy = UNKNOWN): void {}
 
-    /** @return void */
-    public static function cleanup() {}
+    public static function cleanup(): void {}
 
-    /** @return int|false */
-    public static function loadFile(string $filename, int $max_bytes = -1) {}
+    public static function loadFile(string $filename, int $max_bytes = -1): int|false {}
 
-    /** @return int|false */
-    public static function writeFile(string $filename) {}
+    public static function writeFile(string $filename): int|false {}
 }

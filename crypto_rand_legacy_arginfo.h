@@ -1,5 +1,5 @@
 /* This is a generated file, edit crypto_rand.stub.php instead.
- * Stub hash: 4e249db3d173db6364f9d984d4aab85e5a214961 */
+ * Stub hash: 9cbcbffa0f3e0d1a7a17589fe16ab3afdd878cf5 */
 
 ZEND_BEGIN_ARG_INFO_EX(arginfo_class_Crypto_Rand_generate, 0, 0, 1)
 	ZEND_ARG_INFO(0, num)
@@ -59,9 +59,10 @@ static zend_class_entry *register_class_Crypto_Rand(void)
 
 	INIT_NS_CLASS_ENTRY(ce, "Crypto", "Rand", class_Crypto_Rand_methods);
 #if (PHP_VERSION_ID >= 80400)
-	class_entry = zend_register_internal_class_with_flags(&ce, NULL, 0);
+	class_entry = zend_register_internal_class_with_flags(&ce, NULL, ZEND_ACC_FINAL);
 #else
 	class_entry = zend_register_internal_class_ex(&ce, NULL);
+	class_entry->ce_flags |= ZEND_ACC_FINAL;
 #endif
 
 	return class_entry;

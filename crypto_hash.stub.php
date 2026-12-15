@@ -57,10 +57,10 @@ abstract class MAC extends Hash
     public function __construct(string $key, string $algorithm) {}
 }
 
-class HMAC extends MAC
+final class HMAC extends MAC
 {
 }
 
-class CMAC extends MAC
+final class CMAC extends MAC
 {
 }

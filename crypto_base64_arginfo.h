@@ -1,22 +1,27 @@
 /* This is a generated file, edit crypto_base64.stub.php instead.
- * Stub hash: f165ad8e15313cb8a6311be7838c8ecd5b63fc74 */
+ * Stub hash: 3261d026cbad4961eee6e9f9aaa2434510bddde0 */
 
-ZEND_BEGIN_ARG_INFO_EX(arginfo_class_Crypto_Base64_encode, 0, 0, 1)
+ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_class_Crypto_Base64_encode, 0, 1, IS_STRING, 1)
 	ZEND_ARG_TYPE_INFO(0, data, IS_STRING, 0)
 ZEND_END_ARG_INFO()
 
-#define arginfo_class_Crypto_Base64_decode arginfo_class_Crypto_Base64_encode
+ZEND_BEGIN_ARG_WITH_RETURN_TYPE_MASK_EX(arginfo_class_Crypto_Base64_decode, 0, 1, MAY_BE_STRING|MAY_BE_FALSE)
+	ZEND_ARG_TYPE_INFO(0, data, IS_STRING, 0)
+ZEND_END_ARG_INFO()
 
 ZEND_BEGIN_ARG_INFO_EX(arginfo_class_Crypto_Base64___construct, 0, 0, 0)
 ZEND_END_ARG_INFO()
 
-#define arginfo_class_Crypto_Base64_encodeUpdate arginfo_class_Crypto_Base64_encode
+ZEND_BEGIN_ARG_WITH_RETURN_TYPE_MASK_EX(arginfo_class_Crypto_Base64_encodeUpdate, 0, 1, MAY_BE_STRING|MAY_BE_FALSE|MAY_BE_NULL)
+	ZEND_ARG_TYPE_INFO(0, data, IS_STRING, 0)
+ZEND_END_ARG_INFO()
 
-#define arginfo_class_Crypto_Base64_encodeFinish arginfo_class_Crypto_Base64___construct
+ZEND_BEGIN_ARG_WITH_RETURN_TYPE_MASK_EX(arginfo_class_Crypto_Base64_encodeFinish, 0, 0, MAY_BE_STRING|MAY_BE_FALSE)
+ZEND_END_ARG_INFO()
 
-#define arginfo_class_Crypto_Base64_decodeUpdate arginfo_class_Crypto_Base64_encode
+#define arginfo_class_Crypto_Base64_decodeUpdate arginfo_class_Crypto_Base64_decode
 
-#define arginfo_class_Crypto_Base64_decodeFinish arginfo_class_Crypto_Base64___construct
+#define arginfo_class_Crypto_Base64_decodeFinish arginfo_class_Crypto_Base64_encodeFinish
 
 ZEND_METHOD(Crypto_Base64, encode);
 ZEND_METHOD(Crypto_Base64, decode);
@@ -57,13 +62,13 @@ static zend_class_entry *register_class_Crypto_Base64(void)
 
 	INIT_NS_CLASS_ENTRY(ce, "Crypto", "Base64", class_Crypto_Base64_methods);
 #if (PHP_VERSION_ID >= 80400)
-	class_entry = zend_register_internal_class_with_flags(&ce, NULL, ZEND_ACC_NOT_SERIALIZABLE);
+	class_entry = zend_register_internal_class_with_flags(&ce, NULL, ZEND_ACC_FINAL|ZEND_ACC_NOT_SERIALIZABLE);
 #else
 	class_entry = zend_register_internal_class_ex(&ce, NULL);
 #if (PHP_VERSION_ID >= 80100)
-	class_entry->ce_flags |= ZEND_ACC_NOT_SERIALIZABLE;
+	class_entry->ce_flags |= ZEND_ACC_FINAL|ZEND_ACC_NOT_SERIALIZABLE;
 #elif (PHP_VERSION_ID >= 80000)
-	class_entry->ce_flags |= 0;
+	class_entry->ce_flags |= ZEND_ACC_FINAL;
 #endif
 #endif
 

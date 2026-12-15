@@ -13,7 +13,7 @@ class CipherException extends CryptoException
 }
 
 /** @not-serializable */
-class Cipher
+final class Cipher
 {
     /**
      * @var int
@@ -59,17 +59,13 @@ class Cipher
     /** @var string|null */
     protected $algorithm = null;
 
-    /** @return array */
-    public static function getAlgorithms(bool $aliases = false, string $prefix = UNKNOWN) {}
+    public static function getAlgorithms(bool $aliases = false, string $prefix = UNKNOWN): array {}
 
-    /** @return bool */
-    public static function hasAlgorithm(string $algorithm) {}
+    public static function hasAlgorithm(string $algorithm): bool {}
 
-    /** @return bool */
-    public static function hasMode(int $mode) {}
+    public static function hasMode(int $mode): bool {}
 
-    /** @return Cipher */
-    public static function __callStatic(string $name, array $arguments) {}
+    public static function __callStatic(string $name, array $arguments): Cipher {}
 
     /**
      * @param int|string|null $mode
@@ -77,54 +73,37 @@ class Cipher
      */
     public function __construct(string $algorithm, $mode = null, $key_size = null) {}
 
-    /** @return string */
-    public function getAlgorithmName() {}
+    public function getAlgorithmName(): string {}
 
-    /** @return bool */
-    public function encryptInit(string $key, string $iv = "") {}
+    public function encryptInit(string $key, string $iv = ""): bool {}
 
-    /** @return string|false */
-    public function encryptUpdate(string $data) {}
+    public function encryptUpdate(string $data): string|false {}
 
-    /** @return string|false */
-    public function encryptFinish() {}
+    public function encryptFinish(): string|false {}
 
-    /** @return string|false */
-    public function encrypt(string $data, string $key, string $iv = "") {}
+    public function encrypt(string $data, string $key, string $iv = ""): string|false {}
 
-    /** @return bool */
-    public function decryptInit(string $key, string $iv = "") {}
+    public function decryptInit(string $key, string $iv = ""): bool {}
 
-    /** @return string|false */
-    public function decryptUpdate(string $data) {}
+    public function decryptUpdate(string $data): string|false {}
 
-    /** @return string|false */
-    public function decryptFinish() {}
+    public function decryptFinish(): string|false {}
 
-    /** @return string|false */
-    public function decrypt(string $data, string $key, string $iv = "") {}
+    public function decrypt(string $data, string $key, string $iv = ""): string|false {}
 
-    /** @return int */
-    public function getBlockSize() {}
+    public function getBlockSize(): int {}
 
-    /** @return int */
-    public function getKeyLength() {}
+    public function getKeyLength(): int {}
 
-    /** @return int */
-    public function getIVLength() {}
+    public function getIVLength(): int {}
 
-    /** @return int */
-    public function getMode() {}
+    public function getMode(): int {}
 
-    /** @return string|false */
-    public function getTag() {}
+    public function getTag(): string|false {}
 
-    /** @return bool */
-    public function setTag(string $tag) {}
+    public function setTag(string $tag): bool {}
 
-    /** @return bool */
-    public function setTagLength(int $tag_length) {}
+    public function setTagLength(int $tag_length): bool {}
 
-    /** @return bool */
-    public function setAAD(string $aad) {}
+    public function setAAD(string $aad): bool {}
 }
