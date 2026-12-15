@@ -10,6 +10,7 @@ List of all features for the release
 - Fixed crash when cloning Cipher object with AAD set
 - Fixed lost tag length when cloning Cipher object
 - Fixed size and block size of cloned HMAC and CMAC objects
+- Fixed Cipher algorithm look up if the key size is a string
 - Fixed crash when unknown filter type is used in crypto.file stream
 - Fixed crash when including file using crypto.file stream
 - Fixed errors being emitted as warnings instead of exceptions after opening

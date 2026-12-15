@@ -190,7 +190,7 @@ is thrown.
 
 *mode* : `int` - mode constant
 
-*key_size* : `int` - algorithm key size
+*key_size* : `int`|`string` - algorithm key size
 
 ##### *Throws*
 

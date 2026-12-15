@@ -523,14 +523,12 @@ static const EVP_CIPHER *php_crypto_get_cipher_algorithm_from_params_ex(
 
 	/* copy key size if available */
 	if (pz_key_size && Z_TYPE_P(pz_key_size) != IS_NULL) {
-		if (Z_TYPE_P(pz_key_size) == IS_STRING) {
-			smart_string_appendl(&alg_buf, Z_STRVAL_P(pz_key_size), Z_STRLEN_P(pz_key_size));
-		} else {
-			zend_string *key_size = zval_get_string(pz_key_size);
+		zend_string *key_size = zval_get_string(pz_key_size);
+		if (ZSTR_LEN(key_size) > 0) {
 			smart_string_appendl(&alg_buf, ZSTR_VAL(key_size), ZSTR_LEN(key_size));
 			smart_string_appendc(&alg_buf, '-');
-			zend_string_release(key_size);
 		}
+		zend_string_release(key_size);
 	}
 
 	/* copy mode */

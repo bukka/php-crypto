@@ -97,6 +97,7 @@
     <file role="test" name="Cipher___clone_aead.phpt"/>
     <file role="test" name="Cipher___clone_basic.phpt"/>
     <file role="test" name="Cipher___construct_basic.phpt"/>
+    <file role="test" name="Cipher___construct_key_size.phpt"/>
     <file role="test" name="Cipher_decryptFinish_basic.phpt"/>
     <file role="test" name="Cipher_decryptInit_basic.phpt"/>
     <file role="test" name="Cipher_decryptUpdate_basic.phpt"/>
