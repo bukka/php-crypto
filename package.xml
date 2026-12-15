@@ -126,6 +126,7 @@
     <file role="test" name="Cipher_encryptInit_basic.phpt"/>
     <file role="test" name="Cipher_encryptUpdate_basic.phpt"/>
     <file role="test" name="Cipher_encrypt_basic.phpt"/>
+    <file role="test" name="Cipher_finish_no_update_aead.phpt"/>
     <file role="test" name="Cipher_getAlgorithmName_basic.phpt"/>
     <file role="test" name="Cipher_getAlgorithms_all_basic.phpt"/>
     <file role="test" name="Cipher_getAlgorithms_ccm_basic.phpt"/>

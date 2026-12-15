@@ -36,6 +36,11 @@ List of all features for the release
 - Fixed misleading exception in Rand::writeFile if the file cannot be written
 - Fixed Base64::decode and Base64::decodeFinish ignoring incomplete data
 - Fixed memory leak in Base64::decode if the data are invalid
+- Fixed Cipher::encryptFinish and Cipher::decryptFinish ignoring AAD if they are called
+  without any update
+- Fixed Cipher::decryptFinish not verifying tag in CCM mode if it is called without any
+  update
+- Fixed memory leak in Cipher::getTag if the tag cannot be retrieved
 - Fixed crash when cloning Cipher object with AAD set
 - Fixed fatal error when cloning Cipher object before initialization
 - Fixed lost tag length when cloning Cipher object

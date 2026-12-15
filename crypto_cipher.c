@@ -723,10 +723,52 @@ static int php_crypto_cipher_auth_init(
 }
 /* }}} */
 
+/* {{{ php_crypto_cipher_update_ctx */
+static int php_crypto_cipher_update_ctx(
+		php_crypto_cipher_object *intern, const php_crypto_cipher_mode *mode, int enc,
+		char *out, int *out_len, const char *data, int data_len)
+{
+	if (!EVP_CipherUpdate(PHP_CRYPTO_CIPHER_CTX(intern),
+			(unsigned char *) out, out_len, (const unsigned char *) data, data_len)) {
+		/* the tag is verified during the update if the length is pre-initialized (CCM mode) */
+		if (!enc && mode->auth_inlen_init) {
+			php_crypto_error(PHP_CRYPTO_ERROR_ARGS(Cipher, TAG_VERIFY_FAILED));
+		} else {
+			php_crypto_error(PHP_CRYPTO_ERROR_ARGS(Cipher, UPDATE_FAILED));
+		}
+		return FAILURE;
+	}
+	return SUCCESS;
+}
+/* }}} */
+
+/* {{{ php_crypto_cipher_finish_ctx */
+static int php_crypto_cipher_finish_ctx(
+		php_crypto_cipher_object *intern, const php_crypto_cipher_mode *mode, int enc,
+		char *out, int *out_len)
+{
+	*out_len = 0;
+	if (!enc && mode->auth_inlen_init) {
+		/* already verified during the update */
+		return SUCCESS;
+	}
+	if (!EVP_CipherFinal_ex(PHP_CRYPTO_CIPHER_CTX(intern), (unsigned char *) out, out_len)) {
+		if (!enc && mode->auth_enc) {
+			php_crypto_error(PHP_CRYPTO_ERROR_ARGS(Cipher, TAG_VERIFY_FAILED));
+		} else {
+			php_crypto_error(PHP_CRYPTO_ERROR_ARGS(Cipher, FINISH_FAILED));
+		}
+		return FAILURE;
+	}
+	return SUCCESS;
+}
+/* }}} */
+
 /* {{{ php_crypto_cipher_update */
 static inline void php_crypto_cipher_update(INTERNAL_FUNCTION_PARAMETERS, int enc)
 {
 	php_crypto_cipher_object *intern;
+	const php_crypto_cipher_mode *mode;
 	zend_string *out;
 	char *data;
 	size_t data_str_size;
@@ -763,19 +805,12 @@ static inline void php_crypto_cipher_update(INTERNAL_FUNCTION_PARAMETERS, int en
 	update_len = out_len;
 	out = zend_string_alloc(out_len, 0);
 
-	/* update encryption context */
-	if (!EVP_CipherUpdate(PHP_CRYPTO_CIPHER_CTX(intern),
-			(unsigned char *) ZSTR_VAL(out), &update_len,
-			(unsigned char *) data, data_len)) {
-		/* get mode info */
-		const php_crypto_cipher_mode *mode = php_crypto_get_cipher_mode_ex(
-					PHP_CRYPTO_CIPHER_MODE_VALUE(intern));
+	/* get mode info */
+	mode = php_crypto_get_cipher_mode_ex(PHP_CRYPTO_CIPHER_MODE_VALUE(intern));
 
-		if (!enc && mode->auth_inlen_init) {
-			php_crypto_error(PHP_CRYPTO_ERROR_ARGS(Cipher, TAG_VERIFY_FAILED));
-		} else {
-			php_crypto_error(PHP_CRYPTO_ERROR_ARGS(Cipher, UPDATE_FAILED));
-		}
+	/* update encryption context */
+	if (php_crypto_cipher_update_ctx(
+			intern, mode, enc, ZSTR_VAL(out), &update_len, data, data_len) == FAILURE) {
 		zend_string_release(out);
 		RETURN_FALSE;
 	}
@@ -818,14 +853,17 @@ static inline void php_crypto_cipher_finish(INTERNAL_FUNCTION_PARAMETERS, int en
 	/* get mode info */
 	mode = php_crypto_get_cipher_mode_ex(PHP_CRYPTO_CIPHER_MODE_VALUE(intern));
 
+	/* if there was no update, then AAD and empty data have not been processed yet */
+	if (mode->auth_enc && PHP_CRYPTO_CIPHER_IS_IN_INIT_STATE(intern) &&
+			(php_crypto_cipher_auth_init(intern, 0) == FAILURE ||
+			php_crypto_cipher_update_ctx(
+				intern, mode, enc, ZSTR_VAL(out), &final_len, "", 0) == FAILURE)) {
+		zend_string_release(out);
+		RETURN_FALSE;
+	}
+
 	/* finalize cipher context */
-	if ((enc || !mode->auth_inlen_init) && !EVP_CipherFinal_ex(PHP_CRYPTO_CIPHER_CTX(intern),
-			(unsigned char *) ZSTR_VAL(out), &final_len)) {
-		if (!enc && mode->auth_enc) {
-			php_crypto_error(PHP_CRYPTO_ERROR_ARGS(Cipher, TAG_VERIFY_FAILED));
-		} else {
-			php_crypto_error(PHP_CRYPTO_ERROR_ARGS(Cipher, FINISH_FAILED));
-		}
+	if (php_crypto_cipher_finish_ctx(intern, mode, enc, ZSTR_VAL(out), &final_len) == FAILURE) {
 		zend_string_release(out);
 		RETURN_FALSE;
 	}
@@ -876,26 +914,15 @@ static inline void php_crypto_cipher_crypt(INTERNAL_FUNCTION_PARAMETERS, int enc
 	mode = php_crypto_get_cipher_mode_ex(PHP_CRYPTO_CIPHER_MODE_VALUE(intern));
 
 	/* update encryption context */
-	if (!EVP_CipherUpdate(PHP_CRYPTO_CIPHER_CTX(intern),
-			(unsigned char *) ZSTR_VAL(out), &update_len,
-			(unsigned char *) data, data_len)) {
-		if (!enc && mode->auth_inlen_init) {
-			php_crypto_error(PHP_CRYPTO_ERROR_ARGS(Cipher, TAG_VERIFY_FAILED));
-		} else {
-			php_crypto_error(PHP_CRYPTO_ERROR_ARGS(Cipher, UPDATE_FAILED));
-		}
+	if (php_crypto_cipher_update_ctx(
+			intern, mode, enc, ZSTR_VAL(out), &update_len, data, data_len) == FAILURE) {
 		zend_string_release(out);
 		RETURN_FALSE;
 	}
 
 	/* finalize cipher context */
-	if ((enc || !mode->auth_inlen_init) && !EVP_CipherFinal_ex(PHP_CRYPTO_CIPHER_CTX(intern),
-			(unsigned char *) (ZSTR_VAL(out) + update_len), &final_len)) {
-		if (!enc && mode->auth_enc) {
-			php_crypto_error(PHP_CRYPTO_ERROR_ARGS(Cipher, TAG_VERIFY_FAILED));
-		} else {
-			php_crypto_error(PHP_CRYPTO_ERROR_ARGS(Cipher, FINISH_FAILED));
-		}
+	if (php_crypto_cipher_finish_ctx(
+			intern, mode, enc, ZSTR_VAL(out) + update_len, &final_len) == FAILURE) {
 		zend_string_release(out);
 		RETURN_FALSE;
 	}
@@ -1175,6 +1202,7 @@ PHP_METHOD(Crypto_Cipher, getTag)
 	if (!EVP_CIPHER_CTX_ctrl(PHP_CRYPTO_CIPHER_CTX(intern),
 			mode->auth_get_tag_flag, tag_len, ZSTR_VAL(tag))) {
 		php_crypto_error(PHP_CRYPTO_ERROR_ARGS(Cipher, TAG_GETTER_FAILED));
+		zend_string_release(tag);
 		RETURN_FALSE;
 	}
 
