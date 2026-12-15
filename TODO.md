@@ -41,11 +41,8 @@
 - Add support for `EVP_CIPHER_CTX_rand_key`
 - Improved list of all algorithms - show just once (currently lc, uc [aes, AES])
 - Review cloning
-  - There are some issues for some modes (e.g. gcm and old OpenSSL)
   - Use exception when cloning fails
 - Setting input and output stream based filters (hex, base64...)
-- Fix memleak for $cipher->encryptUpdate(...) . fceThrowingExc();
-  - It's just for PHP 5 (no memleak in 7)
 
 ## KDF
 - Add support for scrypt
@@ -57,9 +54,6 @@
   - it happens when calling `update` after `digest`
 - Add verification function for Hash
 - Add method for getting MD type (use `EVP_MD_type`)
-- Hash::update returns copy of object (check if data are not copied)
-  - it would be better to return the same object and just add ref
-  - this is probably just for PHP 5 as it is correct on PHP 7
 - Find out and document when the hash `digest` resp. `hexdigest` throws exc
 
 ## Rand
@@ -68,16 +62,9 @@
 - Add open_basedir check
   - `Rand::loadFile`
   - `Rand::writeFile`
-- Sort out thread safety for Linux TS build
-  - Add locks using CRYPTO_set_locking_callback
-- Resolve a locking issue with OpenSSL Rand on Windows
-  - maybe it could use php_win32_get_random_bytes
-  - http://lxr.php.net/xref/PHP_5_6/win32/winutil.c#80
 
 ## Build
 - Remove build dependency on openssl ext
-- Version check for minimum version
-  - At least 1.0.1 should be used
 
 ## General
 - Add generic API deprecation support
@@ -85,10 +72,9 @@
   - Separate OpenSSL emitted errors and PHP Crypto extenstion errors
 - Add file for utility functions
   - Containing `{prefix}_strtoupper_dup` for algorithm name conversion
-- Improve GitHub CI version to run on older PHP version if they will be kept
 - Improve overflow handling
   - try inline the functions (make sure it works on Travis)
-  - test all overflow checks on PHP 7 (skip PHP 5) 32 and 64 bit
+  - test all overflow checks on 32 and 64 bit
 - Add tests for algorithm name arg variable chenging
   - it used to uppercase a string in passed variable
   - it's been fixed but there are no test for that

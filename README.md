@@ -9,10 +9,10 @@ The php-crypto is an objective wrapper for OpenSSL Crypto library.
 
 Before starting with installation of this extensions, the `OpenSSL` library
 has to be installed. It is defaultly installed on the most Linux distributions.
-The minimal version of OpenSSL that is supported is 1.1.1.
+The minimal version of OpenSSL that is supported is 3.0.
 
 Of course PHP has to be installed too. The minimal version that is supported is
-5.6 as the extension uses namespaces.
+7.4.
 
 #### Fedora
 

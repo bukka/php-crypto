@@ -94,6 +94,7 @@
     <file role="test" name="CMAC_hexdigest_basic.phpt"/>
     <file role="test" name="CMAC_update_basic.phpt"/>
     <file role="test" name="Cipher___callStatic_basic.phpt"/>
+    <file role="test" name="Cipher___clone_aead.phpt"/>
     <file role="test" name="Cipher___clone_basic.phpt"/>
     <file role="test" name="Cipher___construct_basic.phpt"/>
     <file role="test" name="Cipher_decryptFinish_basic.phpt"/>
@@ -110,6 +111,7 @@
     <file role="test" name="Cipher_getBlockSize_basic.phpt"/>
     <file role="test" name="Cipher_getIVLength_basic.phpt"/>
     <file role="test" name="Cipher_getKeyLength_basic.phpt"/>
+    <file role="test" name="Cipher_getMode_basic.phpt"/>
     <file role="test" name="Cipher_getTag_ccm_basic.phpt"/>
     <file role="test" name="Cipher_getTag_gcm_basic.phpt"/>
     <file role="test" name="Cipher_hasAlgorithm_basic.phpt"/>
@@ -145,6 +147,7 @@
     <file role="test" name="KDF_getSalt_basic.phpt"/>
     <file role="test" name="KDF_setLength_basic.phpt"/>
     <file role="test" name="KDF_setSalt_basic.phpt"/>
+    <file role="test" name="MAC___clone_size.phpt"/>
     <file role="test" name="PBKDF2___clone_basic.phpt"/>
     <file role="test" name="PBKDF2___construct_basic.phpt"/>
     <file role="test" name="PBKDF2_derive_basic.phpt"/>
@@ -157,6 +160,7 @@
     <file role="test" name="Rand_loadFile_basic.phpt"/>
     <file role="test" name="Rand_seed_basic.phpt"/>
     <file role="test" name="Rand_writeFile_basic.phpt"/>
+    <file role="test" name="stream_file_plain_include.phpt"/>
     <file role="test" name="stream_file_plain_open.phpt"/>
     <file role="test" name="stream_file_plain_read.phpt"/>
     <file role="test" name="stream_file_plain_seek.phpt"/>
@@ -170,13 +174,14 @@
     <file role="test" name="stream_filters_cipher_gcm_dec_write.phpt"/>
     <file role="test" name="stream_filters_cipher_gcm_enc_read.phpt"/>
     <file role="test" name="stream_filters_cipher_gcm_enc_write.phpt"/>
+    <file role="test" name="stream_filters_type_unknown.phpt"/>
    </dir>
   </dir>
  </contents>
  <dependencies>
   <required>
    <php>
-    <min>5.6.0</min>
+    <min>7.4.0</min>
    </php>
    <pearinstaller>
     <min>1.4.0a1</min>

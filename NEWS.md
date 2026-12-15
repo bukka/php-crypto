@@ -3,8 +3,15 @@
 List of all features for the release
 
 ## 0.4.0
-- Set minimal OpenSSL version to 1.1.1
-- Set minimal PHP version to 5.6
+- Set minimal OpenSSL version to 3.0
+- Set minimal PHP version to 7.4
+- Removed phpc dependency
+- Added support for PHP 8.6
+- Fixed crash when cloning Cipher object with AAD set
+- Fixed lost tag length when cloning Cipher object
+- Fixed size and block size of cloned HMAC and CMAC objects
+- Fixed crash when unknown filter type is used in crypto.file stream
+- Fixed crash when including file using crypto.file stream
 
 ## 0.3.2
 - Fixed compatibility with PHP 8

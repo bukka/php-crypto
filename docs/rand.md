@@ -86,9 +86,10 @@ the buffer is greater than C `INT_MAX`
 
 #### `Rand::cleanup()`
 
-_**Description**_: Erases the PRNG state
+_**Description**_: Does nothing
 
-This method globally erases the memory that is used by PRNG.
+This method is kept only for compatibility. The PRNG state is managed
+by OpenSSL and it is not possible to erase it explicitly.
 
 ##### *Parameters*
 
