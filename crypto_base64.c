@@ -53,6 +53,10 @@ PHP_CRYPTO_ERROR_INFO_ENTRY(
 	INPUT_DATA_LENGTH_HIGH,
 	"Input data length can't exceed max integer length"
 )
+PHP_CRYPTO_ERROR_INFO_ENTRY(
+	DECODE_FINISH_FAILED,
+	"Base64 decoded string is not complete"
+)
 PHP_CRYPTO_ERROR_INFO_END()
 
 /* class entry */
@@ -198,10 +202,15 @@ static inline int php_crypto_base64_decode_update(
 /* }}} */
 
 /* {{{ php_crypto_base64_decode_finish */
-static inline void php_crypto_base64_decode_finish(EVP_ENCODE_CTX *ctx,
+static inline int php_crypto_base64_decode_finish(EVP_ENCODE_CTX *ctx,
 		char *out, int *outl)
 {
-	EVP_DecodeFinal(ctx, (unsigned char *) out, outl);
+	if (EVP_DecodeFinal(ctx, (unsigned char *) out, outl) < 0) {
+		php_crypto_error(PHP_CRYPTO_ERROR_ARGS(Base64, DECODE_FINISH_FAILED));
+		return FAILURE;
+	}
+
+	return SUCCESS;
 }
 /* }}} */
 
@@ -261,11 +270,12 @@ PHP_METHOD(Crypto_Base64, decode)
 	out = zend_string_alloc(real_len, 0);
 
 	if (php_crypto_base64_decode_update(ctx, ZSTR_VAL(out),
-			&update_len, in, in_len) == FAILURE) {
+			&update_len, in, in_len) == FAILURE ||
+			php_crypto_base64_decode_finish(ctx, ZSTR_VAL(out) + update_len, &final_len) == FAILURE) {
+		zend_string_release(out);
 		EVP_ENCODE_CTX_free(ctx);
 		RETURN_FALSE;
 	}
-	php_crypto_base64_decode_finish(ctx, ZSTR_VAL(out), &final_len);
 	final_len += update_len;
 	if (real_len > final_len) {
 		out = zend_string_realloc(out, final_len, 0);
@@ -414,7 +424,9 @@ PHP_METHOD(Crypto_Base64, decodeFinish)
 		RETURN_FALSE;
 	}
 
-	php_crypto_base64_decode_finish(intern->ctx, buff, &final_len);
+	if (php_crypto_base64_decode_finish(intern->ctx, buff, &final_len) == FAILURE) {
+		RETURN_FALSE;
+	}
 	if (final_len == 0) {
 		RETURN_EMPTY_STRING();
 	}

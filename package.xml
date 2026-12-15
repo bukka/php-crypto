@@ -108,6 +108,7 @@
     <file role="test" name="Base64_decodeFinish_basic.phpt"/>
     <file role="test" name="Base64_decodeUpdate_basic.phpt"/>
     <file role="test" name="Base64_decode_basic.phpt"/>
+    <file role="test" name="Base64_decode_incomplete.phpt"/>
     <file role="test" name="Base64_encodeFinish_basic.phpt"/>
     <file role="test" name="Base64_encodeUpdate_basic.phpt"/>
     <file role="test" name="Base64_encode_basic.phpt"/>
@@ -186,6 +187,7 @@
     <file role="test" name="MAC_update_basic.phpt"/>
     <file role="test" name="OpenSSLError_readonly.phpt"/>
     <file role="test" name="Rand_cleanup_basic.phpt"/>
+    <file role="test" name="Rand_file_errors.phpt"/>
     <file role="test" name="Rand_generate_basic.phpt"/>
     <file role="test" name="Rand_loadFile_basic.phpt"/>
     <file role="test" name="Rand_seed_basic.phpt"/>

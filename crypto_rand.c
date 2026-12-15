@@ -21,6 +21,7 @@
 
 #include <openssl/rand.h>
 #include <openssl/err.h>
+#include <openssl/randerr.h>
 
 #if PHP_VERSION_ID < 80000
 #include "crypto_rand_legacy_arginfo.h"
@@ -45,6 +46,14 @@ PHP_CRYPTO_ERROR_INFO_ENTRY(
 PHP_CRYPTO_ERROR_INFO_ENTRY(
 	SEED_LENGTH_TOO_HIGH,
 	"The supplied seed length is too high"
+)
+PHP_CRYPTO_ERROR_INFO_ENTRY(
+	FILE_LOAD_FAILED,
+	"Loading of the random data from the file failed"
+)
+PHP_CRYPTO_ERROR_INFO_ENTRY(
+	FILE_WRITE_FAILED,
+	"Writing of the random data to the file failed"
 )
 PHP_CRYPTO_ERROR_INFO_END()
 
@@ -92,7 +101,7 @@ PHP_METHOD(Crypto_Rand, generate)
 
 	buf = zend_string_alloc(num, 0);
 
-	if (!RAND_bytes((unsigned char *) ZSTR_VAL(buf), num)) {
+	if (RAND_bytes((unsigned char *) ZSTR_VAL(buf), num) != 1) {
 		php_crypto_error(PHP_CRYPTO_ERROR_ARGS(Rand, GENERATE_PREDICTABLE));
 		zend_string_release(buf);
 		RETURN_FALSE;
@@ -155,7 +164,7 @@ PHP_METHOD(Crypto_Rand, loadFile)
 	char *path;
 	size_t path_len;
 	zend_long max_bytes_len = -1;
-	int max_bytes;
+	int max_bytes, bytes_read;
 
 	if (zend_parse_parameters(ZEND_NUM_ARGS(), "p|l",
 			&path, &path_len, &max_bytes_len) == FAILURE) {
@@ -172,7 +181,12 @@ PHP_METHOD(Crypto_Rand, loadFile)
 		max_bytes = -1;
 	}
 
-	RETURN_LONG(RAND_load_file(path, max_bytes));
+	bytes_read = RAND_load_file(path, max_bytes);
+	if (bytes_read < 0) {
+		php_crypto_error(PHP_CRYPTO_ERROR_ARGS(Rand, FILE_LOAD_FAILED));
+		RETURN_FALSE;
+	}
+	RETURN_LONG(bytes_read);
 }
 /* }}} */
 
@@ -194,8 +208,17 @@ PHP_METHOD(Crypto_Rand, writeFile)
 	php_crypto_clear_openssl_errors();
 
 	bytes_written = RAND_write_file(path);
-	if (bytes_written < 0) {
-		php_crypto_error(PHP_CRYPTO_ERROR_ARGS(Rand, FILE_WRITE_PREDICTABLE));
+	if (bytes_written <= 0) {
+		unsigned long code = ERR_peek_last_error();
+
+		/* the result is the same if the file cannot be written and if the generating failed */
+		if (bytes_written == 0 || (ERR_GET_LIB(code) == ERR_LIB_RAND &&
+				(ERR_GET_REASON(code) == RAND_R_CANNOT_OPEN_FILE ||
+				 ERR_GET_REASON(code) == RAND_R_NOT_A_REGULAR_FILE))) {
+			php_crypto_error(PHP_CRYPTO_ERROR_ARGS(Rand, FILE_WRITE_FAILED));
+		} else {
+			php_crypto_error(PHP_CRYPTO_ERROR_ARGS(Rand, FILE_WRITE_PREDICTABLE));
+		}
 		RETURN_FALSE;
 	} else {
 		RETURN_LONG((zend_long) bytes_written);

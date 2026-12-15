@@ -23,6 +23,8 @@ encoded, then `Base64Exception` is thrown.
 
 It can throw `Base64Exception` with code
 
+- `Base64Exception::DECODE_FINISH_FAILED` - if the data are not complete
+(the number of characters is not a multiple of 4)
 - `Base64Exception::DECODE_UPDATE_FAILED` - if the data are incorrectly
 encoded or wrapped.
 - `Base64Exception::INPUT_DATA_LENGTH_HIGH` - if the data length exceeds
@@ -112,9 +114,10 @@ This method does not have any parameters.
 
 It can throw `Base64Exception` with code
 
-- `Base64Exception::ENCODE_FINISH_FORBIDDEN` - if the context
+- `Base64Exception::DECODE_FINISH_FAILED` - if the decoded data are not
+complete (the number of characters is not a multiple of 4)
+- `Base64Exception::DECODE_FINISH_FORBIDDEN` - if the context
 has not been updated using `Base64::decodeUpdate`
-
 
 ##### *Return value*
 

@@ -131,6 +131,8 @@ from file
 
 It can throw `RandException` with code
 
+- `RandException::FILE_LOAD_FAILED` - if the file cannot be opened or the PRNG
+is not seeded
 - `RandException::REQUESTED_BYTES_NUMBER_TOO_HIGH` - if the supplied
 `$max_bytes` is greater than C `INT_MAX`
 
@@ -155,14 +157,16 @@ random data are written.
 
 ##### *Return value*
 
-`int`: The number of bytes read.
+`int`: The number of bytes written.
 
 ##### *Throws*
 
 It can throw `RandException` with code
 
-- `RandException::REQUESTED_BYTES_NUMBER_TOO_HIGH` - if the written
-bytes were generated without appropriate seed.
+- `RandException::FILE_WRITE_FAILED` - if the file cannot be opened for
+writing or it is not a regular file
+- `RandException::FILE_WRITE_PREDICTABLE` - if the random bytes could not be
+generated
 
 ##### *Examples*
 

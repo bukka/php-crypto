@@ -803,6 +803,11 @@ class Base64Exception extends CryptoException {
      */
     const INPUT_DATA_LENGTH_HIGH = 6;
     
+    /**
+     * Base64 decoded string is not complete
+     */
+    const DECODE_FINISH_FAILED = 7;
+    
 }
 
 /**
@@ -876,6 +881,16 @@ class RandException extends CryptoException {
      * The supplied seed length is too high
      */
     const SEED_LENGTH_TOO_HIGH = 4;
+    
+    /**
+     * Loading of the random data from the file failed
+     */
+    const FILE_LOAD_FAILED = 5;
+    
+    /**
+     * Writing of the random data to the file failed
+     */
+    const FILE_WRITE_FAILED = 6;
     
 }
 

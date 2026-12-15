@@ -26,6 +26,11 @@ List of all features for the release
 - Fixed stream ignoring failed decryption, reading, writing and flushing
 - Fixed stream authentication result being changed to success by the second flush
 - Added reason of the failure to the stream warnings
+- Fixed Rand::loadFile returning -1 instead of throwing exception if the file cannot
+  be loaded
+- Fixed misleading exception in Rand::writeFile if the file cannot be written
+- Fixed Base64::decode and Base64::decodeFinish ignoring incomplete data
+- Fixed memory leak in Base64::decode if the data are invalid
 - Fixed crash when cloning Cipher object with AAD set
 - Fixed fatal error when cloning Cipher object before initialization
 - Fixed lost tag length when cloning Cipher object

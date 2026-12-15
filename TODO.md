@@ -14,10 +14,7 @@
 
 ## Base64
 - Memory testing
-- Why does decodeFinish always return empty string?
 - Find an input string that leads to the `Base64Exception` with code `DECODE_FAIL`
-- Throw an exception if EVP_DecodeFinal fails
-  - the test needs to be found and output should be checked
 - Try to add an options for not wrapped output
   - maybe something similar that base64 BIO does
 
@@ -55,8 +52,6 @@
 - Add verification function for MAC
 
 ## Rand
-- Check if file supplied in Rand::loadFile exists and is readable
-- Check if file supplied in Rand::loadFile can be written
 - Add open_basedir check
   - `Rand::loadFile`
   - `Rand::writeFile`
