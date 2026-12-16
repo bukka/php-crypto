@@ -1,0 +1,109 @@
+## Param
+
+The `Param` class contains constants with names of the OpenSSL parameters. They can be used as keys of
+the parameter arrays in [`KDF`](kdf.md), [`MAC`](mac.md) and [keys](pkey.md). It has no methods and it
+cannot be instantiated.
+
+The constants are only strings so the name can be also used directly. It is necessary for
+the parameters that are specific for some provider or algorithm and have no constant. The extension
+does not have a list of allowed parameters. It always depends on the used OpenSSL version and algorithm.
+
+```php
+use Crypto\KDF;
+use Crypto\Param;
+
+$kdf = new KDF('HKDF', [Param::DIGEST => 'sha256', Param::MODE => Param::MODE_EXPAND_ONLY]);
+// it is the same as
+$kdf = new KDF('HKDF', ['digest' => 'sha256', 'mode' => 'EXPAND_ONLY']);
+```
+
+### Common
+
+| Constant | Parameter | Description |
+|----------|-----------|-------------|
+| `DIGEST` | `digest` | hash algorithm |
+| `CIPHER` | `cipher` | cipher algorithm |
+| `PROPERTIES` | `properties` | property query for fetching of the algorithms used internally |
+| `SIZE` | `size` | size of the MAC in bytes |
+| `SEED` | `seed` | seed (e.g. for generating of the ML-KEM key) |
+
+### KDF
+
+| Constant | Parameter | Description |
+|----------|-----------|-------------|
+| `KEY` | `key` | input key |
+| `PASSWORD` | `pass` | password |
+| `SALT` | `salt` | salt |
+| `INFO` | `info` | context information |
+| `ITER` | `iter` | number of iterations |
+| `SECRET` | `secret` | secret value |
+| `UKM` | `ukm` | user keying material |
+| `MODE` | `mode` | mode of the algorithm (the values are `MODE_*`) |
+| `SCRYPT_N` | `n` | scrypt CPU and memory cost |
+| `SCRYPT_R` | `r` | scrypt block size |
+| `SCRYPT_P` | `p` | scrypt parallelization |
+| `SCRYPT_MAXMEM` | `maxmem_bytes` | scrypt memory limit in bytes |
+| `ARGON2_AD` | `ad` | Argon2 associated data |
+| `ARGON2_LANES` | `lanes` | number of Argon2 lanes |
+| `ARGON2_MEMCOST` | `memcost` | Argon2 memory cost in KiB |
+| `THREADS` | `threads` | number of threads |
+
+The values of `MODE` for HKDF are `MODE_EXTRACT_AND_EXPAND`, `MODE_EXTRACT_ONLY`
+and `MODE_EXPAND_ONLY`.
+
+### MAC
+
+| Constant | Parameter | Description |
+|----------|-----------|-------------|
+| `IV` | `iv` | initialization vector |
+| `CUSTOM` | `custom` | customization string |
+| `XOF` | `xof` | whether to use the extendable output function |
+
+### Keys
+
+| Constant | Parameter | Description |
+|----------|-----------|-------------|
+| `PUB` | `pub` | public key |
+| `PRIV` | `priv` | private key |
+| `ENCODED_PUB_KEY` | `encoded-pub-key` | public key encoded for sending to the other side |
+| `BITS` | `bits` | size of the key in bits |
+| `GROUP` | `group` | name of the group or curve |
+| `DHKEM_IKM` | `dhkem-ikm` | input keying material for deterministic generating of the key (OpenSSL 3.2+) |
+
+### RSA keys
+
+| Constant | Parameter | Description |
+|----------|-----------|-------------|
+| `RSA_N` | `n` | modulus |
+| `RSA_E` | `e` | public exponent |
+| `RSA_D` | `d` | private exponent |
+| `RSA_FACTOR1` | `rsa-factor1` | the first prime |
+| `RSA_FACTOR2` | `rsa-factor2` | the second prime |
+| `RSA_EXPONENT1` | `rsa-exponent1` | exponent for the first prime |
+| `RSA_EXPONENT2` | `rsa-exponent2` | exponent for the second prime |
+| `RSA_COEFFICIENT1` | `rsa-coefficient1` | CRT coefficient |
+| `RSA_PRIMES` | `primes` | number of primes |
+| `MGF1_DIGEST` | `mgf1-digest` | MGF1 hash algorithm |
+| `SALTLEN` | `saltlen` | minimal length of the PSS salt |
+
+### EC keys
+
+| Constant | Parameter | Description |
+|----------|-----------|-------------|
+| `EC_PUB_X` | `qx` | x coordinate of the public key |
+| `EC_PUB_Y` | `qy` | y coordinate of the public key |
+| `EC_ENCODING` | `encoding` | encoding of the curve (`named_curve` or `explicit`) |
+| `EC_POINT_FORMAT` | `point-format` | format of the public key (`uncompressed`, `compressed` or `hybrid`) |
+
+### DH and DSA keys
+
+| Constant | Parameter | Description |
+|----------|-----------|-------------|
+| `FFC_P` | `p` | prime modulus |
+| `FFC_Q` | `q` | subgroup order |
+| `FFC_G` | `g` | generator |
+| `FFC_PBITS` | `pbits` | size of the prime modulus in bits |
+| `FFC_QBITS` | `qbits` | size of the subgroup order in bits |
+| `FFC_TYPE` | `type` | type of generating (e.g. `fips186_4`) |
+| `DH_GENERATOR` | `safeprime-generator` | DH generator (e.g. 2) |
+| `DH_PRIV_LEN` | `priv_len` | length of the DH private key in bits |

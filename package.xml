@@ -65,6 +65,7 @@
    <file role="src" name="crypto_hash.stub.php"/>
    <file role="src" name="crypto_kdf.stub.php"/>
    <file role="src" name="crypto_mac.stub.php"/>
+   <file role="src" name="crypto_params.stub.php"/>
    <file role="src" name="crypto_rand.stub.php"/>
    <file role="src" name="crypto_arginfo.h"/>
    <file role="src" name="crypto_base64_arginfo.h"/>
@@ -78,6 +79,8 @@
    <file role="src" name="crypto_legacy_arginfo.h"/>
    <file role="src" name="crypto_mac_arginfo.h"/>
    <file role="src" name="crypto_mac_legacy_arginfo.h"/>
+   <file role="src" name="crypto_params_arginfo.h"/>
+   <file role="src" name="crypto_params_legacy_arginfo.h"/>
    <file role="src" name="crypto_rand_arginfo.h"/>
    <file role="src" name="crypto_rand_legacy_arginfo.h"/>
    <dir name="docs">
@@ -88,6 +91,7 @@
     <file role="doc" name="hash.md"/>
     <file role="doc" name="kdf.md"/>
     <file role="doc" name="mac.md"/>
+    <file role="doc" name="param.md"/>
     <file role="doc" name="rand.md"/>
     <file role="doc" name="streams.md"/>
    </dir>
@@ -192,6 +196,7 @@
     <file role="test" name="MAC_hexdigest_basic.phpt"/>
     <file role="test" name="MAC_update_basic.phpt"/>
     <file role="test" name="OpenSSLError_readonly.phpt"/>
+    <file role="test" name="Param_constants.phpt"/>
     <file role="test" name="Rand_cleanup_basic.phpt"/>
     <file role="test" name="Rand_file_errors.phpt"/>
     <file role="test" name="Rand_generate_basic.phpt"/>

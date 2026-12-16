@@ -53,7 +53,7 @@ $conf = array(
 	array(
 		'dir' => 'tests',
 		'role' => 'test',
-		'pattern' => '*.phpt',
+		'pattern' => '*.{inc,phpt}',
 	),
 );
 
@@ -61,7 +61,7 @@ function print_files($indent_str, $role, $pattern, $rel_dir = "") {
 	if ($rel_dir)
 		$rel_dir .= "/";
 	$abs_dir = BASE_DIR . "/" . $rel_dir;
-	foreach (glob($abs_dir . $pattern) as $path) {
+	foreach (glob($abs_dir . $pattern, GLOB_BRACE) as $path) {
 		printf('%s<file role="%s" name="%s"/>%s', $indent_str, $role, substr($path, strlen($abs_dir)), "\n");
 	}
 }

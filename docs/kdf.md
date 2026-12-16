@@ -8,8 +8,8 @@ The class is final and its objects can be cloned but not serialized.
 ### Parameters
 
 The inputs of the algorithm (including the password or key) are passed as an array of parameters.
-The names are the same as the OpenSSL parameter names. The following table contains the most
-common algorithms.
+The names are the same as the OpenSSL parameter names. The most common ones are also defined as
+constants of the [`Param`](param.md) class. The following table contains the most common algorithms.
 
 | Algorithm             | Parameters                                                             | OpenSSL |
 |-----------------------|------------------------------------------------------------------------|---------|

@@ -1,0 +1,284 @@
+<?php
+
+/**
+ * @generate-class-entries
+ * @generate-legacy-arginfo 70000
+ */
+
+namespace Crypto;
+
+/** @not-serializable */
+final class Param
+{
+    /* Common */
+    /**
+     * @var string
+     * @cvalue OSSL_ALG_PARAM_DIGEST
+     */
+    const DIGEST = UNKNOWN;
+    /**
+     * @var string
+     * @cvalue OSSL_ALG_PARAM_CIPHER
+     */
+    const CIPHER = UNKNOWN;
+    /**
+     * @var string
+     * @cvalue OSSL_ALG_PARAM_PROPERTIES
+     */
+    const PROPERTIES = UNKNOWN;
+    /**
+     * @var string
+     * @cvalue OSSL_MAC_PARAM_SIZE
+     */
+    const SIZE = UNKNOWN;
+    /**
+     * @var string
+     * @cvalue OSSL_KDF_PARAM_SEED
+     */
+    const SEED = UNKNOWN;
+
+    /* KDF */
+    /**
+     * @var string
+     * @cvalue OSSL_KDF_PARAM_KEY
+     */
+    const KEY = UNKNOWN;
+    /**
+     * @var string
+     * @cvalue OSSL_KDF_PARAM_PASSWORD
+     */
+    const PASSWORD = UNKNOWN;
+    /**
+     * @var string
+     * @cvalue OSSL_KDF_PARAM_SALT
+     */
+    const SALT = UNKNOWN;
+    /**
+     * @var string
+     * @cvalue OSSL_KDF_PARAM_INFO
+     */
+    const INFO = UNKNOWN;
+    /**
+     * @var string
+     * @cvalue OSSL_KDF_PARAM_ITER
+     */
+    const ITER = UNKNOWN;
+    /**
+     * @var string
+     * @cvalue OSSL_KDF_PARAM_SECRET
+     */
+    const SECRET = UNKNOWN;
+    /**
+     * @var string
+     * @cvalue OSSL_KDF_PARAM_UKM
+     */
+    const UKM = UNKNOWN;
+    /**
+     * @var string
+     * @cvalue OSSL_KDF_PARAM_MODE
+     */
+    const MODE = UNKNOWN;
+    /** @var string */
+    const MODE_EXTRACT_AND_EXPAND = 'EXTRACT_AND_EXPAND';
+    /** @var string */
+    const MODE_EXTRACT_ONLY = 'EXTRACT_ONLY';
+    /** @var string */
+    const MODE_EXPAND_ONLY = 'EXPAND_ONLY';
+    /**
+     * @var string
+     * @cvalue OSSL_KDF_PARAM_SCRYPT_N
+     */
+    const SCRYPT_N = UNKNOWN;
+    /**
+     * @var string
+     * @cvalue OSSL_KDF_PARAM_SCRYPT_R
+     */
+    const SCRYPT_R = UNKNOWN;
+    /**
+     * @var string
+     * @cvalue OSSL_KDF_PARAM_SCRYPT_P
+     */
+    const SCRYPT_P = UNKNOWN;
+    /**
+     * @var string
+     * @cvalue OSSL_KDF_PARAM_SCRYPT_MAXMEM
+     */
+    const SCRYPT_MAXMEM = UNKNOWN;
+    /** @var string */
+    const ARGON2_AD = 'ad';
+    /** @var string */
+    const ARGON2_LANES = 'lanes';
+    /** @var string */
+    const ARGON2_MEMCOST = 'memcost';
+    /** @var string */
+    const THREADS = 'threads';
+
+    /* MAC */
+    /**
+     * @var string
+     * @cvalue OSSL_MAC_PARAM_IV
+     */
+    const IV = UNKNOWN;
+    /**
+     * @var string
+     * @cvalue OSSL_MAC_PARAM_CUSTOM
+     */
+    const CUSTOM = UNKNOWN;
+    /**
+     * @var string
+     * @cvalue OSSL_MAC_PARAM_XOF
+     */
+    const XOF = UNKNOWN;
+
+    /* Keys */
+    /**
+     * @var string
+     * @cvalue OSSL_PKEY_PARAM_PUB_KEY
+     */
+    const PUB = UNKNOWN;
+    /**
+     * @var string
+     * @cvalue OSSL_PKEY_PARAM_PRIV_KEY
+     */
+    const PRIV = UNKNOWN;
+    /**
+     * @var string
+     * @cvalue OSSL_PKEY_PARAM_ENCODED_PUBLIC_KEY
+     */
+    const ENCODED_PUB_KEY = UNKNOWN;
+    /**
+     * @var string
+     * @cvalue OSSL_PKEY_PARAM_BITS
+     */
+    const BITS = UNKNOWN;
+    /**
+     * @var string
+     * @cvalue OSSL_PKEY_PARAM_GROUP_NAME
+     */
+    const GROUP = UNKNOWN;
+    /** @var string */
+    const DHKEM_IKM = 'dhkem-ikm';
+
+    /* RSA keys */
+    /**
+     * @var string
+     * @cvalue OSSL_PKEY_PARAM_RSA_N
+     */
+    const RSA_N = UNKNOWN;
+    /**
+     * @var string
+     * @cvalue OSSL_PKEY_PARAM_RSA_E
+     */
+    const RSA_E = UNKNOWN;
+    /**
+     * @var string
+     * @cvalue OSSL_PKEY_PARAM_RSA_D
+     */
+    const RSA_D = UNKNOWN;
+    /**
+     * @var string
+     * @cvalue OSSL_PKEY_PARAM_RSA_FACTOR1
+     */
+    const RSA_FACTOR1 = UNKNOWN;
+    /**
+     * @var string
+     * @cvalue OSSL_PKEY_PARAM_RSA_FACTOR2
+     */
+    const RSA_FACTOR2 = UNKNOWN;
+    /**
+     * @var string
+     * @cvalue OSSL_PKEY_PARAM_RSA_EXPONENT1
+     */
+    const RSA_EXPONENT1 = UNKNOWN;
+    /**
+     * @var string
+     * @cvalue OSSL_PKEY_PARAM_RSA_EXPONENT2
+     */
+    const RSA_EXPONENT2 = UNKNOWN;
+    /**
+     * @var string
+     * @cvalue OSSL_PKEY_PARAM_RSA_COEFFICIENT1
+     */
+    const RSA_COEFFICIENT1 = UNKNOWN;
+    /**
+     * @var string
+     * @cvalue OSSL_PKEY_PARAM_RSA_PRIMES
+     */
+    const RSA_PRIMES = UNKNOWN;
+    /**
+     * @var string
+     * @cvalue OSSL_PKEY_PARAM_MGF1_DIGEST
+     */
+    const MGF1_DIGEST = UNKNOWN;
+    /**
+     * @var string
+     * @cvalue OSSL_PKEY_PARAM_RSA_PSS_SALTLEN
+     */
+    const SALTLEN = UNKNOWN;
+
+    /* EC keys */
+    /**
+     * @var string
+     * @cvalue OSSL_PKEY_PARAM_EC_PUB_X
+     */
+    const EC_PUB_X = UNKNOWN;
+    /**
+     * @var string
+     * @cvalue OSSL_PKEY_PARAM_EC_PUB_Y
+     */
+    const EC_PUB_Y = UNKNOWN;
+    /**
+     * @var string
+     * @cvalue OSSL_PKEY_PARAM_EC_ENCODING
+     */
+    const EC_ENCODING = UNKNOWN;
+    /**
+     * @var string
+     * @cvalue OSSL_PKEY_PARAM_EC_POINT_CONVERSION_FORMAT
+     */
+    const EC_POINT_FORMAT = UNKNOWN;
+
+    /* DH and DSA keys */
+    /**
+     * @var string
+     * @cvalue OSSL_PKEY_PARAM_FFC_P
+     */
+    const FFC_P = UNKNOWN;
+    /**
+     * @var string
+     * @cvalue OSSL_PKEY_PARAM_FFC_Q
+     */
+    const FFC_Q = UNKNOWN;
+    /**
+     * @var string
+     * @cvalue OSSL_PKEY_PARAM_FFC_G
+     */
+    const FFC_G = UNKNOWN;
+    /**
+     * @var string
+     * @cvalue OSSL_PKEY_PARAM_FFC_PBITS
+     */
+    const FFC_PBITS = UNKNOWN;
+    /**
+     * @var string
+     * @cvalue OSSL_PKEY_PARAM_FFC_QBITS
+     */
+    const FFC_QBITS = UNKNOWN;
+    /**
+     * @var string
+     * @cvalue OSSL_PKEY_PARAM_FFC_TYPE
+     */
+    const FFC_TYPE = UNKNOWN;
+    /**
+     * @var string
+     * @cvalue OSSL_PKEY_PARAM_DH_GENERATOR
+     */
+    const DH_GENERATOR = UNKNOWN;
+    /**
+     * @var string
+     * @cvalue OSSL_PKEY_PARAM_DH_PRIV_LEN
+     */
+    const DH_PRIV_LEN = UNKNOWN;
+
+    private function __construct() {}
+}

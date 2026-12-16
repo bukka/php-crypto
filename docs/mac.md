@@ -9,7 +9,8 @@ The class is final and its objects can be cloned but not serialized.
 ### Parameters
 
 Most of the algorithms have got parameters that are passed to the constructor as
-an array. The names are the same as the OpenSSL parameter names. The following
+an array. The names are the same as the OpenSSL parameter names. The most common
+ones are also defined as constants of the [`Param`](param.md) class. The following
 table contains the most common algorithms.
 
 | Algorithm                  | Required parameters | Optional parameters           |

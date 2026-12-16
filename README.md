@@ -94,6 +94,7 @@ of all class methods, constants and other related details:
 - **[Hash](docs/hash.md)**
 - **[MAC](docs/mac.md)**
 - **[KDF](docs/kdf.md)**
+- **[Param](docs/param.md)**
 - **[Rand](docs/rand.md)**
 - **[Streams](docs/streams.md)**
 

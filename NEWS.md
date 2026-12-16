@@ -17,6 +17,7 @@ List of all features for the release
 - Changed KDF class to be a wrapper of the OpenSSL EVP_KDF API supporting all KDF
   algorithms (e.g. HKDF, scrypt, Argon2)
   - Removed PBKDF2 and PBKDF2Exception classes (see docs/kdf.md for migration)
+- Added Param class with constants for names of the KDF and MAC parameters
 - Added support for ChaCha20, ChaCha20-Poly1305 and OCB mode (Cipher::MODE_OCB) in Cipher
   and crypto.file stream
 - Added support for GCM-SIV mode (Cipher::MODE_GCM_SIV) in Cipher if OpenSSL 3.2+ is used

@@ -81,6 +81,69 @@ class Apidoc {
 				'description' => 'Exception class for KDF errors',
 			),
 			array(
+				'name' => 'Crypto\Param',
+				'prefix' => 'final',
+				'description' => 'Class containing names of the common parameters',
+				'constants' => array(
+					array( 'name' => 'DIGEST', 'value' => "'digest'" ),
+					array( 'name' => 'CIPHER', 'value' => "'cipher'" ),
+					array( 'name' => 'PROPERTIES', 'value' => "'properties'" ),
+					array( 'name' => 'SIZE', 'value' => "'size'" ),
+					array( 'name' => 'SEED', 'value' => "'seed'" ),
+					array( 'name' => 'KEY', 'value' => "'key'" ),
+					array( 'name' => 'PASSWORD', 'value' => "'pass'" ),
+					array( 'name' => 'SALT', 'value' => "'salt'" ),
+					array( 'name' => 'INFO', 'value' => "'info'" ),
+					array( 'name' => 'ITER', 'value' => "'iter'" ),
+					array( 'name' => 'SECRET', 'value' => "'secret'" ),
+					array( 'name' => 'UKM', 'value' => "'ukm'" ),
+					array( 'name' => 'MODE', 'value' => "'mode'" ),
+					array( 'name' => 'MODE_EXTRACT_AND_EXPAND', 'value' => "'EXTRACT_AND_EXPAND'" ),
+					array( 'name' => 'MODE_EXTRACT_ONLY', 'value' => "'EXTRACT_ONLY'" ),
+					array( 'name' => 'MODE_EXPAND_ONLY', 'value' => "'EXPAND_ONLY'" ),
+					array( 'name' => 'SCRYPT_N', 'value' => "'n'" ),
+					array( 'name' => 'SCRYPT_R', 'value' => "'r'" ),
+					array( 'name' => 'SCRYPT_P', 'value' => "'p'" ),
+					array( 'name' => 'SCRYPT_MAXMEM', 'value' => "'maxmem_bytes'" ),
+					array( 'name' => 'ARGON2_AD', 'value' => "'ad'" ),
+					array( 'name' => 'ARGON2_LANES', 'value' => "'lanes'" ),
+					array( 'name' => 'ARGON2_MEMCOST', 'value' => "'memcost'" ),
+					array( 'name' => 'THREADS', 'value' => "'threads'" ),
+					array( 'name' => 'IV', 'value' => "'iv'" ),
+					array( 'name' => 'CUSTOM', 'value' => "'custom'" ),
+					array( 'name' => 'XOF', 'value' => "'xof'" ),
+					array( 'name' => 'PUB', 'value' => "'pub'" ),
+					array( 'name' => 'PRIV', 'value' => "'priv'" ),
+					array( 'name' => 'ENCODED_PUB_KEY', 'value' => "'encoded-pub-key'" ),
+					array( 'name' => 'BITS', 'value' => "'bits'" ),
+					array( 'name' => 'GROUP', 'value' => "'group'" ),
+					array( 'name' => 'DHKEM_IKM', 'value' => "'dhkem-ikm'" ),
+					array( 'name' => 'RSA_N', 'value' => "'n'" ),
+					array( 'name' => 'RSA_E', 'value' => "'e'" ),
+					array( 'name' => 'RSA_D', 'value' => "'d'" ),
+					array( 'name' => 'RSA_FACTOR1', 'value' => "'rsa-factor1'" ),
+					array( 'name' => 'RSA_FACTOR2', 'value' => "'rsa-factor2'" ),
+					array( 'name' => 'RSA_EXPONENT1', 'value' => "'rsa-exponent1'" ),
+					array( 'name' => 'RSA_EXPONENT2', 'value' => "'rsa-exponent2'" ),
+					array( 'name' => 'RSA_COEFFICIENT1', 'value' => "'rsa-coefficient1'" ),
+					array( 'name' => 'RSA_PRIMES', 'value' => "'primes'" ),
+					array( 'name' => 'MGF1_DIGEST', 'value' => "'mgf1-digest'" ),
+					array( 'name' => 'SALTLEN', 'value' => "'saltlen'" ),
+					array( 'name' => 'EC_PUB_X', 'value' => "'qx'" ),
+					array( 'name' => 'EC_PUB_Y', 'value' => "'qy'" ),
+					array( 'name' => 'EC_ENCODING', 'value' => "'encoding'" ),
+					array( 'name' => 'EC_POINT_FORMAT', 'value' => "'point-format'" ),
+					array( 'name' => 'FFC_P', 'value' => "'p'" ),
+					array( 'name' => 'FFC_Q', 'value' => "'q'" ),
+					array( 'name' => 'FFC_G', 'value' => "'g'" ),
+					array( 'name' => 'FFC_PBITS', 'value' => "'pbits'" ),
+					array( 'name' => 'FFC_QBITS', 'value' => "'qbits'" ),
+					array( 'name' => 'FFC_TYPE', 'value' => "'type'" ),
+					array( 'name' => 'DH_GENERATOR', 'value' => "'safeprime-generator'" ),
+					array( 'name' => 'DH_PRIV_LEN', 'value' => "'priv_len'" ),
+				),
+			),
+			array(
 				'name' => 'Crypto\Base64',
 				'prefix' => 'final',
 				'description' => 'Class for base64 encoding and docoding',
@@ -108,6 +171,7 @@ class Apidoc {
 				'/crypto_hash.c',
 				'/crypto_mac.c',
 				'/crypto_kdf.c',
+				'/crypto_params.c',
 				'/crypto_base64.c',
 				'/crypto_rand.c'
 			),
@@ -235,7 +299,9 @@ class Apidoc {
 				}
 
 				if (!$nextProto && $proto) {
-					if (preg_match($protoPattern, $proto, $matches)) {
+					// private constructors are not part of the API
+					if (strpos($proto, 'proto private') === false
+							&& preg_match($protoPattern, $proto, $matches)) {
 						$params = array();
 						if (strlen($matches[5])) {
 							$pss = explode(',', $matches[5]);

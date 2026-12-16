@@ -30,6 +30,7 @@
 #include "php_crypto_stream.h"
 #include "php_crypto_rand.h"
 #include "php_crypto_kdf.h"
+#include "php_crypto_params.h"
 
 #include <openssl/crypto.h>
 #include <openssl/err.h>
@@ -89,6 +90,7 @@ PHP_MINIT_FUNCTION(crypto)
 	/* Init OpenSSL algorithms so their names can be listed by getAlgorithms methods */
 	OPENSSL_init_crypto(OPENSSL_INIT_ADD_ALL_CIPHERS | OPENSSL_INIT_ADD_ALL_DIGESTS, NULL);
 
+	PHP_MINIT(crypto_params)(INIT_FUNC_ARGS_PASSTHRU);
 	PHP_MINIT(crypto_cipher)(INIT_FUNC_ARGS_PASSTHRU);
 	PHP_MINIT(crypto_hash)(INIT_FUNC_ARGS_PASSTHRU);
 	PHP_MINIT(crypto_mac)(INIT_FUNC_ARGS_PASSTHRU);

@@ -727,6 +727,69 @@ class KDFException extends CryptoException {
 }
 
 /**
+ * Class containing names of the common parameters
+ */
+final class Param {
+    const DIGEST = 'digest';
+    const CIPHER = 'cipher';
+    const PROPERTIES = 'properties';
+    const SIZE = 'size';
+    const SEED = 'seed';
+    const KEY = 'key';
+    const PASSWORD = 'pass';
+    const SALT = 'salt';
+    const INFO = 'info';
+    const ITER = 'iter';
+    const SECRET = 'secret';
+    const UKM = 'ukm';
+    const MODE = 'mode';
+    const MODE_EXTRACT_AND_EXPAND = 'EXTRACT_AND_EXPAND';
+    const MODE_EXTRACT_ONLY = 'EXTRACT_ONLY';
+    const MODE_EXPAND_ONLY = 'EXPAND_ONLY';
+    const SCRYPT_N = 'n';
+    const SCRYPT_R = 'r';
+    const SCRYPT_P = 'p';
+    const SCRYPT_MAXMEM = 'maxmem_bytes';
+    const ARGON2_AD = 'ad';
+    const ARGON2_LANES = 'lanes';
+    const ARGON2_MEMCOST = 'memcost';
+    const THREADS = 'threads';
+    const IV = 'iv';
+    const CUSTOM = 'custom';
+    const XOF = 'xof';
+    const PUB = 'pub';
+    const PRIV = 'priv';
+    const ENCODED_PUB_KEY = 'encoded-pub-key';
+    const BITS = 'bits';
+    const GROUP = 'group';
+    const DHKEM_IKM = 'dhkem-ikm';
+    const RSA_N = 'n';
+    const RSA_E = 'e';
+    const RSA_D = 'd';
+    const RSA_FACTOR1 = 'rsa-factor1';
+    const RSA_FACTOR2 = 'rsa-factor2';
+    const RSA_EXPONENT1 = 'rsa-exponent1';
+    const RSA_EXPONENT2 = 'rsa-exponent2';
+    const RSA_COEFFICIENT1 = 'rsa-coefficient1';
+    const RSA_PRIMES = 'primes';
+    const MGF1_DIGEST = 'mgf1-digest';
+    const SALTLEN = 'saltlen';
+    const EC_PUB_X = 'qx';
+    const EC_PUB_Y = 'qy';
+    const EC_ENCODING = 'encoding';
+    const EC_POINT_FORMAT = 'point-format';
+    const FFC_P = 'p';
+    const FFC_Q = 'q';
+    const FFC_G = 'g';
+    const FFC_PBITS = 'pbits';
+    const FFC_QBITS = 'qbits';
+    const FFC_TYPE = 'type';
+    const DH_GENERATOR = 'safeprime-generator';
+    const DH_PRIV_LEN = 'priv_len';
+    
+}
+
+/**
  * Class for base64 encoding and docoding
  */
 final class Base64 {
