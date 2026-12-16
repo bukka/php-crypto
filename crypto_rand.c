@@ -55,6 +55,10 @@ PHP_CRYPTO_ERROR_INFO_ENTRY(
 	FILE_WRITE_FAILED,
 	"Writing of the random data to the file failed"
 )
+PHP_CRYPTO_ERROR_INFO_ENTRY(
+	FILE_NOT_ALLOWED,
+	"The file is not within the paths allowed by open_basedir"
+)
 PHP_CRYPTO_ERROR_INFO_END()
 
 /* class entry */
@@ -161,7 +165,7 @@ PHP_METHOD(Crypto_Rand, cleanup)
 	are read; if $max_bytes is negative, the complete file is read */
 PHP_METHOD(Crypto_Rand, loadFile)
 {
-	char *path;
+	char *path, *realpath;
 	size_t path_len;
 	zend_long max_bytes_len = -1;
 	int max_bytes, bytes_read;
@@ -181,7 +185,16 @@ PHP_METHOD(Crypto_Rand, loadFile)
 		max_bytes = -1;
 	}
 
-	bytes_read = RAND_load_file(path, max_bytes);
+	if (php_check_open_basedir_ex(path, 0)) {
+		php_crypto_error(PHP_CRYPTO_ERROR_ARGS(Rand, FILE_NOT_ALLOWED));
+		RETURN_FALSE;
+	}
+
+	realpath = expand_filepath(path, NULL);
+	bytes_read = realpath ? RAND_load_file(realpath, max_bytes) : -1;
+	if (realpath) {
+		efree(realpath);
+	}
 	if (bytes_read < 0) {
 		php_crypto_error(PHP_CRYPTO_ERROR_ARGS(Rand, FILE_LOAD_FAILED));
 		RETURN_FALSE;
@@ -197,7 +210,7 @@ PHP_METHOD(Crypto_Rand, loadFile)
 	Crypto\Rand::loadFile() in a later session */
 PHP_METHOD(Crypto_Rand, writeFile)
 {
-	char *path;
+	char *path, *realpath;
 	size_t path_len;
 	int bytes_written;
 
@@ -207,7 +220,16 @@ PHP_METHOD(Crypto_Rand, writeFile)
 	}
 	php_crypto_clear_openssl_errors();
 
-	bytes_written = RAND_write_file(path);
+	if (php_check_open_basedir_ex(path, 0)) {
+		php_crypto_error(PHP_CRYPTO_ERROR_ARGS(Rand, FILE_NOT_ALLOWED));
+		RETURN_FALSE;
+	}
+
+	realpath = expand_filepath(path, NULL);
+	bytes_written = realpath ? RAND_write_file(realpath) : 0;
+	if (realpath) {
+		efree(realpath);
+	}
 	if (bytes_written <= 0) {
 		unsigned long code = ERR_peek_last_error();
 

@@ -45,6 +45,7 @@ List of all features for the release
 - Added support for stream errors API in PHP 8.6
 - Fixed Rand::loadFile returning -1 instead of throwing exception if the file cannot
   be loaded
+- Added missing open_basedir check to Rand::loadFile and Rand::writeFile
 - Fixed misleading exception in Rand::writeFile if the file cannot be written
 - Fixed Base64::decode and Base64::decodeFinish ignoring incomplete data
 - Fixed memory leak in Base64::decode if the data are invalid

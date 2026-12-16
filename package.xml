@@ -224,6 +224,7 @@
     <file role="test" name="PublicKey_basic.phpt"/>
     <file role="test" name="Rand_cleanup_basic.phpt"/>
     <file role="test" name="Rand_file_errors.phpt"/>
+    <file role="test" name="Rand_file_open_basedir.phpt"/>
     <file role="test" name="Rand_generate_basic.phpt"/>
     <file role="test" name="Rand_loadFile_basic.phpt"/>
     <file role="test" name="Rand_seed_basic.phpt"/>

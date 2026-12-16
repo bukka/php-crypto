@@ -1342,5 +1342,10 @@ class RandException extends CryptoException {
      */
     const FILE_WRITE_FAILED = 6;
     
+    /**
+     * The file is not within the paths allowed by open_basedir
+     */
+    const FILE_NOT_ALLOWED = 7;
+    
 }
 

@@ -131,6 +131,7 @@ from file
 
 It can throw `RandException` with code
 
+- `RandException::FILE_NOT_ALLOWED` - if the file is not allowed by `open_basedir`
 - `RandException::FILE_LOAD_FAILED` - if the file cannot be opened or the PRNG
 is not seeded
 - `RandException::REQUESTED_BYTES_NUMBER_TOO_HIGH` - if the supplied
@@ -163,6 +164,7 @@ random data are written.
 
 It can throw `RandException` with code
 
+- `RandException::FILE_NOT_ALLOWED` - if the file is not allowed by `open_basedir`
 - `RandException::FILE_WRITE_FAILED` - if the file cannot be opened for
 writing or it is not a regular file
 - `RandException::FILE_WRITE_PREDICTABLE` - if the random bytes could not be
