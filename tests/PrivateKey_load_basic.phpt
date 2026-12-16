@@ -8,7 +8,7 @@ use Crypto\PrivateKey;
 
 $path = __DIR__ . '/PrivateKey_load_basic.tmp';
 file_put_contents($path, PKEY_EC_PRIVATE);
-file_put_contents("$path.enc", PrivateKey::fromString(PKEY_EC_PRIVATE)->toPEM('secret'));
+file_put_contents("$path.enc", PKEY_EC_ENCRYPTED);
 chdir(__DIR__);
 
 $uris = array(

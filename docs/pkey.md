@@ -196,6 +196,9 @@ It can throw `PKeyException` with code
 it is longer than 1024 bytes
 - `PKeyException::KEY_DECRYPTION_FAILED` - the passphrase is wrong or the data are invalid
 
+The wrong passphrase results in `KEY_NOT_FOUND` in rare cases (about 1 of 256 keys) because the usual
+encryption of keys does not allow to recognize it reliably.
+
 ##### *Return value*
 
 `PrivateKey`: the loaded key
@@ -235,6 +238,9 @@ It can throw `PKeyException` with code
 - `PKeyException::PASSPHRASE_INVALID` - the passphrase or the value returned by the callback is not a string or
 it is longer than 1024 bytes
 - `PKeyException::KEY_DECRYPTION_FAILED` - the passphrase is wrong or the data are invalid
+
+The wrong passphrase results in `KEY_NOT_FOUND` in rare cases (about 1 of 256 keys) because the usual
+encryption of keys does not allow to recognize it reliably.
 
 ##### *Return value*
 

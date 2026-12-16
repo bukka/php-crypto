@@ -30,8 +30,8 @@ $passphrases = array(
 	'array' => array('nnn'),
 );
 $formats = array(
-	'PEM' => $key->toPEM('secret'),
-	'DER' => $key->toDER('secret'),
+	'PEM' => PKEY_EC_ENCRYPTED,
+	'DER' => base64_decode(preg_replace('/-----.*-----/', '', PKEY_EC_ENCRYPTED)),
 	'PKCS#12' => base64_decode(PKEY_EC_PKCS12),
 );
 foreach ($formats as $format => $data) {
@@ -60,7 +60,10 @@ pkey_test('passphrase is not necessary', function() {
 	});
 });
 pkey_test('null byte', function() use ($key) {
-	return PrivateKey::fromString($key->toPEM("a\0b"), 'a');
+	return PrivateKey::fromString(PKEY_EC_ENCRYPTED_NULL_BYTE, "a\0b")->equals($key);
+});
+pkey_test('part before null byte', function() {
+	return PrivateKey::fromString(PKEY_EC_ENCRYPTED_NULL_BYTE, 'a');
 });
 pkey_test('nested', function() use ($formats) {
 	return PrivateKey::fromString($formats['PEM'], function() use ($formats) {
@@ -114,5 +117,6 @@ calls: 2
 LogicException: Exception from callback
 # other
 passphrase is not necessary: PrivateKey EC
-null byte: KEY_DECRYPTION_FAILED: The key decryption failed (wrong passphrase or invalid data)
+null byte: true
+part before null byte: KEY_DECRYPTION_FAILED: The key decryption failed (wrong passphrase or invalid data)
 nested: PrivateKey EC
