@@ -63,6 +63,8 @@ final class PrivateKey extends PKey
 
     public function decapsulate(string $ciphertext, #[\SensitiveParameter] array $params = []): string {}
 
+    public function decrypt(string $data, array $params = []): string {}
+
     public function sign(string $data, ?string $digest = null, #[\SensitiveParameter] array $params = []): string {}
 
     public function toPEM(#[\SensitiveParameter] ?string $passphrase = null, array $options = []): string {}
@@ -80,6 +82,8 @@ final class PublicKey extends PKey
     public static function fromParams(string $algorithm, array $params, ?string $properties = null): PublicKey {}
 
     public function encapsulate(#[\SensitiveParameter] array $params = []): Encapsulation {}
+
+    public function encrypt(#[\SensitiveParameter] string $data, array $params = []): string {}
 
     public function verify(string $data, string $signature, ?string $digest = null, array $params = []): bool {}
 

@@ -143,6 +143,14 @@ PHP_CRYPTO_ERROR_INFO_ENTRY(
 	VERIFY_FAILED,
 	"The signature cannot be verified (invalid parameters)"
 )
+PHP_CRYPTO_ERROR_INFO_ENTRY(
+	ENCRYPT_FAILED,
+	"Encryption failed (invalid parameters or length of the data)"
+)
+PHP_CRYPTO_ERROR_INFO_ENTRY(
+	DECRYPT_FAILED,
+	"Decryption failed (invalid parameters, data or key)"
+)
 PHP_CRYPTO_ERROR_INFO_END()
 
 /* class entries */
@@ -1285,6 +1293,77 @@ static zend_string *php_crypto_pkey_ctx_decapsulate(
 }
 /* }}} */
 
+/* {{{ php_crypto_pkey_ctx_crypt
+	Encrypts or decrypts data using the initialized context. */
+static zend_string *php_crypto_pkey_ctx_crypt(
+		EVP_PKEY_CTX *ctx, const unsigned char *data, size_t data_len, bool encrypt)
+{
+	int (*crypt)(EVP_PKEY_CTX *, unsigned char *, size_t *, const unsigned char *, size_t) =
+			encrypt ? EVP_PKEY_encrypt : EVP_PKEY_decrypt;
+	zend_string *result;
+	size_t max_len = 0, len;
+
+	if (crypt(ctx, NULL, &max_len, data, data_len) <= 0 || max_len > INT_MAX) {
+		return NULL;
+	}
+
+	len = max_len;
+	result = zend_string_alloc(max_len, 0);
+	/* the decrypted data can be empty */
+	if (crypt(ctx, (unsigned char *) ZSTR_VAL(result), &len, data, data_len) <= 0
+			|| (encrypt && len == 0) || len > max_len) {
+		zend_string_release(result);
+		return NULL;
+	}
+	result = zend_string_truncate(result, len, 0);
+	ZSTR_VAL(result)[len] = '\0';
+
+	return result;
+}
+/* }}} */
+
+/* {{{ php_crypto_pkey_fn_crypt
+	Implementation of encrypt and decrypt. */
+static void php_crypto_pkey_fn_crypt(INTERNAL_FUNCTION_PARAMETERS, bool encrypt)
+{
+	char *data;
+	size_t data_len;
+	HashTable *values = NULL;
+	EVP_PKEY *pkey;
+	EVP_PKEY_CTX *ctx;
+	zend_string *result;
+
+	if (zend_parse_parameters(ZEND_NUM_ARGS(), "s|h", &data, &data_len, &values) == FAILURE
+			|| !(pkey = php_crypto_pkey_get(ZEND_THIS))) {
+		return;
+	}
+
+	/* OpenSSL converts the length to int without any check */
+	if (data_len > INT_MAX) {
+		php_crypto_error(PHP_CRYPTO_ERROR_ARGS(PKey, DATA_LENGTH_HIGH));
+		return;
+	}
+
+	ctx = EVP_PKEY_CTX_new_from_pkey(NULL, pkey, NULL);
+	if (!ctx || (encrypt ? EVP_PKEY_encrypt_init(ctx) : EVP_PKEY_decrypt_init(ctx)) <= 0) {
+		php_crypto_error_ex(PHP_CRYPTO_ERROR_ARGS(PKey, OPERATION_NOT_SUPPORTED),
+				EVP_PKEY_get0_type_name(pkey));
+	} else if (php_crypto_pkey_ctx_set_params(
+			ctx, values, encrypt ? "ENCRYPT_FAILED" : "DECRYPT_FAILED", NULL) == SUCCESS) {
+		result = php_crypto_pkey_ctx_crypt(ctx, (const unsigned char *) data, data_len, encrypt);
+		if (result) {
+			php_crypto_clear_openssl_errors();
+			RETVAL_NEW_STR(result);
+		} else if (encrypt) {
+			php_crypto_error(PHP_CRYPTO_ERROR_ARGS(PKey, ENCRYPT_FAILED));
+		} else {
+			php_crypto_error(PHP_CRYPTO_ERROR_ARGS(PKey, DECRYPT_FAILED));
+		}
+	}
+	EVP_PKEY_CTX_free(ctx);
+}
+/* }}} */
+
 /* {{{ php_crypto_pkey_signature_init
 	Initializes context for signing or verifying. */
 static int php_crypto_pkey_signature_init(EVP_MD_CTX *ctx, EVP_PKEY_CTX **pkey_ctx,
@@ -1724,6 +1803,14 @@ PHP_METHOD(Crypto_PrivateKey, decapsulate)
 }
 /* }}} */
 
+/* {{{ proto string Crypto\PrivateKey::decrypt(string $data, array $params = [])
+	Decrypts data that were encrypted using the public key */
+PHP_METHOD(Crypto_PrivateKey, decrypt)
+{
+	php_crypto_pkey_fn_crypt(INTERNAL_FUNCTION_PARAM_PASSTHRU, false);
+}
+/* }}} */
+
 /* {{{ proto string Crypto\PrivateKey::sign(string $data, string $digest = null,
 			array $params = [])
 	Returns signature of the data */
@@ -1834,6 +1921,14 @@ PHP_METHOD(Crypto_PublicKey, encapsulate)
 		php_crypto_error(PHP_CRYPTO_ERROR_ARGS(PKey, ENCAPSULATE_FAILED));
 	}
 	EVP_PKEY_CTX_free(ctx);
+}
+/* }}} */
+
+/* {{{ proto string Crypto\PublicKey::encrypt(string $data, array $params = [])
+	Encrypts data for the owner of the private key */
+PHP_METHOD(Crypto_PublicKey, encrypt)
+{
+	php_crypto_pkey_fn_crypt(INTERNAL_FUNCTION_PARAM_PASSTHRU, true);
 }
 /* }}} */
 

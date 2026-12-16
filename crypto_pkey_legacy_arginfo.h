@@ -1,5 +1,5 @@
 /* This is a generated file, edit crypto_pkey.stub.php instead.
- * Stub hash: d6971e81d17eef0c75ee9de2fe7217d2017fcd00 */
+ * Stub hash: c18c80a6860dbb1fcee66eb750f2b0a8646e0ed9 */
 
 ZEND_BEGIN_ARG_INFO_EX(arginfo_class_Crypto_PKey_getAlgorithms, 0, 0, 0)
 	ZEND_ARG_INFO(0, aliases)
@@ -71,6 +71,11 @@ ZEND_BEGIN_ARG_INFO_EX(arginfo_class_Crypto_PrivateKey_decapsulate, 0, 0, 1)
 	ZEND_ARG_INFO(0, params)
 ZEND_END_ARG_INFO()
 
+ZEND_BEGIN_ARG_INFO_EX(arginfo_class_Crypto_PrivateKey_decrypt, 0, 0, 1)
+	ZEND_ARG_INFO(0, data)
+	ZEND_ARG_INFO(0, params)
+ZEND_END_ARG_INFO()
+
 ZEND_BEGIN_ARG_INFO_EX(arginfo_class_Crypto_PrivateKey_sign, 0, 0, 1)
 	ZEND_ARG_INFO(0, data)
 	ZEND_ARG_INFO(0, digest)
@@ -99,6 +104,8 @@ ZEND_END_ARG_INFO()
 ZEND_BEGIN_ARG_INFO_EX(arginfo_class_Crypto_PublicKey_encapsulate, 0, 0, 0)
 	ZEND_ARG_INFO(0, params)
 ZEND_END_ARG_INFO()
+
+#define arginfo_class_Crypto_PublicKey_encrypt arginfo_class_Crypto_PrivateKey_decrypt
 
 ZEND_BEGIN_ARG_INFO_EX(arginfo_class_Crypto_PublicKey_verify, 0, 0, 2)
 	ZEND_ARG_INFO(0, data)
@@ -162,6 +169,7 @@ ZEND_METHOD(Crypto_PrivateKey, generate);
 ZEND_METHOD(Crypto_PrivateKey, getPublicKey);
 ZEND_METHOD(Crypto_PrivateKey, derive);
 ZEND_METHOD(Crypto_PrivateKey, decapsulate);
+ZEND_METHOD(Crypto_PrivateKey, decrypt);
 ZEND_METHOD(Crypto_PrivateKey, sign);
 ZEND_METHOD(Crypto_PrivateKey, toPEM);
 ZEND_METHOD(Crypto_PrivateKey, toDER);
@@ -169,6 +177,7 @@ ZEND_METHOD(Crypto_PublicKey, load);
 ZEND_METHOD(Crypto_PublicKey, fromString);
 ZEND_METHOD(Crypto_PublicKey, fromParams);
 ZEND_METHOD(Crypto_PublicKey, encapsulate);
+ZEND_METHOD(Crypto_PublicKey, encrypt);
 ZEND_METHOD(Crypto_PublicKey, verify);
 ZEND_METHOD(Crypto_PublicKey, toPEM);
 ZEND_METHOD(Crypto_PublicKey, toDER);
@@ -211,6 +220,7 @@ static const zend_function_entry class_Crypto_PrivateKey_methods[] = {
 	ZEND_ME(Crypto_PrivateKey, getPublicKey, arginfo_class_Crypto_PrivateKey_getPublicKey, ZEND_ACC_PUBLIC)
 	ZEND_ME(Crypto_PrivateKey, derive, arginfo_class_Crypto_PrivateKey_derive, ZEND_ACC_PUBLIC)
 	ZEND_ME(Crypto_PrivateKey, decapsulate, arginfo_class_Crypto_PrivateKey_decapsulate, ZEND_ACC_PUBLIC)
+	ZEND_ME(Crypto_PrivateKey, decrypt, arginfo_class_Crypto_PrivateKey_decrypt, ZEND_ACC_PUBLIC)
 	ZEND_ME(Crypto_PrivateKey, sign, arginfo_class_Crypto_PrivateKey_sign, ZEND_ACC_PUBLIC)
 	ZEND_ME(Crypto_PrivateKey, toPEM, arginfo_class_Crypto_PrivateKey_toPEM, ZEND_ACC_PUBLIC)
 	ZEND_ME(Crypto_PrivateKey, toDER, arginfo_class_Crypto_PrivateKey_toDER, ZEND_ACC_PUBLIC)
@@ -222,6 +232,7 @@ static const zend_function_entry class_Crypto_PublicKey_methods[] = {
 	ZEND_ME(Crypto_PublicKey, fromString, arginfo_class_Crypto_PublicKey_fromString, ZEND_ACC_PUBLIC|ZEND_ACC_STATIC)
 	ZEND_ME(Crypto_PublicKey, fromParams, arginfo_class_Crypto_PublicKey_fromParams, ZEND_ACC_PUBLIC|ZEND_ACC_STATIC)
 	ZEND_ME(Crypto_PublicKey, encapsulate, arginfo_class_Crypto_PublicKey_encapsulate, ZEND_ACC_PUBLIC)
+	ZEND_ME(Crypto_PublicKey, encrypt, arginfo_class_Crypto_PublicKey_encrypt, ZEND_ACC_PUBLIC)
 	ZEND_ME(Crypto_PublicKey, verify, arginfo_class_Crypto_PublicKey_verify, ZEND_ACC_PUBLIC)
 	ZEND_ME(Crypto_PublicKey, toPEM, arginfo_class_Crypto_PublicKey_toPEM, ZEND_ACC_PUBLIC)
 	ZEND_ME(Crypto_PublicKey, toDER, arginfo_class_Crypto_PublicKey_toDER, ZEND_ACC_PUBLIC)

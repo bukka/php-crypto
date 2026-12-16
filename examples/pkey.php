@@ -32,6 +32,12 @@ try {
 	var_dump($public_key->verify('data', $signature, 'sha256'));
 	var_dump($public_key->verify('other data', $signature, 'sha256'));
 
+	// encrypt and decrypt data
+	$rsa_key = PrivateKey::generate('RSA', [Param::BITS => 2048]);
+	$params = [Param::PAD_MODE => Param::PAD_MODE_OAEP, Param::DIGEST => 'sha256'];
+	$encrypted = $rsa_key->getPublicKey()->encrypt('data', $params);
+	echo "Decrypted: " . $rsa_key->decrypt($encrypted, $params) . PHP_EOL;
+
 	// derive shared secret
 	$alice_key = PrivateKey::generate('X25519');
 	$bob_key = PrivateKey::generate('X25519');

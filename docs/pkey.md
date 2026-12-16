@@ -796,6 +796,54 @@ $secret = $key->decapsulate($encapsulation->ciphertext);
 var_dump($secret === $encapsulation->sharedSecret); // bool(true)
 ```
 
+#### `PrivateKey::decrypt($data, $params = [])`
+
+_**Description**_: Decrypts data.
+
+The method decrypts the data that were encrypted by [`PublicKey::encrypt`](#publickeyencryptdata-params--)
+using the public key that belongs to this private key. The supported algorithms and parameters are
+described there. The parameters have to be the same as for encryption.
+
+**The RSA decryption with the PKCS#1 v1.5 padding, which is the default, must not be used for data from an
+untrusted source if it can be found out whether it failed.** It allows decrypting of other data (the
+Bleichenbacher attack). OpenSSL 3.2 and higher protects from it by the implicit rejection. It means that
+the result is random data and not an exception if the padding is invalid. OpenSSL 3.0 and 3.1 might not
+support it. The OAEP padding should be used if it is possible.
+
+##### *Parameters*
+
+*data* : `string` - the encrypted data
+*params* : `array` - the [parameters](#parameters)
+
+##### *Throws*
+
+It can throw `PKeyException` with code
+
+- `PKeyException::OPERATION_NOT_SUPPORTED` - the algorithm does not support decryption (e.g. EC)
+- `PKeyException::DATA_LENGTH_HIGH` - the data are too long
+- `PKeyException::PARAM_NOT_SUPPORTED` - the algorithm does not support the parameter
+- `PKeyException::PARAM_TYPE_INVALID` - the type of the parameter value is invalid
+- `PKeyException::PARAM_VALUE_INVALID` - the text value (e.g. `pad-mode`) contains a null byte
+- `PKeyException::DECRYPT_FAILED` - the parameters or data are invalid or the data were encrypted for other
+key
+
+##### *Return value*
+
+`string`: The decrypted data
+
+##### *Examples*
+
+```php
+use Crypto\Param;
+use Crypto\PrivateKey;
+
+$key = PrivateKey::generate('RSA', [Param::BITS => 3072]);
+$params = [Param::PAD_MODE => Param::PAD_MODE_OAEP, Param::DIGEST => 'sha256'];
+$encrypted = $key->getPublicKey()->encrypt('data', $params);
+
+echo $key->decrypt($encrypted, $params); // data
+```
+
 #### `PrivateKey::sign($data, $digest = null, $params = [])`
 
 _**Description**_: Signs data.
@@ -1036,6 +1084,85 @@ $hkdf = new KDF('HKDF', [Param::DIGEST => 'sha256', Param::INFO => 'my protocol'
 $sender_key = $hkdf->derive(32, [Param::KEY => $encapsulation->sharedSecret]);
 $receiver_key = $hkdf->derive(32, [Param::KEY => $key->decapsulate($ciphertext)]);
 var_dump($sender_key === $receiver_key); // bool(true)
+```
+
+#### `PublicKey::encrypt($data, $params = [])`
+
+_**Description**_: Encrypts data.
+
+The method encrypts the data for the owner of the private key who decrypts them using
+[`PrivateKey::decrypt`](#privatekeydecryptdata-params--). It is supported by the `RSA` and `SM2` keys. The
+other ones can use [`PublicKey::encapsulate`](#publickeyencapsulateparams--) or
+[`PrivateKey::derive`](#privatekeyderivepeer-params--).
+
+RSA can encrypt only short data. The maximal length is the size of the key in bytes without 11 bytes for the
+`pkcs1` padding and without 2 bytes and two lengths of the digest for the `oaep` padding (e.g. 190 bytes for
+the 2048 bit key and SHA-256). Longer data should be encrypted using [`Cipher`](cipher.md) with a random key
+that is encrypted by this method.
+
+**The default padding for RSA is PKCS#1 v1.5 which should not be used in new applications.** The OAEP
+padding should be selected using `pad-mode`. The other OAEP parameters are ignored by OpenSSL if it is
+not selected.
+
+The parameters for `RSA` are
+
+- `pad-mode` - padding which is `pkcs1` (default), `oaep` or `none`. The last one needs data of the same
+size as the key and it is not secure on its own.
+- `digest` - hash algorithm for OAEP. **The default is `SHA1`** so it is better to set it (e.g. to
+`sha256`).
+- `mgf1-digest` - hash algorithm for the OAEP mask. It is the same as `digest` by default.
+- `oaep-label` - label that has to be the same for decryption. It is empty by default.
+- `digest-props`, `mgf1-properties` - property queries for fetching of the hash algorithms
+- `implicit-rejection` - whether decryption returns random data if the `pkcs1` padding is invalid. It is
+enabled by default and it should not be disabled. It is supported since OpenSSL 3.2.
+
+The only useful parameter for `SM2` is `digest` (default `SM3`). The data cannot be empty.
+
+##### *Parameters*
+
+*data* : `string` - the data to encrypt
+*params* : `array` - the [parameters](#parameters)
+
+##### *Throws*
+
+It can throw `PKeyException` with code
+
+- `PKeyException::OPERATION_NOT_SUPPORTED` - the algorithm does not support encryption (e.g. EC)
+- `PKeyException::DATA_LENGTH_HIGH` - the data length is higher than the maximal integer in C
+- `PKeyException::PARAM_NOT_SUPPORTED` - the algorithm does not support the parameter
+- `PKeyException::PARAM_TYPE_INVALID` - the type of the parameter value is invalid
+- `PKeyException::PARAM_VALUE_INVALID` - the text value (e.g. `pad-mode`) contains a null byte
+- `PKeyException::ENCRYPT_FAILED` - the parameters are invalid or the data are too long for the key
+
+##### *Return value*
+
+`string`: The encrypted data
+
+##### *Examples*
+
+```php
+use Crypto\Cipher;
+use Crypto\Param;
+use Crypto\PrivateKey;
+use Crypto\Rand;
+
+$private_key = PrivateKey::generate('RSA', [Param::BITS => 3072]);
+$public_key = $private_key->getPublicKey();
+
+// encrypt longer data using a random key
+$key = Rand::generate(32);
+$iv = Rand::generate(12);
+$cipher = new Cipher('aes-256-gcm');
+$encrypted_data = $cipher->encrypt('long data', $key, $iv);
+$tag = $cipher->getTag();
+
+// and the key using RSA
+$params = [Param::PAD_MODE => Param::PAD_MODE_OAEP, Param::DIGEST => 'sha256'];
+$encrypted_key = $public_key->encrypt($key, $params);
+
+$cipher = new Cipher('aes-256-gcm');
+$cipher->setTag($tag);
+echo $cipher->decrypt($encrypted_data, $private_key->decrypt($encrypted_key, $params), $iv); // long data
 ```
 
 #### `PublicKey::verify($data, $signature, $digest = null, $params = [])`

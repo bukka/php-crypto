@@ -216,6 +216,7 @@
     <file role="test" name="PKey_load_open_basedir_uri.phpt"/>
     <file role="test" name="PKey_post_quantum.phpt"/>
     <file role="test" name="Param_constants.phpt"/>
+    <file role="test" name="PrivateKey_decrypt_implicit_rejection.phpt"/>
     <file role="test" name="PrivateKey_derive_basic.phpt"/>
     <file role="test" name="PrivateKey_derive_errors.phpt"/>
     <file role="test" name="PrivateKey_fromParams_basic.phpt"/>
@@ -236,6 +237,8 @@
     <file role="test" name="PublicKey_encapsulate_dhkem.phpt"/>
     <file role="test" name="PublicKey_encapsulate_errors.phpt"/>
     <file role="test" name="PublicKey_encapsulate_ml_kem.phpt"/>
+    <file role="test" name="PublicKey_encrypt_basic.phpt"/>
+    <file role="test" name="PublicKey_encrypt_errors.phpt"/>
     <file role="test" name="PublicKey_verify_invalid.phpt"/>
     <file role="test" name="Rand_cleanup_basic.phpt"/>
     <file role="test" name="Rand_file_errors.phpt"/>

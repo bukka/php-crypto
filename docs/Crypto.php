@@ -819,6 +819,11 @@ final class Param {
     const MESSAGE_ENCODING = 'message-encoding';
     const MU = 'mu';
     const TEST_ENTROPY = 'test-entropy';
+    const PAD_MODE_OAEP = 'oaep';
+    const PAD_MODE_NONE = 'none';
+    const OAEP_LABEL = 'oaep-label';
+    const OAEP_DIGEST_PROPS = 'digest-props';
+    const IMPLICIT_REJECTION = 'implicit-rejection';
     
 }
 
@@ -962,6 +967,14 @@ final class PrivateKey extends PKey {
     public function decapsulate($ciphertext, $params = []) {}
     
     /**
+     * Decrypts data that were encrypted using the public key
+     * @param string $data
+     * @param array $params
+     * @return string
+     */
+    public function decrypt($data, $params = []) {}
+    
+    /**
      * Returns signature of the data
      * @param string $data
      * @param string $digest
@@ -1023,6 +1036,14 @@ final class PublicKey extends PKey {
      * @return Encapsulation
      */
     public function encapsulate($params = []) {}
+    
+    /**
+     * Encrypts data for the owner of the private key
+     * @param string $data
+     * @param array $params
+     * @return string
+     */
+    public function encrypt($data, $params = []) {}
     
     /**
      * Checks whether the signature of the data is valid
@@ -1295,6 +1316,16 @@ class PKeyException extends CryptoException {
      * The signature cannot be verified (invalid parameters)
      */
     const VERIFY_FAILED = 26;
+    
+    /**
+     * Encryption failed (invalid parameters or length of the data)
+     */
+    const ENCRYPT_FAILED = 27;
+    
+    /**
+     * Decryption failed (invalid parameters, data or key)
+     */
+    const DECRYPT_FAILED = 28;
     
 }
 

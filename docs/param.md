@@ -159,3 +159,14 @@ The values are
 `SALTLEN_AUTO_DIGEST_MAX` (`auto-digestmax`) which is available since OpenSSL 3.1
 - `EDDSA_INSTANCE` - `EDDSA_INSTANCE_ED25519CTX` (`Ed25519ctx`), `EDDSA_INSTANCE_ED25519PH` (`Ed25519ph`) and
 `EDDSA_INSTANCE_ED448PH` (`Ed448ph`)
+
+### Encryption
+
+| Constant | Parameter | Description |
+|----------|-----------|-------------|
+| `OAEP_LABEL` | `oaep-label` | label for the OAEP padding |
+| `OAEP_DIGEST_PROPS` | `digest-props` | property query for fetching of the OAEP hash algorithm |
+| `IMPLICIT_REJECTION` | `implicit-rejection` | whether decryption returns random data if the PKCS#1 v1.5 padding is invalid |
+
+The padding (`PAD_MODE`) is `PAD_MODE_OAEP` (`oaep`), `PAD_MODE_PKCS1` (`pkcs1`) or `PAD_MODE_NONE` (`none`).
+The hash algorithm for OAEP is `DIGEST` and its MGF1 hash algorithm is `MGF1_DIGEST`.

@@ -412,5 +412,29 @@ final class Param
     /** @var string */
     const TEST_ENTROPY = 'test-entropy';
 
+    /* Encryption */
+    /**
+     * @var string
+     * @cvalue OSSL_PKEY_RSA_PAD_MODE_OAEP
+     */
+    const PAD_MODE_OAEP = UNKNOWN;
+    /**
+     * @var string
+     * @cvalue OSSL_PKEY_RSA_PAD_MODE_NONE
+     */
+    const PAD_MODE_NONE = UNKNOWN;
+    /**
+     * @var string
+     * @cvalue OSSL_ASYM_CIPHER_PARAM_OAEP_LABEL
+     */
+    const OAEP_LABEL = UNKNOWN;
+    /**
+     * @var string
+     * @cvalue OSSL_ASYM_CIPHER_PARAM_OAEP_DIGEST_PROPS
+     */
+    const OAEP_DIGEST_PROPS = UNKNOWN;
+    /** @var string */
+    const IMPLICIT_REJECTION = 'implicit-rejection';
+
     private function __construct() {}
 }

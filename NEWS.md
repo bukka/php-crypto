@@ -30,6 +30,8 @@ List of all features for the release
     OpenSSL 3.5+ is used)
   - Data can be signed using PrivateKey::sign and verified using PublicKey::verify (e.g. RSA,
     EC, Ed25519 and ML-DSA)
+  - Data can be encrypted using PublicKey::encrypt and decrypted using PrivateKey::decrypt
+    (RSA and SM2)
 - Added support for ChaCha20, ChaCha20-Poly1305 and OCB mode (Cipher::MODE_OCB) in Cipher
   and crypto.file stream
 - Added support for GCM-SIV mode (Cipher::MODE_GCM_SIV) in Cipher if OpenSSL 3.2+ is used

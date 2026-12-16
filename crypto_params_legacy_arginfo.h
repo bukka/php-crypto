@@ -1,5 +1,5 @@
 /* This is a generated file, edit crypto_params.stub.php instead.
- * Stub hash: 3d22ec4aab5ef5907dc07337fd4cc33dbd315df5 */
+ * Stub hash: 9df553fec9e1cbfa63321601cd1c949c2af3f741 */
 
 ZEND_BEGIN_ARG_INFO_EX(arginfo_class_Crypto_Param___construct, 0, 0, 0)
 ZEND_END_ARG_INFO()
@@ -645,6 +645,41 @@ static zend_class_entry *register_class_Crypto_Param(void)
 	zend_string *const_TEST_ENTROPY_name = zend_string_init_interned("TEST_ENTROPY", sizeof("TEST_ENTROPY") - 1, true);
 	zend_declare_class_constant_ex(class_entry, const_TEST_ENTROPY_name, &const_TEST_ENTROPY_value, ZEND_ACC_PUBLIC, NULL);
 	zend_string_release_ex(const_TEST_ENTROPY_name, true);
+
+	zval const_PAD_MODE_OAEP_value;
+	zend_string *const_PAD_MODE_OAEP_value_str = zend_string_init(OSSL_PKEY_RSA_PAD_MODE_OAEP, strlen(OSSL_PKEY_RSA_PAD_MODE_OAEP), 1);
+	ZVAL_STR(&const_PAD_MODE_OAEP_value, const_PAD_MODE_OAEP_value_str);
+	zend_string *const_PAD_MODE_OAEP_name = zend_string_init_interned("PAD_MODE_OAEP", sizeof("PAD_MODE_OAEP") - 1, true);
+	zend_declare_class_constant_ex(class_entry, const_PAD_MODE_OAEP_name, &const_PAD_MODE_OAEP_value, ZEND_ACC_PUBLIC, NULL);
+	zend_string_release_ex(const_PAD_MODE_OAEP_name, true);
+
+	zval const_PAD_MODE_NONE_value;
+	zend_string *const_PAD_MODE_NONE_value_str = zend_string_init(OSSL_PKEY_RSA_PAD_MODE_NONE, strlen(OSSL_PKEY_RSA_PAD_MODE_NONE), 1);
+	ZVAL_STR(&const_PAD_MODE_NONE_value, const_PAD_MODE_NONE_value_str);
+	zend_string *const_PAD_MODE_NONE_name = zend_string_init_interned("PAD_MODE_NONE", sizeof("PAD_MODE_NONE") - 1, true);
+	zend_declare_class_constant_ex(class_entry, const_PAD_MODE_NONE_name, &const_PAD_MODE_NONE_value, ZEND_ACC_PUBLIC, NULL);
+	zend_string_release_ex(const_PAD_MODE_NONE_name, true);
+
+	zval const_OAEP_LABEL_value;
+	zend_string *const_OAEP_LABEL_value_str = zend_string_init(OSSL_ASYM_CIPHER_PARAM_OAEP_LABEL, strlen(OSSL_ASYM_CIPHER_PARAM_OAEP_LABEL), 1);
+	ZVAL_STR(&const_OAEP_LABEL_value, const_OAEP_LABEL_value_str);
+	zend_string *const_OAEP_LABEL_name = zend_string_init_interned("OAEP_LABEL", sizeof("OAEP_LABEL") - 1, true);
+	zend_declare_class_constant_ex(class_entry, const_OAEP_LABEL_name, &const_OAEP_LABEL_value, ZEND_ACC_PUBLIC, NULL);
+	zend_string_release_ex(const_OAEP_LABEL_name, true);
+
+	zval const_OAEP_DIGEST_PROPS_value;
+	zend_string *const_OAEP_DIGEST_PROPS_value_str = zend_string_init(OSSL_ASYM_CIPHER_PARAM_OAEP_DIGEST_PROPS, strlen(OSSL_ASYM_CIPHER_PARAM_OAEP_DIGEST_PROPS), 1);
+	ZVAL_STR(&const_OAEP_DIGEST_PROPS_value, const_OAEP_DIGEST_PROPS_value_str);
+	zend_string *const_OAEP_DIGEST_PROPS_name = zend_string_init_interned("OAEP_DIGEST_PROPS", sizeof("OAEP_DIGEST_PROPS") - 1, true);
+	zend_declare_class_constant_ex(class_entry, const_OAEP_DIGEST_PROPS_name, &const_OAEP_DIGEST_PROPS_value, ZEND_ACC_PUBLIC, NULL);
+	zend_string_release_ex(const_OAEP_DIGEST_PROPS_name, true);
+
+	zval const_IMPLICIT_REJECTION_value;
+	zend_string *const_IMPLICIT_REJECTION_value_str = zend_string_init("implicit-rejection", strlen("implicit-rejection"), 1);
+	ZVAL_STR(&const_IMPLICIT_REJECTION_value, const_IMPLICIT_REJECTION_value_str);
+	zend_string *const_IMPLICIT_REJECTION_name = zend_string_init_interned("IMPLICIT_REJECTION", sizeof("IMPLICIT_REJECTION") - 1, true);
+	zend_declare_class_constant_ex(class_entry, const_IMPLICIT_REJECTION_name, &const_IMPLICIT_REJECTION_value, ZEND_ACC_PUBLIC, NULL);
+	zend_string_release_ex(const_IMPLICIT_REJECTION_name, true);
 
 	return class_entry;
 }

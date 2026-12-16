@@ -174,6 +174,11 @@ class Apidoc {
 					array( 'name' => 'MESSAGE_ENCODING', 'value' => "'message-encoding'" ),
 					array( 'name' => 'MU', 'value' => "'mu'" ),
 					array( 'name' => 'TEST_ENTROPY', 'value' => "'test-entropy'" ),
+					array( 'name' => 'PAD_MODE_OAEP', 'value' => "'oaep'" ),
+					array( 'name' => 'PAD_MODE_NONE', 'value' => "'none'" ),
+					array( 'name' => 'OAEP_LABEL', 'value' => "'oaep-label'" ),
+					array( 'name' => 'OAEP_DIGEST_PROPS', 'value' => "'digest-props'" ),
+					array( 'name' => 'IMPLICIT_REJECTION', 'value' => "'implicit-rejection'" ),
 				),
 			),
 			array(
