@@ -77,6 +77,10 @@ Changes that should be done in OpenSSL and not in this extension.
     according to FIPS 186-2 (default for `pbits` lower than 2048) if they are copied using `getParams`
     and `fromParams`
   - update `docs/pkey.md` once it is changed
+- Fail if the name of the RSA padding mode is unknown
+  - `rsa_set_ctx_params` in `signature/rsa_sig.c` ignores unknown `pad-mode` (including `oaep`) so the
+    previous mode, which is PKCS#1 v1.5 by default, is used without any error
+  - update `docs/pkey.md` once it is changed
 - Fix reading past the end of the offset table in AES-NI OCB (`aesni-x86_64.pl`)
   - it happens only if data are split to more updates and it has no impact on the result
 

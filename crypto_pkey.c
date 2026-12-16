@@ -131,6 +131,18 @@ PHP_CRYPTO_ERROR_INFO_ENTRY(
 	DECAPSULATE_FAILED,
 	"Decapsulation of the shared secret failed (invalid parameters or ciphertext)"
 )
+PHP_CRYPTO_ERROR_INFO_ENTRY(
+	DIGEST_NOT_SUPPORTED,
+	"The digest '%s' does not exist or it is not supported by the key algorithm '%s'"
+)
+PHP_CRYPTO_ERROR_INFO_ENTRY(
+	SIGN_FAILED,
+	"Signing failed (invalid parameters or data)"
+)
+PHP_CRYPTO_ERROR_INFO_ENTRY(
+	VERIFY_FAILED,
+	"The signature cannot be verified (invalid parameters)"
+)
 PHP_CRYPTO_ERROR_INFO_END()
 
 /* class entries */
@@ -1273,6 +1285,94 @@ static zend_string *php_crypto_pkey_ctx_decapsulate(
 }
 /* }}} */
 
+/* {{{ php_crypto_pkey_signature_init
+	Initializes context for signing or verifying. */
+static int php_crypto_pkey_signature_init(EVP_MD_CTX *ctx, EVP_PKEY_CTX **pkey_ctx,
+		EVP_PKEY *pkey, const char *digest, bool verify)
+{
+	return verify ?
+			EVP_DigestVerifyInit_ex(ctx, pkey_ctx, digest, NULL, NULL, pkey, NULL) :
+			EVP_DigestSignInit_ex(ctx, pkey_ctx, digest, NULL, NULL, pkey, NULL);
+}
+/* }}} */
+
+/* {{{ php_crypto_pkey_signature_error
+	Emits error for failed initialization. OpenSSL does not differentiate between not supported
+	key and digest so find out whether it works without digest. */
+static void php_crypto_pkey_signature_error(EVP_PKEY *pkey, const char *digest, bool verify)
+{
+	bool supported = false;
+
+	if (digest) {
+		EVP_MD_CTX *ctx = EVP_MD_CTX_new();
+		EVP_PKEY_CTX *pkey_ctx = NULL;
+
+		ERR_set_mark();
+		supported = ctx && php_crypto_pkey_signature_init(ctx, &pkey_ctx, pkey, NULL, verify) > 0;
+		ERR_pop_to_mark();
+		EVP_MD_CTX_free(ctx);
+	}
+
+	if (supported) {
+		php_crypto_error_ex(PHP_CRYPTO_ERROR_ARGS(PKey, DIGEST_NOT_SUPPORTED),
+				digest, EVP_PKEY_get0_type_name(pkey));
+	} else {
+		php_crypto_error_ex(PHP_CRYPTO_ERROR_ARGS(PKey, OPERATION_NOT_SUPPORTED),
+				EVP_PKEY_get0_type_name(pkey));
+	}
+}
+/* }}} */
+
+/* {{{ php_crypto_pkey_signature_ctx_create
+	Creates context that is initialized for signing or verifying. */
+static EVP_MD_CTX *php_crypto_pkey_signature_ctx_create(
+		EVP_PKEY *pkey, const char *digest, size_t digest_len, HashTable *values, bool verify)
+{
+	EVP_MD_CTX *ctx = EVP_MD_CTX_new();
+	/* it is owned by the digest context */
+	EVP_PKEY_CTX *pkey_ctx = NULL;
+
+	/* the empty name means no digest for some keys since OpenSSL 4.0 so it is never allowed */
+	if (!ctx || (digest && (digest_len == 0 || strlen(digest) != digest_len))
+			|| php_crypto_pkey_signature_init(ctx, &pkey_ctx, pkey, digest, verify) <= 0) {
+		php_crypto_pkey_signature_error(pkey, digest, verify);
+	} else if (php_crypto_pkey_ctx_set_params(
+			pkey_ctx, values, verify ? "VERIFY_FAILED" : "SIGN_FAILED", NULL) == SUCCESS) {
+		return ctx;
+	}
+	EVP_MD_CTX_free(ctx);
+
+	return NULL;
+}
+/* }}} */
+
+/* {{{ php_crypto_pkey_signature_ctx_sign */
+static zend_string *php_crypto_pkey_signature_ctx_sign(
+		EVP_MD_CTX *ctx, const unsigned char *data, size_t data_len)
+{
+	zend_string *signature;
+	size_t max_len = 0, len;
+
+	if (EVP_DigestSign(ctx, NULL, &max_len, data, data_len) <= 0
+			|| max_len == 0 || max_len > INT_MAX) {
+		return NULL;
+	}
+
+	len = max_len;
+	signature = zend_string_alloc(max_len, 0);
+	if (EVP_DigestSign(ctx, (unsigned char *) ZSTR_VAL(signature), &len, data, data_len) <= 0
+			|| len == 0 || len > max_len) {
+		zend_string_release(signature);
+		return NULL;
+	}
+	/* it can be shorter (e.g. EC) */
+	signature = zend_string_truncate(signature, len, 0);
+	ZSTR_VAL(signature)[len] = '\0';
+
+	return signature;
+}
+/* }}} */
+
 /* OTHER SHARED METHODS */
 
 /* {{{ php_crypto_pkey_fn_get_algorithm_name */
@@ -1624,6 +1724,40 @@ PHP_METHOD(Crypto_PrivateKey, decapsulate)
 }
 /* }}} */
 
+/* {{{ proto string Crypto\PrivateKey::sign(string $data, string $digest = null,
+			array $params = [])
+	Returns signature of the data */
+PHP_METHOD(Crypto_PrivateKey, sign)
+{
+	char *data, *digest = NULL;
+	size_t data_len, digest_len = 0;
+	HashTable *values = NULL;
+	EVP_PKEY *pkey;
+	EVP_MD_CTX *ctx;
+	zend_string *signature;
+
+	if (zend_parse_parameters(ZEND_NUM_ARGS(), "s|s!h",
+			&data, &data_len, &digest, &digest_len, &values) == FAILURE
+			|| !(pkey = php_crypto_pkey_get(ZEND_THIS))) {
+		return;
+	}
+
+	ctx = php_crypto_pkey_signature_ctx_create(pkey, digest, digest_len, values, false);
+	if (!ctx) {
+		return;
+	}
+
+	signature = php_crypto_pkey_signature_ctx_sign(ctx, (const unsigned char *) data, data_len);
+	if (signature) {
+		php_crypto_clear_openssl_errors();
+		RETVAL_NEW_STR(signature);
+	} else {
+		php_crypto_error(PHP_CRYPTO_ERROR_ARGS(PKey, SIGN_FAILED));
+	}
+	EVP_MD_CTX_free(ctx);
+}
+/* }}} */
+
 /* {{{ proto string Crypto\PrivateKey::toPEM(string $passphrase = null, array $options = [])
 	Returns private key in PEM format */
 PHP_METHOD(Crypto_PrivateKey, toPEM)
@@ -1700,6 +1834,40 @@ PHP_METHOD(Crypto_PublicKey, encapsulate)
 		php_crypto_error(PHP_CRYPTO_ERROR_ARGS(PKey, ENCAPSULATE_FAILED));
 	}
 	EVP_PKEY_CTX_free(ctx);
+}
+/* }}} */
+
+/* {{{ proto bool Crypto\PublicKey::verify(string $data, string $signature, string $digest = null,
+			array $params = [])
+	Checks whether the signature of the data is valid */
+PHP_METHOD(Crypto_PublicKey, verify)
+{
+	char *data, *signature, *digest = NULL;
+	size_t data_len, signature_len, digest_len = 0;
+	HashTable *values = NULL;
+	EVP_PKEY *pkey;
+	EVP_MD_CTX *ctx;
+	int rc;
+
+	if (zend_parse_parameters(ZEND_NUM_ARGS(), "ss|s!h",
+			&data, &data_len, &signature, &signature_len,
+			&digest, &digest_len, &values) == FAILURE
+			|| !(pkey = php_crypto_pkey_get(ZEND_THIS))) {
+		return;
+	}
+
+	ctx = php_crypto_pkey_signature_ctx_create(pkey, digest, digest_len, values, true);
+	if (!ctx) {
+		return;
+	}
+
+	rc = EVP_DigestVerify(ctx, (const unsigned char *) signature, signature_len,
+			(const unsigned char *) data, data_len);
+	EVP_MD_CTX_free(ctx);
+	/* it is zero or negative for invalid signature and it depends on the key and OpenSSL version */
+	php_crypto_clear_openssl_errors();
+
+	RETURN_BOOL(rc == 1);
 }
 /* }}} */
 

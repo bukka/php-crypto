@@ -69,6 +69,19 @@ zmkw7OS3mzP4ch4bI6LZmv96pakVuhKlxVqDkXBVA0J2RdiN7AsxJTAjBgkqhkiG9w0BCRUxFgQU
 SUBL1UxGG7Kae98B6EhG/WUE9EgwQTAxMA0GCWCGSAFlAwQCAQUABCBPzpgiAO/XGmKqDvYjagpj
 h6J2K0GhyiM/6yPmFzL7NQQIRIpy+G/flF0CAggA';
 
+/* Fixed key without primes for vectors that were calculated independently */
+function pkey_rsa_1024() {
+	return Crypto\PrivateKey::fromParams('RSA', array(
+		'n' => hex2bin('d49b65aab845cbdef775f517ef6bde61f98e97af287255e514a9b580de3f38a1f834022214e701b6635f8344'
+			. '24849c599c495ef8f5f39c863ec2dd23ef908f5799aadda5a9ed71b75b2229dd66fcae6349ac51ddf9a2467e'
+			. '5cc5da687cde4e1f1aeea1d041961097b35cd4e4b846e58e0fb77b47f17cd01203248f0c52f4a975'),
+		'e' => 65537,
+		'd' => hex2bin('b3eb7205207e8881feff06d4239c308ccf2959ba344b55df5036325085441144188cc2c55ed50380fae5a86b'
+			. '714ffc14658b3de1081b09fa1d80c0ae199d477f7a46e87378110775746df80cb7e80fcbf1d2c1dc10559cb9'
+			. '339a92db79e653094a6cd2548dc3ea996622ccff3b5f0dcc2e6ed0e92319fb44053864518e1764bd'),
+	));
+}
+
 function pkey_test($name, $callback) {
 	static $codes = null;
 

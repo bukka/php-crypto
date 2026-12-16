@@ -1,5 +1,5 @@
 /* This is a generated file, edit crypto_params.stub.php instead.
- * Stub hash: a4b12f43220471da54e7fca31e20f9905c1a33a6 */
+ * Stub hash: 3d22ec4aab5ef5907dc07337fd4cc33dbd315df5 */
 
 ZEND_BEGIN_ARG_INFO_EX(arginfo_class_Crypto_Param___construct, 0, 0, 0)
 ZEND_END_ARG_INFO()
@@ -516,6 +516,139 @@ static zend_class_entry *register_class_Crypto_Param(void)
 	zend_string *const_KEM_IKME_name = zend_string_init_interned("KEM_IKME", sizeof("KEM_IKME") - 1, true);
 	zend_declare_class_constant_ex(class_entry, const_KEM_IKME_name, &const_KEM_IKME_value, ZEND_ACC_PUBLIC, NULL);
 	zend_string_release_ex(const_KEM_IKME_name, true);
+
+	zval const_PAD_MODE_value;
+	zend_string *const_PAD_MODE_value_str = zend_string_init(OSSL_PKEY_PARAM_PAD_MODE, strlen(OSSL_PKEY_PARAM_PAD_MODE), 1);
+	ZVAL_STR(&const_PAD_MODE_value, const_PAD_MODE_value_str);
+	zend_string *const_PAD_MODE_name = zend_string_init_interned("PAD_MODE", sizeof("PAD_MODE") - 1, true);
+	zend_declare_class_constant_ex(class_entry, const_PAD_MODE_name, &const_PAD_MODE_value, ZEND_ACC_PUBLIC, NULL);
+	zend_string_release_ex(const_PAD_MODE_name, true);
+
+	zval const_PAD_MODE_PKCS1_value;
+	zend_string *const_PAD_MODE_PKCS1_value_str = zend_string_init(OSSL_PKEY_RSA_PAD_MODE_PKCSV15, strlen(OSSL_PKEY_RSA_PAD_MODE_PKCSV15), 1);
+	ZVAL_STR(&const_PAD_MODE_PKCS1_value, const_PAD_MODE_PKCS1_value_str);
+	zend_string *const_PAD_MODE_PKCS1_name = zend_string_init_interned("PAD_MODE_PKCS1", sizeof("PAD_MODE_PKCS1") - 1, true);
+	zend_declare_class_constant_ex(class_entry, const_PAD_MODE_PKCS1_name, &const_PAD_MODE_PKCS1_value, ZEND_ACC_PUBLIC, NULL);
+	zend_string_release_ex(const_PAD_MODE_PKCS1_name, true);
+
+	zval const_PAD_MODE_PSS_value;
+	zend_string *const_PAD_MODE_PSS_value_str = zend_string_init(OSSL_PKEY_RSA_PAD_MODE_PSS, strlen(OSSL_PKEY_RSA_PAD_MODE_PSS), 1);
+	ZVAL_STR(&const_PAD_MODE_PSS_value, const_PAD_MODE_PSS_value_str);
+	zend_string *const_PAD_MODE_PSS_name = zend_string_init_interned("PAD_MODE_PSS", sizeof("PAD_MODE_PSS") - 1, true);
+	zend_declare_class_constant_ex(class_entry, const_PAD_MODE_PSS_name, &const_PAD_MODE_PSS_value, ZEND_ACC_PUBLIC, NULL);
+	zend_string_release_ex(const_PAD_MODE_PSS_name, true);
+
+	zval const_SALTLEN_DIGEST_value;
+	zend_string *const_SALTLEN_DIGEST_value_str = zend_string_init(OSSL_PKEY_RSA_PSS_SALT_LEN_DIGEST, strlen(OSSL_PKEY_RSA_PSS_SALT_LEN_DIGEST), 1);
+	ZVAL_STR(&const_SALTLEN_DIGEST_value, const_SALTLEN_DIGEST_value_str);
+	zend_string *const_SALTLEN_DIGEST_name = zend_string_init_interned("SALTLEN_DIGEST", sizeof("SALTLEN_DIGEST") - 1, true);
+	zend_declare_class_constant_ex(class_entry, const_SALTLEN_DIGEST_name, &const_SALTLEN_DIGEST_value, ZEND_ACC_PUBLIC, NULL);
+	zend_string_release_ex(const_SALTLEN_DIGEST_name, true);
+
+	zval const_SALTLEN_MAX_value;
+	zend_string *const_SALTLEN_MAX_value_str = zend_string_init(OSSL_PKEY_RSA_PSS_SALT_LEN_MAX, strlen(OSSL_PKEY_RSA_PSS_SALT_LEN_MAX), 1);
+	ZVAL_STR(&const_SALTLEN_MAX_value, const_SALTLEN_MAX_value_str);
+	zend_string *const_SALTLEN_MAX_name = zend_string_init_interned("SALTLEN_MAX", sizeof("SALTLEN_MAX") - 1, true);
+	zend_declare_class_constant_ex(class_entry, const_SALTLEN_MAX_name, &const_SALTLEN_MAX_value, ZEND_ACC_PUBLIC, NULL);
+	zend_string_release_ex(const_SALTLEN_MAX_name, true);
+
+	zval const_SALTLEN_AUTO_value;
+	zend_string *const_SALTLEN_AUTO_value_str = zend_string_init(OSSL_PKEY_RSA_PSS_SALT_LEN_AUTO, strlen(OSSL_PKEY_RSA_PSS_SALT_LEN_AUTO), 1);
+	ZVAL_STR(&const_SALTLEN_AUTO_value, const_SALTLEN_AUTO_value_str);
+	zend_string *const_SALTLEN_AUTO_name = zend_string_init_interned("SALTLEN_AUTO", sizeof("SALTLEN_AUTO") - 1, true);
+	zend_declare_class_constant_ex(class_entry, const_SALTLEN_AUTO_name, &const_SALTLEN_AUTO_value, ZEND_ACC_PUBLIC, NULL);
+	zend_string_release_ex(const_SALTLEN_AUTO_name, true);
+
+	zval const_SALTLEN_AUTO_DIGEST_MAX_value;
+	zend_string *const_SALTLEN_AUTO_DIGEST_MAX_value_str = zend_string_init("auto-digestmax", strlen("auto-digestmax"), 1);
+	ZVAL_STR(&const_SALTLEN_AUTO_DIGEST_MAX_value, const_SALTLEN_AUTO_DIGEST_MAX_value_str);
+	zend_string *const_SALTLEN_AUTO_DIGEST_MAX_name = zend_string_init_interned("SALTLEN_AUTO_DIGEST_MAX", sizeof("SALTLEN_AUTO_DIGEST_MAX") - 1, true);
+	zend_declare_class_constant_ex(class_entry, const_SALTLEN_AUTO_DIGEST_MAX_name, &const_SALTLEN_AUTO_DIGEST_MAX_value, ZEND_ACC_PUBLIC, NULL);
+	zend_string_release_ex(const_SALTLEN_AUTO_DIGEST_MAX_name, true);
+
+	zval const_MGF1_PROPERTIES_value;
+	zend_string *const_MGF1_PROPERTIES_value_str = zend_string_init(OSSL_PKEY_PARAM_MGF1_PROPERTIES, strlen(OSSL_PKEY_PARAM_MGF1_PROPERTIES), 1);
+	ZVAL_STR(&const_MGF1_PROPERTIES_value, const_MGF1_PROPERTIES_value_str);
+	zend_string *const_MGF1_PROPERTIES_name = zend_string_init_interned("MGF1_PROPERTIES", sizeof("MGF1_PROPERTIES") - 1, true);
+	zend_declare_class_constant_ex(class_entry, const_MGF1_PROPERTIES_name, &const_MGF1_PROPERTIES_value, ZEND_ACC_PUBLIC, NULL);
+	zend_string_release_ex(const_MGF1_PROPERTIES_name, true);
+
+	zval const_NONCE_TYPE_value;
+	zend_string *const_NONCE_TYPE_value_str = zend_string_init("nonce-type", strlen("nonce-type"), 1);
+	ZVAL_STR(&const_NONCE_TYPE_value, const_NONCE_TYPE_value_str);
+	zend_string *const_NONCE_TYPE_name = zend_string_init_interned("NONCE_TYPE", sizeof("NONCE_TYPE") - 1, true);
+	zend_declare_class_constant_ex(class_entry, const_NONCE_TYPE_name, &const_NONCE_TYPE_value, ZEND_ACC_PUBLIC, NULL);
+	zend_string_release_ex(const_NONCE_TYPE_name, true);
+
+	zval const_SM2_DIST_ID_value;
+	zend_string *const_SM2_DIST_ID_value_str = zend_string_init(OSSL_PKEY_PARAM_DIST_ID, strlen(OSSL_PKEY_PARAM_DIST_ID), 1);
+	ZVAL_STR(&const_SM2_DIST_ID_value, const_SM2_DIST_ID_value_str);
+	zend_string *const_SM2_DIST_ID_name = zend_string_init_interned("SM2_DIST_ID", sizeof("SM2_DIST_ID") - 1, true);
+	zend_declare_class_constant_ex(class_entry, const_SM2_DIST_ID_name, &const_SM2_DIST_ID_value, ZEND_ACC_PUBLIC, NULL);
+	zend_string_release_ex(const_SM2_DIST_ID_name, true);
+
+	zval const_EDDSA_INSTANCE_value;
+	zend_string *const_EDDSA_INSTANCE_value_str = zend_string_init("instance", strlen("instance"), 1);
+	ZVAL_STR(&const_EDDSA_INSTANCE_value, const_EDDSA_INSTANCE_value_str);
+	zend_string *const_EDDSA_INSTANCE_name = zend_string_init_interned("EDDSA_INSTANCE", sizeof("EDDSA_INSTANCE") - 1, true);
+	zend_declare_class_constant_ex(class_entry, const_EDDSA_INSTANCE_name, &const_EDDSA_INSTANCE_value, ZEND_ACC_PUBLIC, NULL);
+	zend_string_release_ex(const_EDDSA_INSTANCE_name, true);
+
+	zval const_EDDSA_INSTANCE_ED25519CTX_value;
+	zend_string *const_EDDSA_INSTANCE_ED25519CTX_value_str = zend_string_init("Ed25519ctx", strlen("Ed25519ctx"), 1);
+	ZVAL_STR(&const_EDDSA_INSTANCE_ED25519CTX_value, const_EDDSA_INSTANCE_ED25519CTX_value_str);
+	zend_string *const_EDDSA_INSTANCE_ED25519CTX_name = zend_string_init_interned("EDDSA_INSTANCE_ED25519CTX", sizeof("EDDSA_INSTANCE_ED25519CTX") - 1, true);
+	zend_declare_class_constant_ex(class_entry, const_EDDSA_INSTANCE_ED25519CTX_name, &const_EDDSA_INSTANCE_ED25519CTX_value, ZEND_ACC_PUBLIC, NULL);
+	zend_string_release_ex(const_EDDSA_INSTANCE_ED25519CTX_name, true);
+
+	zval const_EDDSA_INSTANCE_ED25519PH_value;
+	zend_string *const_EDDSA_INSTANCE_ED25519PH_value_str = zend_string_init("Ed25519ph", strlen("Ed25519ph"), 1);
+	ZVAL_STR(&const_EDDSA_INSTANCE_ED25519PH_value, const_EDDSA_INSTANCE_ED25519PH_value_str);
+	zend_string *const_EDDSA_INSTANCE_ED25519PH_name = zend_string_init_interned("EDDSA_INSTANCE_ED25519PH", sizeof("EDDSA_INSTANCE_ED25519PH") - 1, true);
+	zend_declare_class_constant_ex(class_entry, const_EDDSA_INSTANCE_ED25519PH_name, &const_EDDSA_INSTANCE_ED25519PH_value, ZEND_ACC_PUBLIC, NULL);
+	zend_string_release_ex(const_EDDSA_INSTANCE_ED25519PH_name, true);
+
+	zval const_EDDSA_INSTANCE_ED448PH_value;
+	zend_string *const_EDDSA_INSTANCE_ED448PH_value_str = zend_string_init("Ed448ph", strlen("Ed448ph"), 1);
+	ZVAL_STR(&const_EDDSA_INSTANCE_ED448PH_value, const_EDDSA_INSTANCE_ED448PH_value_str);
+	zend_string *const_EDDSA_INSTANCE_ED448PH_name = zend_string_init_interned("EDDSA_INSTANCE_ED448PH", sizeof("EDDSA_INSTANCE_ED448PH") - 1, true);
+	zend_declare_class_constant_ex(class_entry, const_EDDSA_INSTANCE_ED448PH_name, &const_EDDSA_INSTANCE_ED448PH_value, ZEND_ACC_PUBLIC, NULL);
+	zend_string_release_ex(const_EDDSA_INSTANCE_ED448PH_name, true);
+
+	zval const_CONTEXT_STRING_value;
+	zend_string *const_CONTEXT_STRING_value_str = zend_string_init("context-string", strlen("context-string"), 1);
+	ZVAL_STR(&const_CONTEXT_STRING_value, const_CONTEXT_STRING_value_str);
+	zend_string *const_CONTEXT_STRING_name = zend_string_init_interned("CONTEXT_STRING", sizeof("CONTEXT_STRING") - 1, true);
+	zend_declare_class_constant_ex(class_entry, const_CONTEXT_STRING_name, &const_CONTEXT_STRING_value, ZEND_ACC_PUBLIC, NULL);
+	zend_string_release_ex(const_CONTEXT_STRING_name, true);
+
+	zval const_DETERMINISTIC_value;
+	zend_string *const_DETERMINISTIC_value_str = zend_string_init("deterministic", strlen("deterministic"), 1);
+	ZVAL_STR(&const_DETERMINISTIC_value, const_DETERMINISTIC_value_str);
+	zend_string *const_DETERMINISTIC_name = zend_string_init_interned("DETERMINISTIC", sizeof("DETERMINISTIC") - 1, true);
+	zend_declare_class_constant_ex(class_entry, const_DETERMINISTIC_name, &const_DETERMINISTIC_value, ZEND_ACC_PUBLIC, NULL);
+	zend_string_release_ex(const_DETERMINISTIC_name, true);
+
+	zval const_MESSAGE_ENCODING_value;
+	zend_string *const_MESSAGE_ENCODING_value_str = zend_string_init("message-encoding", strlen("message-encoding"), 1);
+	ZVAL_STR(&const_MESSAGE_ENCODING_value, const_MESSAGE_ENCODING_value_str);
+	zend_string *const_MESSAGE_ENCODING_name = zend_string_init_interned("MESSAGE_ENCODING", sizeof("MESSAGE_ENCODING") - 1, true);
+	zend_declare_class_constant_ex(class_entry, const_MESSAGE_ENCODING_name, &const_MESSAGE_ENCODING_value, ZEND_ACC_PUBLIC, NULL);
+	zend_string_release_ex(const_MESSAGE_ENCODING_name, true);
+
+	zval const_MU_value;
+	zend_string *const_MU_value_str = zend_string_init("mu", strlen("mu"), 1);
+	ZVAL_STR(&const_MU_value, const_MU_value_str);
+	zend_string *const_MU_name = zend_string_init_interned("MU", sizeof("MU") - 1, true);
+	zend_declare_class_constant_ex(class_entry, const_MU_name, &const_MU_value, ZEND_ACC_PUBLIC, NULL);
+	zend_string_release_ex(const_MU_name, true);
+
+	zval const_TEST_ENTROPY_value;
+	zend_string *const_TEST_ENTROPY_value_str = zend_string_init("test-entropy", strlen("test-entropy"), 1);
+	ZVAL_STR(&const_TEST_ENTROPY_value, const_TEST_ENTROPY_value_str);
+	zend_string *const_TEST_ENTROPY_name = zend_string_init_interned("TEST_ENTROPY", sizeof("TEST_ENTROPY") - 1, true);
+	zend_declare_class_constant_ex(class_entry, const_TEST_ENTROPY_name, &const_TEST_ENTROPY_value, ZEND_ACC_PUBLIC, NULL);
+	zend_string_release_ex(const_TEST_ENTROPY_name, true);
 
 	return class_entry;
 }

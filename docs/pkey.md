@@ -796,6 +796,91 @@ $secret = $key->decapsulate($encapsulation->ciphertext);
 var_dump($secret === $encapsulation->sharedSecret); // bool(true)
 ```
 
+#### `PrivateKey::sign($data, $digest = null, $params = [])`
+
+_**Description**_: Signs data.
+
+The method returns the signature of the data. It can be verified using
+[`PublicKey::verify`](#publickeyverifydata-signature-digest--null-params--) with the same digest and
+parameters. It is supported by the following algorithms.
+
+| Algorithm | Digest | Default digest | Parameters |
+|-----------|--------|----------------|------------|
+| `RSA` | optional | `SHA256` | `pad-mode`, `saltlen`, `mgf1-digest`, `mgf1-properties` |
+| `RSA-PSS` | optional | `SHA256` or the digest of the key | the same as `RSA` |
+| `EC` | optional | `SHA256` | `nonce-type` (OpenSSL 3.4+) |
+| `DSA` | optional | `SHA256` | |
+| `SM2` | only `SM3` | `SM3` | `distid` |
+| `ED25519`, `ED448` | not supported | | `instance`, `context-string` (OpenSSL 3.2+) |
+| `ML-DSA-*` | not supported | | `context-string`, `deterministic`, `message-encoding`, `mu`, `test-entropy` |
+| `SLH-DSA-*` | not supported | | `context-string`, `deterministic`, `message-encoding`, `test-entropy` |
+
+The data are always the whole message and not its hash (except ML-DSA with `mu`). The algorithms without support for the digest
+process the message on their own so the `digest` has to be `null`.
+
+The parameters are
+
+- `pad-mode` - RSA padding which is `pkcs1` (PKCS#1 v1.5, default) or `pss`. The `RSA-PSS` keys always use
+`pss`. **OpenSSL ignores an unknown value and uses the default padding** so it is better to use the
+`Param::PAD_MODE_*` constants.
+- `saltlen` - length of the PSS salt. It has to be `string` with the number or `digest` (the size of the
+digest), `max` (the maximal length) and `auto`. It can be set only together with `pad-mode` if the key is
+`RSA`. The default for signing depends on the OpenSSL version so it should be set. The most protocols
+(e.g. TLS 1.3) require `digest`. Verification accepts any length by default.
+- `mgf1-digest` - hash algorithm for the PSS mask. It is the same as `digest` by default.
+- `nonce-type` - `1` for the deterministic nonce (RFC 6979) and `0` for the random one (default)
+- `instance` - `Ed25519ctx` and `Ed25519ph` for `ED25519` and `Ed448ph` for `ED448`
+- `context-string` - context that has to be the same for verification. Its maximal length is 255. It needs
+`instance` if the key is `ED25519`.
+- `deterministic` - whether the signature of the same data is always the same. It is random by default.
+
+The remaining parameters are described in the OpenSSL documentation of the algorithm (e.g.
+[EVP_SIGNATURE-ML-DSA](https://docs.openssl.org/3.5/man7/EVP_SIGNATURE-ML-DSA/)).
+
+The signature of `EC`, `DSA` and `SM2` is in the DER format and its length is not always the same.
+
+##### *Parameters*
+
+*data* : `string` - the data to sign
+*digest* : `string` - the hash algorithm or `null` for the default one
+*params* : `array` - the [parameters](#parameters)
+
+##### *Throws*
+
+It can throw `PKeyException` with code
+
+- `PKeyException::OPERATION_NOT_SUPPORTED` - the algorithm does not support signing (e.g. X25519)
+- `PKeyException::DIGEST_NOT_SUPPORTED` - the digest does not exist or it cannot be used with the key
+- `PKeyException::PARAM_NOT_SUPPORTED` - the algorithm does not support the parameter
+- `PKeyException::PARAM_TYPE_INVALID` - the type of the parameter value is invalid
+- `PKeyException::PARAM_VALUE_INVALID` - the text value (e.g. `pad-mode`) contains a null byte
+- `PKeyException::SIGN_FAILED` - the parameters are invalid or the data cannot be signed (e.g. the RSA key is
+too small for the digest)
+
+##### *Return value*
+
+`string`: The binary signature
+
+##### *Examples*
+
+```php
+use Crypto\Param;
+use Crypto\PrivateKey;
+
+$key = PrivateKey::generate('ED25519');
+$signature = $key->sign('data');
+var_dump($key->getPublicKey()->verify('data', $signature)); // bool(true)
+
+// RSA with PSS padding
+$key = PrivateKey::generate('RSA', [Param::BITS => 3072]);
+$params = [
+    Param::PAD_MODE => Param::PAD_MODE_PSS,
+    Param::SALTLEN => Param::SALTLEN_DIGEST,
+];
+$signature = $key->sign('data', 'sha256', $params);
+var_dump($key->getPublicKey()->verify('data', $signature, 'sha256', $params)); // bool(true)
+```
+
 #### `PrivateKey::toPEM($passphrase = null, $options = [])`
 
 _**Description**_: Exports the private key to PEM.
@@ -951,6 +1036,56 @@ $hkdf = new KDF('HKDF', [Param::DIGEST => 'sha256', Param::INFO => 'my protocol'
 $sender_key = $hkdf->derive(32, [Param::KEY => $encapsulation->sharedSecret]);
 $receiver_key = $hkdf->derive(32, [Param::KEY => $key->decapsulate($ciphertext)]);
 var_dump($sender_key === $receiver_key); // bool(true)
+```
+
+#### `PublicKey::verify($data, $signature, $digest = null, $params = [])`
+
+_**Description**_: Verifies a signature.
+
+The method checks the signature that was created by
+[`PrivateKey::sign`](#privatekeysigndata-digest--null-params--). The supported algorithms and parameters are
+described there. The digest and parameters have to be the same as for signing. They must not be taken from
+the sender of the data without checking that they are allowed.
+
+The result is always `false` if the signature is not valid. It does not matter whether it belongs to other
+data or key or whether it has a wrong format or length. The exception is thrown only if the digest or
+parameters cannot be used so the verification is not started at all.
+
+##### *Parameters*
+
+*data* : `string` - the signed data
+*signature* : `string` - the binary signature
+*digest* : `string` - the hash algorithm or `null` for the default one
+*params* : `array` - the [parameters](#parameters)
+
+##### *Throws*
+
+It can throw `PKeyException` with code
+
+- `PKeyException::OPERATION_NOT_SUPPORTED` - the algorithm does not support verifying (e.g. X25519)
+- `PKeyException::DIGEST_NOT_SUPPORTED` - the digest does not exist or it cannot be used with the key
+- `PKeyException::PARAM_NOT_SUPPORTED` - the algorithm does not support the parameter
+- `PKeyException::PARAM_TYPE_INVALID` - the type of the parameter value is invalid
+- `PKeyException::PARAM_VALUE_INVALID` - the text value (e.g. `pad-mode`) contains a null byte
+- `PKeyException::VERIFY_FAILED` - the parameters are invalid
+
+##### *Return value*
+
+`bool`: `true` if the signature is valid, otherwise `false`
+
+##### *Examples*
+
+```php
+use Crypto\PrivateKey;
+use Crypto\PublicKey;
+
+$key = PrivateKey::generate('EC', ['group' => 'P-256']);
+$signature = $key->sign('data', 'sha256');
+$pem = $key->getPublicKey()->toPEM();
+
+$public_key = PublicKey::fromString($pem);
+var_dump($public_key->verify('data', $signature, 'sha256')); // bool(true)
+var_dump($public_key->verify('other data', $signature, 'sha256')); // bool(false)
 ```
 
 #### `PublicKey::toPEM($options = [])`

@@ -133,3 +133,29 @@ for DH.
 
 The values of `KEM_OPERATION` are `KEM_OPERATION_RSASVE` (`RSASVE`) for RSA and `KEM_OPERATION_DHKEM`
 (`DHKEM`) for EC, X25519 and X448. They are also the defaults.
+
+### Signatures
+
+| Constant | Parameter | Description |
+|----------|-----------|-------------|
+| `PAD_MODE` | `pad-mode` | RSA padding (the values are `PAD_MODE_*`) |
+| `MGF1_PROPERTIES` | `mgf1-properties` | property query for fetching of the MGF1 hash algorithm |
+| `NONCE_TYPE` | `nonce-type` | type of the EC nonce: `0` for random and `1` for deterministic (RFC 6979) |
+| `SM2_DIST_ID` | `distid` | distinguishing identifier for SM2 |
+| `EDDSA_INSTANCE` | `instance` | instance of EdDSA (the values are `EDDSA_INSTANCE_*`) |
+| `CONTEXT_STRING` | `context-string` | context for EdDSA, ML-DSA and SLH-DSA |
+| `DETERMINISTIC` | `deterministic` | whether the ML-DSA or SLH-DSA signature is always the same |
+| `MESSAGE_ENCODING` | `message-encoding` | `0` if the ML-DSA or SLH-DSA data are already encoded |
+| `MU` | `mu` | whether the ML-DSA data are the external mu value |
+| `TEST_ENTROPY` | `test-entropy` | input that replaces the random data. It is only for tests with fixed values. |
+
+The salt length (`SALTLEN`) and MGF1 hash algorithm (`MGF1_DIGEST`) for the PSS padding are the same as
+for generating of the RSA-PSS key but the salt length has to be `string`.
+
+The values are
+
+- `PAD_MODE` - `PAD_MODE_PKCS1` (`pkcs1`) and `PAD_MODE_PSS` (`pss`)
+- `SALTLEN` - `SALTLEN_DIGEST` (`digest`), `SALTLEN_MAX` (`max`), `SALTLEN_AUTO` (`auto`) and
+`SALTLEN_AUTO_DIGEST_MAX` (`auto-digestmax`) which is available since OpenSSL 3.1
+- `EDDSA_INSTANCE` - `EDDSA_INSTANCE_ED25519CTX` (`Ed25519ctx`), `EDDSA_INSTANCE_ED25519PH` (`Ed25519ph`) and
+`EDDSA_INSTANCE_ED448PH` (`Ed448ph`)

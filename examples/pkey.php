@@ -26,6 +26,12 @@ try {
 	$other_key = $public_key->getDomainParameters()->generateKey();
 	var_dump($other_key->equals($private_key));
 
+	// sign data and verify the signature
+	$signature = $private_key->sign('data', 'sha256');
+	echo "Signature: " . bin2hex($signature) . PHP_EOL;
+	var_dump($public_key->verify('data', $signature, 'sha256'));
+	var_dump($public_key->verify('other data', $signature, 'sha256'));
+
 	// derive shared secret
 	$alice_key = PrivateKey::generate('X25519');
 	$bob_key = PrivateKey::generate('X25519');

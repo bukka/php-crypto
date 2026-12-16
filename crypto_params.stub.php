@@ -348,5 +348,69 @@ final class Param
     /** @var string */
     const KEM_IKME = 'ikme';
 
+    /* Signatures */
+    /**
+     * @var string
+     * @cvalue OSSL_PKEY_PARAM_PAD_MODE
+     */
+    const PAD_MODE = UNKNOWN;
+    /**
+     * @var string
+     * @cvalue OSSL_PKEY_RSA_PAD_MODE_PKCSV15
+     */
+    const PAD_MODE_PKCS1 = UNKNOWN;
+    /**
+     * @var string
+     * @cvalue OSSL_PKEY_RSA_PAD_MODE_PSS
+     */
+    const PAD_MODE_PSS = UNKNOWN;
+    /**
+     * @var string
+     * @cvalue OSSL_PKEY_RSA_PSS_SALT_LEN_DIGEST
+     */
+    const SALTLEN_DIGEST = UNKNOWN;
+    /**
+     * @var string
+     * @cvalue OSSL_PKEY_RSA_PSS_SALT_LEN_MAX
+     */
+    const SALTLEN_MAX = UNKNOWN;
+    /**
+     * @var string
+     * @cvalue OSSL_PKEY_RSA_PSS_SALT_LEN_AUTO
+     */
+    const SALTLEN_AUTO = UNKNOWN;
+    /** @var string */
+    const SALTLEN_AUTO_DIGEST_MAX = 'auto-digestmax';
+    /**
+     * @var string
+     * @cvalue OSSL_PKEY_PARAM_MGF1_PROPERTIES
+     */
+    const MGF1_PROPERTIES = UNKNOWN;
+    /** @var string */
+    const NONCE_TYPE = 'nonce-type';
+    /**
+     * @var string
+     * @cvalue OSSL_PKEY_PARAM_DIST_ID
+     */
+    const SM2_DIST_ID = UNKNOWN;
+    /** @var string */
+    const EDDSA_INSTANCE = 'instance';
+    /** @var string */
+    const EDDSA_INSTANCE_ED25519CTX = 'Ed25519ctx';
+    /** @var string */
+    const EDDSA_INSTANCE_ED25519PH = 'Ed25519ph';
+    /** @var string */
+    const EDDSA_INSTANCE_ED448PH = 'Ed448ph';
+    /** @var string */
+    const CONTEXT_STRING = 'context-string';
+    /** @var string */
+    const DETERMINISTIC = 'deterministic';
+    /** @var string */
+    const MESSAGE_ENCODING = 'message-encoding';
+    /** @var string */
+    const MU = 'mu';
+    /** @var string */
+    const TEST_ENTROPY = 'test-entropy';
+
     private function __construct() {}
 }

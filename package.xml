@@ -224,12 +224,19 @@
     <file role="test" name="PrivateKey_generate_basic.phpt"/>
     <file role="test" name="PrivateKey_getPublicKey_basic.phpt"/>
     <file role="test" name="PrivateKey_load_basic.phpt"/>
+    <file role="test" name="PrivateKey_sign_basic.phpt"/>
+    <file role="test" name="PrivateKey_sign_ecdsa_deterministic.phpt"/>
+    <file role="test" name="PrivateKey_sign_eddsa_instance.phpt"/>
+    <file role="test" name="PrivateKey_sign_errors.phpt"/>
+    <file role="test" name="PrivateKey_sign_post_quantum.phpt"/>
+    <file role="test" name="PrivateKey_sign_rsa_pss.phpt"/>
     <file role="test" name="PrivateKey_toPEM_basic.phpt"/>
     <file role="test" name="PublicKey_basic.phpt"/>
     <file role="test" name="PublicKey_encapsulate_basic.phpt"/>
     <file role="test" name="PublicKey_encapsulate_dhkem.phpt"/>
     <file role="test" name="PublicKey_encapsulate_errors.phpt"/>
     <file role="test" name="PublicKey_encapsulate_ml_kem.phpt"/>
+    <file role="test" name="PublicKey_verify_invalid.phpt"/>
     <file role="test" name="Rand_cleanup_basic.phpt"/>
     <file role="test" name="Rand_file_errors.phpt"/>
     <file role="test" name="Rand_file_open_basedir.phpt"/>

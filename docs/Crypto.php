@@ -800,6 +800,25 @@ final class Param {
     const KEM_OPERATION_RSASVE = 'RSASVE';
     const KEM_OPERATION_DHKEM = 'DHKEM';
     const KEM_IKME = 'ikme';
+    const PAD_MODE = 'pad-mode';
+    const PAD_MODE_PKCS1 = 'pkcs1';
+    const PAD_MODE_PSS = 'pss';
+    const SALTLEN_DIGEST = 'digest';
+    const SALTLEN_MAX = 'max';
+    const SALTLEN_AUTO = 'auto';
+    const SALTLEN_AUTO_DIGEST_MAX = 'auto-digestmax';
+    const MGF1_PROPERTIES = 'mgf1-properties';
+    const NONCE_TYPE = 'nonce-type';
+    const SM2_DIST_ID = 'distid';
+    const EDDSA_INSTANCE = 'instance';
+    const EDDSA_INSTANCE_ED25519CTX = 'Ed25519ctx';
+    const EDDSA_INSTANCE_ED25519PH = 'Ed25519ph';
+    const EDDSA_INSTANCE_ED448PH = 'Ed448ph';
+    const CONTEXT_STRING = 'context-string';
+    const DETERMINISTIC = 'deterministic';
+    const MESSAGE_ENCODING = 'message-encoding';
+    const MU = 'mu';
+    const TEST_ENTROPY = 'test-entropy';
     
 }
 
@@ -943,6 +962,15 @@ final class PrivateKey extends PKey {
     public function decapsulate($ciphertext, $params = []) {}
     
     /**
+     * Returns signature of the data
+     * @param string $data
+     * @param string $digest
+     * @param array $params
+     * @return string
+     */
+    public function sign($data, $digest = null, $params = []) {}
+    
+    /**
      * Returns private key in PEM format
      * @param string $passphrase
      * @param array $options
@@ -995,6 +1023,16 @@ final class PublicKey extends PKey {
      * @return Encapsulation
      */
     public function encapsulate($params = []) {}
+    
+    /**
+     * Checks whether the signature of the data is valid
+     * @param string $data
+     * @param string $signature
+     * @param string $digest
+     * @param array $params
+     * @return bool
+     */
+    public function verify($data, $signature, $digest = null, $params = []) {}
     
     /**
      * Returns public key in PEM format
@@ -1242,6 +1280,21 @@ class PKeyException extends CryptoException {
      * Decapsulation of the shared secret failed (invalid parameters or ciphertext)
      */
     const DECAPSULATE_FAILED = 23;
+    
+    /**
+     * The digest '%s' does not exist or it is not supported by the key algorithm '%s'
+     */
+    const DIGEST_NOT_SUPPORTED = 24;
+    
+    /**
+     * Signing failed (invalid parameters or data)
+     */
+    const SIGN_FAILED = 25;
+    
+    /**
+     * The signature cannot be verified (invalid parameters)
+     */
+    const VERIFY_FAILED = 26;
     
 }
 
