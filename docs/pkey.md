@@ -838,8 +838,11 @@ The methods work in the same way as the key methods with the same name.
 They throw `PKeyException` with the same codes. The `KEY_NOT_FOUND` code is used if there are no domain
 parameters in the data and `OPERATION_NOT_SUPPORTED` if the algorithm has no domain parameters.
 
-The PEM should be preferred for storing of the DHX parameters because some OpenSSL versions load
-their DER as DSA parameters.
+The PEM should be used for storing of the DHX and DSA parameters. Their DER has no information about
+the type and it is the same structure of three integers in different order (`p`, `g`, `q` for DHX and
+`p`, `q`, `g` for DSA). OpenSSL can only guess so the DSA parameters are loaded as DHX by OpenSSL 3 and
+the DHX parameters without `seed` as DSA by OpenSSL 4. The `check` method returns `false` for
+such parameters.
 
 OpenSSL generates the DSA parameters that have `pbits` lower than 2048 according to FIPS 186-2. If they are
 copied using `getParams` and `fromParams`, then `check` returns `false` because that information is
