@@ -674,6 +674,82 @@ $key = \Crypto\PrivateKey::generate('EC', ['group' => 'P-256']);
 file_put_contents('/path/to/public.pem', $key->getPublicKey()->toPEM());
 ```
 
+#### `PrivateKey::derive($peer, $params = [])`
+
+_**Description**_: Derives a shared secret.
+
+The method derives the shared secret from the private key and the public key of the other side. The other
+side gets the same secret if it uses its private key and the public key of this side. It is supported by
+the `X25519`, `X448`, `EC`, `DH` and `DHX` keys. Both keys must have the same algorithm and group.
+
+**The result is the raw shared secret that should not be used directly as a key.** The key should be
+derived from it using [`KDF`](kdf.md) (e.g. HKDF). The secret also does not prove who is the other side
+so its public key has to be authenticated in some other way.
+
+The parameters depend on the algorithm. `X25519` and `X448` have no parameters. The other ones support
+
+- `pad` - whether to pad the DH secret to the size of the key. **It is disabled by default so the length
+of the DH secret is not always the same** (about 1 of 256 secrets is shorter). It should be usually
+enabled.
+- `ecdh-cofactor-mode` - cofactor mode of the EC key (`1` to enable, `0` to disable and `-1` to use the
+setting of the key)
+- `kdf-type` - KDF that is applied to the secret. It is `X963KDF` for EC and `X942KDF-ASN1` for DH.
+- `kdf-digest` - hash algorithm for the KDF
+- `kdf-outlen` - length of the result in bytes
+- `kdf-ukm` - user keying material (shared info)
+- `cekalg` - algorithm of the key that is derived by `X942KDF-ASN1` (e.g. `AES-256-WRAP`)
+
+**The `kdf-*` parameters are ignored by OpenSSL if `kdf-type` is not set** so the result is the raw
+secret in such case.
+
+##### *Parameters*
+
+*peer* : `PublicKey` - public key of the other side
+*params* : `array` - the [parameters](#parameters)
+
+##### *Throws*
+
+It can throw `PKeyException` with code
+
+- `PKeyException::OPERATION_NOT_SUPPORTED` - the algorithm does not support deriving (e.g. RSA)
+- `PKeyException::PARAM_NOT_SUPPORTED` - the algorithm does not support the parameter
+- `PKeyException::PARAM_TYPE_INVALID` - the type of the parameter value is invalid
+- `PKeyException::PARAM_VALUE_INVALID` - the text value (e.g. name of the KDF) contains a null byte
+- `PKeyException::PEER_KEY_INVALID` - the public key is invalid or it has a different algorithm or group
+- `PKeyException::DERIVE_FAILED` - the parameters are invalid (e.g. unknown hash algorithm or missing
+`kdf-outlen`) or the secret cannot be derived from the public key
+
+##### *Return value*
+
+`string`: The shared secret or the key if the KDF is used
+
+##### *Examples*
+
+```php
+use Crypto\KDF;
+use Crypto\Param;
+use Crypto\PrivateKey;
+use Crypto\PublicKey;
+
+$key = PrivateKey::generate('X25519');
+// send the public key to the other side and receive its public key
+$pub = $key->getParam(Param::PUB);
+$peer = PublicKey::fromParams('X25519', [Param::PUB => $peer_pub]);
+
+$secret = $key->derive($peer);
+$hkdf = new KDF('HKDF', [Param::DIGEST => 'sha256', Param::INFO => 'my protocol']);
+$encryption_key = $hkdf->derive(32, [Param::KEY => $secret]);
+
+// EC with X9.63 KDF
+$key = PrivateKey::generate('EC', [Param::GROUP => 'P-256']);
+$encryption_key = $key->derive($ec_peer, [
+    Param::KDF_TYPE => Param::KDF_TYPE_X963,
+    Param::KDF_DIGEST => 'sha256',
+    Param::KDF_OUTLEN => 32,
+    Param::KDF_UKM => 'shared info',
+]);
+```
+
 #### `PrivateKey::toPEM($passphrase = null, $options = [])`
 
 _**Description**_: Exports the private key to PEM.

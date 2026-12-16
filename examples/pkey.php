@@ -26,6 +26,15 @@ try {
 	$other_key = $public_key->getDomainParameters()->generateKey();
 	var_dump($other_key->equals($private_key));
 
+	// derive shared secret
+	$alice_key = PrivateKey::generate('X25519');
+	$bob_key = PrivateKey::generate('X25519');
+	$secret = $alice_key->derive($bob_key->getPublicKey());
+	var_dump($secret === $bob_key->derive($alice_key->getPublicKey()));
+	// and use it for deriving of the key
+	$hkdf = new KDF('HKDF', [Param::DIGEST => 'sha256', Param::INFO => 'example']);
+	echo "Derived key: " . bin2hex($hkdf->derive(32, [Param::KEY => $secret])) . PHP_EOL;
+
 	// ML-KEM is available since OpenSSL 3.5
 	if (PKey::hasAlgorithm('ML-KEM-768')) {
 		$kem_key = PrivateKey::generate('ML-KEM-768');

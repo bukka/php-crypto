@@ -215,6 +215,8 @@
     <file role="test" name="PKey_load_open_basedir_uri.phpt"/>
     <file role="test" name="PKey_post_quantum.phpt"/>
     <file role="test" name="Param_constants.phpt"/>
+    <file role="test" name="PrivateKey_derive_basic.phpt"/>
+    <file role="test" name="PrivateKey_derive_errors.phpt"/>
     <file role="test" name="PrivateKey_fromParams_basic.phpt"/>
     <file role="test" name="PrivateKey_fromString_basic.phpt"/>
     <file role="test" name="PrivateKey_fromString_passphrase.phpt"/>

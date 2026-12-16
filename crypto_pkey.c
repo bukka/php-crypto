@@ -115,6 +115,14 @@ PHP_CRYPTO_ERROR_INFO_ENTRY(
 	ENCRYPTION_NOT_SUPPORTED,
 	"The encryption is not supported for the structure '%s'"
 )
+PHP_CRYPTO_ERROR_INFO_ENTRY(
+	PEER_KEY_INVALID,
+	"The peer public key is invalid or it does not match the algorithm and parameters of the private key"
+)
+PHP_CRYPTO_ERROR_INFO_ENTRY(
+	DERIVE_FAILED,
+	"Deriving of the shared secret failed (invalid parameters or peer public key)"
+)
 PHP_CRYPTO_ERROR_INFO_END()
 
 /* class entries */
@@ -927,13 +935,44 @@ static void php_crypto_pkey_fn_get_param(INTERNAL_FUNCTION_PARAMETERS)
 }
 /* }}} */
 
+/* OPERATION CONTEXT */
+
+/* {{{ php_crypto_pkey_ctx_set_params
+	Sets parameters of the initialized operation. If OpenSSL does not accept the values, then
+	the operation specific error, that can use the algorithm name, is emitted. */
+static int php_crypto_pkey_ctx_set_params(
+		EVP_PKEY_CTX *ctx, HashTable *values, const char *error_name, const char *algorithm)
+{
+	OSSL_PARAM *params;
+	int rc;
+
+	if (!values || zend_hash_num_elements(values) == 0) {
+		return SUCCESS;
+	}
+
+	params = php_crypto_params_create(EVP_PKEY_CTX_settable_params(ctx), NULL, values,
+			PHP_CRYPTO_ERROR_INFO_NAME(PKey), PHP_CRYPTO_EXCEPTION_CE(PKey));
+	if (!params) {
+		return FAILURE;
+	}
+	rc = EVP_PKEY_CTX_set_params(ctx, params);
+	efree(params);
+	if (rc <= 0) {
+		php_crypto_error_ex(PHP_CRYPTO_ERROR_INFO_NAME(PKey), PHP_CRYPTO_EXCEPTION_CE(PKey),
+				PHP_CRYPTO_ERROR_ACTION_GLOBAL, 0, error_name, algorithm);
+		return FAILURE;
+	}
+
+	return SUCCESS;
+}
+/* }}} */
+
 /* GENERATING */
 
 /* {{{ php_crypto_pkey_ctx_generate */
 static void php_crypto_pkey_ctx_generate(zval *return_value, EVP_PKEY_CTX *ctx,
 		const php_crypto_pkey_kind *kind, const char *algorithm, HashTable *values)
 {
-	OSSL_PARAM *params = NULL;
 	EVP_PKEY *pkey = NULL;
 	int rc = kind == &php_crypto_pkey_kind_private ?
 			EVP_PKEY_keygen_init(ctx) : EVP_PKEY_paramgen_init(ctx);
@@ -943,16 +982,11 @@ static void php_crypto_pkey_ctx_generate(zval *return_value, EVP_PKEY_CTX *ctx,
 		return;
 	}
 
-	if (values && zend_hash_num_elements(values) > 0) {
-		params = php_crypto_params_create(EVP_PKEY_CTX_settable_params(ctx), NULL, values,
-				PHP_CRYPTO_ERROR_INFO_NAME(PKey), PHP_CRYPTO_EXCEPTION_CE(PKey));
-		if (!params) {
-			return;
-		}
-		rc = EVP_PKEY_CTX_set_params(ctx, params);
+	if (php_crypto_pkey_ctx_set_params(ctx, values, "GENERATE_FAILED", algorithm) == FAILURE) {
+		return;
 	}
 
-	if (rc <= 0 || EVP_PKEY_generate(ctx, &pkey) <= 0) {
+	if (EVP_PKEY_generate(ctx, &pkey) <= 0) {
 		php_crypto_error_ex(PHP_CRYPTO_ERROR_ARGS(PKey, GENERATE_FAILED), algorithm);
 	} else if (kind == &php_crypto_pkey_kind_domain
 			&& php_crypto_pkey_check_selection(kind, pkey) == FAILURE) {
@@ -960,9 +994,6 @@ static void php_crypto_pkey_ctx_generate(zval *return_value, EVP_PKEY_CTX *ctx,
 		EVP_PKEY_free(pkey);
 	} else {
 		php_crypto_pkey_object_init(return_value, kind, pkey);
-	}
-	if (params) {
-		efree(params);
 	}
 }
 /* }}} */
@@ -1088,6 +1119,36 @@ done:
 	if (options) {
 		efree(options);
 	}
+}
+/* }}} */
+
+/* OPERATIONS */
+
+/* {{{ php_crypto_pkey_ctx_derive
+	Derives secret from the initialized context with the private key. */
+static zend_string *php_crypto_pkey_ctx_derive(EVP_PKEY_CTX *ctx)
+{
+	zend_string *secret = NULL;
+	size_t max_len = 0, len;
+
+	if (EVP_PKEY_derive(ctx, NULL, &max_len) > 0 && max_len > 0 && max_len <= INT_MAX) {
+		len = max_len;
+		secret = zend_string_alloc(max_len, 0);
+		/* the length is zero if a KDF is used without setting of the output length */
+		if (EVP_PKEY_derive(ctx, (unsigned char *) ZSTR_VAL(secret), &len) > 0 && len > 0) {
+			/* it can be shorter (e.g. DH without padding) */
+			secret = zend_string_truncate(secret, len, 0);
+			ZSTR_VAL(secret)[len] = '\0';
+		} else {
+			zend_string_release(secret);
+			secret = NULL;
+		}
+	}
+	if (!secret) {
+		php_crypto_error(PHP_CRYPTO_ERROR_ARGS(PKey, DERIVE_FAILED));
+	}
+
+	return secret;
 }
 /* }}} */
 
@@ -1368,6 +1429,42 @@ PHP_METHOD(Crypto_PrivateKey, getPublicKey)
 	}
 
 	php_crypto_pkey_extract(return_value, &php_crypto_pkey_kind_public, pkey);
+}
+/* }}} */
+
+/* {{{ proto string Crypto\PrivateKey::derive(PublicKey $peer, array $params = [])
+	Derives shared secret from the private key and public key of the other side */
+PHP_METHOD(Crypto_PrivateKey, derive)
+{
+	zval *peer;
+	HashTable *values = NULL;
+	EVP_PKEY *pkey, *peer_pkey;
+	EVP_PKEY_CTX *ctx;
+	zend_string *secret;
+
+	if (zend_parse_parameters(ZEND_NUM_ARGS(), "O|h",
+			&peer, php_crypto_public_key_ce, &values) == FAILURE
+			|| !(pkey = php_crypto_pkey_get(ZEND_THIS))
+			|| !(peer_pkey = php_crypto_pkey_get(peer))) {
+		return;
+	}
+
+	ctx = EVP_PKEY_CTX_new_from_pkey(NULL, pkey, NULL);
+	if (!ctx || EVP_PKEY_derive_init(ctx) <= 0) {
+		php_crypto_error_ex(PHP_CRYPTO_ERROR_ARGS(PKey, OPERATION_NOT_SUPPORTED),
+				EVP_PKEY_get0_type_name(pkey));
+	} else if (php_crypto_pkey_ctx_set_params(
+			ctx, values, "DERIVE_FAILED", NULL) == SUCCESS) {
+		/* the type has to be checked here because OpenSSL requires that the types are the same */
+		if (!EVP_PKEY_is_a(peer_pkey, EVP_PKEY_get0_type_name(pkey))
+				|| EVP_PKEY_derive_set_peer(ctx, peer_pkey) <= 0) {
+			php_crypto_error(PHP_CRYPTO_ERROR_ARGS(PKey, PEER_KEY_INVALID));
+		} else if ((secret = php_crypto_pkey_ctx_derive(ctx)) != NULL) {
+			php_crypto_clear_openssl_errors();
+			RETVAL_NEW_STR(secret);
+		}
+	}
+	EVP_PKEY_CTX_free(ctx);
 }
 /* }}} */
 

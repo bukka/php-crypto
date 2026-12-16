@@ -786,6 +786,16 @@ final class Param {
     const FFC_TYPE = 'type';
     const DH_GENERATOR = 'safeprime-generator';
     const DH_PRIV_LEN = 'priv_len';
+    const DH_PAD = 'pad';
+    const ECDH_COFACTOR_MODE = 'ecdh-cofactor-mode';
+    const KDF_TYPE = 'kdf-type';
+    const KDF_TYPE_X963 = 'X963KDF';
+    const KDF_TYPE_X942 = 'X942KDF-ASN1';
+    const KDF_DIGEST = 'kdf-digest';
+    const KDF_DIGEST_PROPS = 'kdf-digest-props';
+    const KDF_OUTLEN = 'kdf-outlen';
+    const KDF_UKM = 'kdf-ukm';
+    const KDF_CEK_ALG = 'cekalg';
     
 }
 
@@ -911,6 +921,14 @@ final class PrivateKey extends PKey {
      * @return PublicKey
      */
     public function getPublicKey() {}
+    
+    /**
+     * Derives shared secret from the private key and public key of the other side
+     * @param PublicKey $peer
+     * @param array $params
+     * @return string
+     */
+    public function derive($peer, $params = []) {}
     
     /**
      * Returns private key in PEM format
@@ -1166,6 +1184,17 @@ class PKeyException extends CryptoException {
      * The encryption is not supported for the structure '%s'
      */
     const ENCRYPTION_NOT_SUPPORTED = 19;
+    
+    /**
+     * The peer public key is invalid or it does not match the algorithm and parameters
+     * of the private key
+     */
+    const PEER_KEY_INVALID = 20;
+    
+    /**
+     * Deriving of the shared secret failed (invalid parameters or peer public key)
+     */
+    const DERIVE_FAILED = 21;
     
 }
 

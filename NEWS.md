@@ -24,6 +24,7 @@ List of all features for the release
     any location supported by OpenSSL store (e.g. PKCS#11 URI if there is a provider)
   - All key algorithms available in OpenSSL providers are supported (e.g. RSA, DH, DSA,
     EC, X25519, Ed25519, ML-KEM, ML-DSA)
+  - Shared secret can be derived using PrivateKey::derive (e.g. X25519, EC and DH)
 - Added support for ChaCha20, ChaCha20-Poly1305 and OCB mode (Cipher::MODE_OCB) in Cipher
   and crypto.file stream
 - Added support for GCM-SIV mode (Cipher::MODE_GCM_SIV) in Cipher if OpenSSL 3.2+ is used

@@ -107,3 +107,19 @@ and `MODE_EXPAND_ONLY`.
 | `FFC_TYPE` | `type` | type of generating (e.g. `fips186_4`) |
 | `DH_GENERATOR` | `safeprime-generator` | DH generator (e.g. 2) |
 | `DH_PRIV_LEN` | `priv_len` | length of the DH private key in bits |
+
+### Deriving of the shared secret
+
+| Constant | Parameter | Description |
+|----------|-----------|-------------|
+| `DH_PAD` | `pad` | whether to pad the DH secret to the size of the key |
+| `ECDH_COFACTOR_MODE` | `ecdh-cofactor-mode` | cofactor mode of the EC key |
+| `KDF_TYPE` | `kdf-type` | KDF that is applied to the secret (the values are `KDF_TYPE_*`) |
+| `KDF_DIGEST` | `kdf-digest` | hash algorithm for the KDF |
+| `KDF_DIGEST_PROPS` | `kdf-digest-props` | property query for fetching of the KDF hash algorithm |
+| `KDF_OUTLEN` | `kdf-outlen` | length of the result in bytes |
+| `KDF_UKM` | `kdf-ukm` | user keying material (shared info) |
+| `KDF_CEK_ALG` | `cekalg` | algorithm of the key that is derived by the X9.42 KDF |
+
+The values of `KDF_TYPE` are `KDF_TYPE_X963` (`X963KDF`) for EC and `KDF_TYPE_X942` (`X942KDF-ASN1`)
+for DH.

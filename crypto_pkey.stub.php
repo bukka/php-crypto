@@ -59,6 +59,8 @@ final class PrivateKey extends PKey
 
     public function getPublicKey(): PublicKey {}
 
+    public function derive(PublicKey $peer, array $params = []): string {}
+
     public function toPEM(#[\SensitiveParameter] ?string $passphrase = null, array $options = []): string {}
 
     public function toDER(#[\SensitiveParameter] ?string $passphrase = null, array $options = []): string {}

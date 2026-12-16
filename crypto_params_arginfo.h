@@ -1,5 +1,5 @@
 /* This is a generated file, edit crypto_params.stub.php instead.
- * Stub hash: 878101650c97274404dfddabf806069eb22f7c5c */
+ * Stub hash: 199c6a11f5d17f4c961ba7ad89393720ee8716d4 */
 
 ZEND_BEGIN_ARG_INFO_EX(arginfo_class_Crypto_Param___construct, 0, 0, 0)
 ZEND_END_ARG_INFO()
@@ -418,6 +418,76 @@ static zend_class_entry *register_class_Crypto_Param(void)
 	zend_string *const_DH_PRIV_LEN_name = zend_string_init_interned("DH_PRIV_LEN", sizeof("DH_PRIV_LEN") - 1, true);
 	zend_declare_class_constant_ex(class_entry, const_DH_PRIV_LEN_name, &const_DH_PRIV_LEN_value, ZEND_ACC_PUBLIC, NULL);
 	zend_string_release_ex(const_DH_PRIV_LEN_name, true);
+
+	zval const_DH_PAD_value;
+	zend_string *const_DH_PAD_value_str = zend_string_init(OSSL_EXCHANGE_PARAM_PAD, strlen(OSSL_EXCHANGE_PARAM_PAD), 1);
+	ZVAL_STR(&const_DH_PAD_value, const_DH_PAD_value_str);
+	zend_string *const_DH_PAD_name = zend_string_init_interned("DH_PAD", sizeof("DH_PAD") - 1, true);
+	zend_declare_class_constant_ex(class_entry, const_DH_PAD_name, &const_DH_PAD_value, ZEND_ACC_PUBLIC, NULL);
+	zend_string_release_ex(const_DH_PAD_name, true);
+
+	zval const_ECDH_COFACTOR_MODE_value;
+	zend_string *const_ECDH_COFACTOR_MODE_value_str = zend_string_init(OSSL_EXCHANGE_PARAM_EC_ECDH_COFACTOR_MODE, strlen(OSSL_EXCHANGE_PARAM_EC_ECDH_COFACTOR_MODE), 1);
+	ZVAL_STR(&const_ECDH_COFACTOR_MODE_value, const_ECDH_COFACTOR_MODE_value_str);
+	zend_string *const_ECDH_COFACTOR_MODE_name = zend_string_init_interned("ECDH_COFACTOR_MODE", sizeof("ECDH_COFACTOR_MODE") - 1, true);
+	zend_declare_class_constant_ex(class_entry, const_ECDH_COFACTOR_MODE_name, &const_ECDH_COFACTOR_MODE_value, ZEND_ACC_PUBLIC, NULL);
+	zend_string_release_ex(const_ECDH_COFACTOR_MODE_name, true);
+
+	zval const_KDF_TYPE_value;
+	zend_string *const_KDF_TYPE_value_str = zend_string_init(OSSL_EXCHANGE_PARAM_KDF_TYPE, strlen(OSSL_EXCHANGE_PARAM_KDF_TYPE), 1);
+	ZVAL_STR(&const_KDF_TYPE_value, const_KDF_TYPE_value_str);
+	zend_string *const_KDF_TYPE_name = zend_string_init_interned("KDF_TYPE", sizeof("KDF_TYPE") - 1, true);
+	zend_declare_class_constant_ex(class_entry, const_KDF_TYPE_name, &const_KDF_TYPE_value, ZEND_ACC_PUBLIC, NULL);
+	zend_string_release_ex(const_KDF_TYPE_name, true);
+
+	zval const_KDF_TYPE_X963_value;
+	zend_string *const_KDF_TYPE_X963_value_str = zend_string_init(OSSL_KDF_NAME_X963KDF, strlen(OSSL_KDF_NAME_X963KDF), 1);
+	ZVAL_STR(&const_KDF_TYPE_X963_value, const_KDF_TYPE_X963_value_str);
+	zend_string *const_KDF_TYPE_X963_name = zend_string_init_interned("KDF_TYPE_X963", sizeof("KDF_TYPE_X963") - 1, true);
+	zend_declare_class_constant_ex(class_entry, const_KDF_TYPE_X963_name, &const_KDF_TYPE_X963_value, ZEND_ACC_PUBLIC, NULL);
+	zend_string_release_ex(const_KDF_TYPE_X963_name, true);
+
+	zval const_KDF_TYPE_X942_value;
+	zend_string *const_KDF_TYPE_X942_value_str = zend_string_init(OSSL_KDF_NAME_X942KDF_ASN1, strlen(OSSL_KDF_NAME_X942KDF_ASN1), 1);
+	ZVAL_STR(&const_KDF_TYPE_X942_value, const_KDF_TYPE_X942_value_str);
+	zend_string *const_KDF_TYPE_X942_name = zend_string_init_interned("KDF_TYPE_X942", sizeof("KDF_TYPE_X942") - 1, true);
+	zend_declare_class_constant_ex(class_entry, const_KDF_TYPE_X942_name, &const_KDF_TYPE_X942_value, ZEND_ACC_PUBLIC, NULL);
+	zend_string_release_ex(const_KDF_TYPE_X942_name, true);
+
+	zval const_KDF_DIGEST_value;
+	zend_string *const_KDF_DIGEST_value_str = zend_string_init(OSSL_EXCHANGE_PARAM_KDF_DIGEST, strlen(OSSL_EXCHANGE_PARAM_KDF_DIGEST), 1);
+	ZVAL_STR(&const_KDF_DIGEST_value, const_KDF_DIGEST_value_str);
+	zend_string *const_KDF_DIGEST_name = zend_string_init_interned("KDF_DIGEST", sizeof("KDF_DIGEST") - 1, true);
+	zend_declare_class_constant_ex(class_entry, const_KDF_DIGEST_name, &const_KDF_DIGEST_value, ZEND_ACC_PUBLIC, NULL);
+	zend_string_release_ex(const_KDF_DIGEST_name, true);
+
+	zval const_KDF_DIGEST_PROPS_value;
+	zend_string *const_KDF_DIGEST_PROPS_value_str = zend_string_init(OSSL_EXCHANGE_PARAM_KDF_DIGEST_PROPS, strlen(OSSL_EXCHANGE_PARAM_KDF_DIGEST_PROPS), 1);
+	ZVAL_STR(&const_KDF_DIGEST_PROPS_value, const_KDF_DIGEST_PROPS_value_str);
+	zend_string *const_KDF_DIGEST_PROPS_name = zend_string_init_interned("KDF_DIGEST_PROPS", sizeof("KDF_DIGEST_PROPS") - 1, true);
+	zend_declare_class_constant_ex(class_entry, const_KDF_DIGEST_PROPS_name, &const_KDF_DIGEST_PROPS_value, ZEND_ACC_PUBLIC, NULL);
+	zend_string_release_ex(const_KDF_DIGEST_PROPS_name, true);
+
+	zval const_KDF_OUTLEN_value;
+	zend_string *const_KDF_OUTLEN_value_str = zend_string_init(OSSL_EXCHANGE_PARAM_KDF_OUTLEN, strlen(OSSL_EXCHANGE_PARAM_KDF_OUTLEN), 1);
+	ZVAL_STR(&const_KDF_OUTLEN_value, const_KDF_OUTLEN_value_str);
+	zend_string *const_KDF_OUTLEN_name = zend_string_init_interned("KDF_OUTLEN", sizeof("KDF_OUTLEN") - 1, true);
+	zend_declare_class_constant_ex(class_entry, const_KDF_OUTLEN_name, &const_KDF_OUTLEN_value, ZEND_ACC_PUBLIC, NULL);
+	zend_string_release_ex(const_KDF_OUTLEN_name, true);
+
+	zval const_KDF_UKM_value;
+	zend_string *const_KDF_UKM_value_str = zend_string_init(OSSL_EXCHANGE_PARAM_KDF_UKM, strlen(OSSL_EXCHANGE_PARAM_KDF_UKM), 1);
+	ZVAL_STR(&const_KDF_UKM_value, const_KDF_UKM_value_str);
+	zend_string *const_KDF_UKM_name = zend_string_init_interned("KDF_UKM", sizeof("KDF_UKM") - 1, true);
+	zend_declare_class_constant_ex(class_entry, const_KDF_UKM_name, &const_KDF_UKM_value, ZEND_ACC_PUBLIC, NULL);
+	zend_string_release_ex(const_KDF_UKM_name, true);
+
+	zval const_KDF_CEK_ALG_value;
+	zend_string *const_KDF_CEK_ALG_value_str = zend_string_init(OSSL_KDF_PARAM_CEK_ALG, strlen(OSSL_KDF_PARAM_CEK_ALG), 1);
+	ZVAL_STR(&const_KDF_CEK_ALG_value, const_KDF_CEK_ALG_value_str);
+	zend_string *const_KDF_CEK_ALG_name = zend_string_init_interned("KDF_CEK_ALG", sizeof("KDF_CEK_ALG") - 1, true);
+	zend_declare_class_constant_ex(class_entry, const_KDF_CEK_ALG_name, &const_KDF_CEK_ALG_value, ZEND_ACC_PUBLIC, NULL);
+	zend_string_release_ex(const_KDF_CEK_ALG_name, true);
 
 	return class_entry;
 }

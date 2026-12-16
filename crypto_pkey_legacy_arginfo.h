@@ -1,5 +1,5 @@
 /* This is a generated file, edit crypto_pkey.stub.php instead.
- * Stub hash: cf844cceca68428a10ce7faee74f7da7fcace5d1 */
+ * Stub hash: 815acad6c38f01e009f7fe30c2be528f779bd655 */
 
 ZEND_BEGIN_ARG_INFO_EX(arginfo_class_Crypto_PKey_getAlgorithms, 0, 0, 0)
 	ZEND_ARG_INFO(0, aliases)
@@ -60,6 +60,11 @@ ZEND_BEGIN_ARG_INFO_EX(arginfo_class_Crypto_PrivateKey_generate, 0, 0, 1)
 ZEND_END_ARG_INFO()
 
 #define arginfo_class_Crypto_PrivateKey_getPublicKey arginfo_class_Crypto_PKey___construct
+
+ZEND_BEGIN_ARG_INFO_EX(arginfo_class_Crypto_PrivateKey_derive, 0, 0, 1)
+	ZEND_ARG_INFO(0, peer)
+	ZEND_ARG_INFO(0, params)
+ZEND_END_ARG_INFO()
 
 ZEND_BEGIN_ARG_INFO_EX(arginfo_class_Crypto_PrivateKey_toPEM, 0, 0, 0)
 	ZEND_ARG_INFO(0, passphrase)
@@ -131,6 +136,7 @@ ZEND_METHOD(Crypto_PrivateKey, fromString);
 ZEND_METHOD(Crypto_PrivateKey, fromParams);
 ZEND_METHOD(Crypto_PrivateKey, generate);
 ZEND_METHOD(Crypto_PrivateKey, getPublicKey);
+ZEND_METHOD(Crypto_PrivateKey, derive);
 ZEND_METHOD(Crypto_PrivateKey, toPEM);
 ZEND_METHOD(Crypto_PrivateKey, toDER);
 ZEND_METHOD(Crypto_PublicKey, load);
@@ -174,6 +180,7 @@ static const zend_function_entry class_Crypto_PrivateKey_methods[] = {
 	ZEND_ME(Crypto_PrivateKey, fromParams, arginfo_class_Crypto_PrivateKey_fromParams, ZEND_ACC_PUBLIC|ZEND_ACC_STATIC)
 	ZEND_ME(Crypto_PrivateKey, generate, arginfo_class_Crypto_PrivateKey_generate, ZEND_ACC_PUBLIC|ZEND_ACC_STATIC)
 	ZEND_ME(Crypto_PrivateKey, getPublicKey, arginfo_class_Crypto_PrivateKey_getPublicKey, ZEND_ACC_PUBLIC)
+	ZEND_ME(Crypto_PrivateKey, derive, arginfo_class_Crypto_PrivateKey_derive, ZEND_ACC_PUBLIC)
 	ZEND_ME(Crypto_PrivateKey, toPEM, arginfo_class_Crypto_PrivateKey_toPEM, ZEND_ACC_PUBLIC)
 	ZEND_ME(Crypto_PrivateKey, toDER, arginfo_class_Crypto_PrivateKey_toDER, ZEND_ACC_PUBLIC)
 	ZEND_FE_END

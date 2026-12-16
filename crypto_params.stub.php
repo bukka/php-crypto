@@ -280,5 +280,57 @@ final class Param
      */
     const DH_PRIV_LEN = UNKNOWN;
 
+    /* Deriving of the shared secret */
+    /**
+     * @var string
+     * @cvalue OSSL_EXCHANGE_PARAM_PAD
+     */
+    const DH_PAD = UNKNOWN;
+    /**
+     * @var string
+     * @cvalue OSSL_EXCHANGE_PARAM_EC_ECDH_COFACTOR_MODE
+     */
+    const ECDH_COFACTOR_MODE = UNKNOWN;
+    /**
+     * @var string
+     * @cvalue OSSL_EXCHANGE_PARAM_KDF_TYPE
+     */
+    const KDF_TYPE = UNKNOWN;
+    /**
+     * @var string
+     * @cvalue OSSL_KDF_NAME_X963KDF
+     */
+    const KDF_TYPE_X963 = UNKNOWN;
+    /**
+     * @var string
+     * @cvalue OSSL_KDF_NAME_X942KDF_ASN1
+     */
+    const KDF_TYPE_X942 = UNKNOWN;
+    /**
+     * @var string
+     * @cvalue OSSL_EXCHANGE_PARAM_KDF_DIGEST
+     */
+    const KDF_DIGEST = UNKNOWN;
+    /**
+     * @var string
+     * @cvalue OSSL_EXCHANGE_PARAM_KDF_DIGEST_PROPS
+     */
+    const KDF_DIGEST_PROPS = UNKNOWN;
+    /**
+     * @var string
+     * @cvalue OSSL_EXCHANGE_PARAM_KDF_OUTLEN
+     */
+    const KDF_OUTLEN = UNKNOWN;
+    /**
+     * @var string
+     * @cvalue OSSL_EXCHANGE_PARAM_KDF_UKM
+     */
+    const KDF_UKM = UNKNOWN;
+    /**
+     * @var string
+     * @cvalue OSSL_KDF_PARAM_CEK_ALG
+     */
+    const KDF_CEK_ALG = UNKNOWN;
+
     private function __construct() {}
 }
