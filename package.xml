@@ -212,6 +212,7 @@
     <file role="test" name="PKey_getParams_basic.phpt"/>
     <file role="test" name="PKey_hasAlgorithm_basic.phpt"/>
     <file role="test" name="PKey_load_open_basedir.phpt"/>
+    <file role="test" name="PKey_load_open_basedir_uri.phpt"/>
     <file role="test" name="PKey_post_quantum.phpt"/>
     <file role="test" name="Param_constants.phpt"/>
     <file role="test" name="PrivateKey_fromParams_basic.phpt"/>

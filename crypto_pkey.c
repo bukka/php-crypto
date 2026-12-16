@@ -402,8 +402,10 @@ static const char *php_crypto_pkey_get_uri_path(const char *uri)
 	}
 
 	/* OpenSSL uses an existing file with such name before trying any other loader so it has to
-	 * be handled as a file to check open_basedir. */
-	if (strncmp(p, "://", sizeof("://") - 1) && VCWD_STAT(uri, &st) == 0) {
+	 * be handled as a file to check open_basedir. It is not done for "://" but that is not
+	 * recognized if the scheme is too long so it cannot be skipped here. The current directory
+	 * of the process is used by OpenSSL and it can be different from the PHP one. */
+	if (VCWD_STAT(uri, &st) == 0 || php_sys_stat(uri, &st) == 0) {
 		return uri;
 	}
 

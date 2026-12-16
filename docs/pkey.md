@@ -74,7 +74,8 @@ wrappers are not supported.
 
 Any other URI is passed to the OpenSSL store. It means that it can be used for keys that are not in
 a file if there is a provider with such store. For example the `pkcs11:` URIs are handled by
-the PKCS#11 provider. The providers have to be configured in the OpenSSL configuration file. Such URIs
+the PKCS#11 provider. If there is a file with the name that is the same as the URI, then the file is
+used and `open_basedir` is checked for it. The providers have to be configured in the OpenSSL configuration file. Such URIs
 must not be taken from an untrusted source.
 
 ### Static Methods
