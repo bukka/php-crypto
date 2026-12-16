@@ -123,3 +123,13 @@ and `MODE_EXPAND_ONLY`.
 
 The values of `KDF_TYPE` are `KDF_TYPE_X963` (`X963KDF`) for EC and `KDF_TYPE_X942` (`X942KDF-ASN1`)
 for DH.
+
+### Encapsulation of the shared secret
+
+| Constant | Parameter | Description |
+|----------|-----------|-------------|
+| `KEM_OPERATION` | `operation` | type of the encapsulation (the values are `KEM_OPERATION_*`) |
+| `KEM_IKME` | `ikme` | input for generating of the ephemeral key. It is only for tests with fixed values. |
+
+The values of `KEM_OPERATION` are `KEM_OPERATION_RSASVE` (`RSASVE`) for RSA and `KEM_OPERATION_DHKEM`
+(`DHKEM`) for EC, X25519 and X448. They are also the defaults.

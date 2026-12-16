@@ -164,6 +164,7 @@
     <file role="test" name="CryptoException_getOpenSSLErrors_basic.phpt"/>
     <file role="test" name="CryptoException_getOpenSSLErrors_cipher.phpt"/>
     <file role="test" name="DomainParameters_basic.phpt"/>
+    <file role="test" name="Encapsulation_basic.phpt"/>
     <file role="test" name="Hash___callStatic_basic.phpt"/>
     <file role="test" name="Hash___clone_basic.phpt"/>
     <file role="test" name="Hash___clone_early.phpt"/>
@@ -225,6 +226,10 @@
     <file role="test" name="PrivateKey_load_basic.phpt"/>
     <file role="test" name="PrivateKey_toPEM_basic.phpt"/>
     <file role="test" name="PublicKey_basic.phpt"/>
+    <file role="test" name="PublicKey_encapsulate_basic.phpt"/>
+    <file role="test" name="PublicKey_encapsulate_dhkem.phpt"/>
+    <file role="test" name="PublicKey_encapsulate_errors.phpt"/>
+    <file role="test" name="PublicKey_encapsulate_ml_kem.phpt"/>
     <file role="test" name="Rand_cleanup_basic.phpt"/>
     <file role="test" name="Rand_file_errors.phpt"/>
     <file role="test" name="Rand_file_open_basedir.phpt"/>

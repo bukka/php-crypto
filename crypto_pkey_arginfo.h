@@ -1,5 +1,5 @@
 /* This is a generated file, edit crypto_pkey.stub.php instead.
- * Stub hash: 815acad6c38f01e009f7fe30c2be528f779bd655 */
+ * Stub hash: f12169bef620af9068b23e43afad7d1e5d9f3d7c */
 
 #include "zend_attributes.h"
 
@@ -74,6 +74,11 @@ ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_class_Crypto_PrivateKey_derive, 
 	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, params, IS_ARRAY, 0, "[]")
 ZEND_END_ARG_INFO()
 
+ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_class_Crypto_PrivateKey_decapsulate, 0, 1, IS_STRING, 0)
+	ZEND_ARG_TYPE_INFO(0, ciphertext, IS_STRING, 0)
+	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, params, IS_ARRAY, 0, "[]")
+ZEND_END_ARG_INFO()
+
 ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_class_Crypto_PrivateKey_toPEM, 0, 0, IS_STRING, 0)
 	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, passphrase, IS_STRING, 1, "null")
 	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, options, IS_ARRAY, 0, "[]")
@@ -97,11 +102,17 @@ ZEND_BEGIN_ARG_WITH_RETURN_OBJ_INFO_EX(arginfo_class_Crypto_PublicKey_fromParams
 	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, properties, IS_STRING, 1, "null")
 ZEND_END_ARG_INFO()
 
+ZEND_BEGIN_ARG_WITH_RETURN_OBJ_INFO_EX(arginfo_class_Crypto_PublicKey_encapsulate, 0, 0, Crypto\\Encapsulation, 0)
+	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, params, IS_ARRAY, 0, "[]")
+ZEND_END_ARG_INFO()
+
 ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_class_Crypto_PublicKey_toPEM, 0, 0, IS_STRING, 0)
 	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, options, IS_ARRAY, 0, "[]")
 ZEND_END_ARG_INFO()
 
 #define arginfo_class_Crypto_PublicKey_toDER arginfo_class_Crypto_PublicKey_toPEM
+
+#define arginfo_class_Crypto_Encapsulation___construct arginfo_class_Crypto_PKey___construct
 
 ZEND_BEGIN_ARG_WITH_RETURN_OBJ_INFO_EX(arginfo_class_Crypto_DomainParameters_load, 0, 1, Crypto\\DomainParameters, 0)
 	ZEND_ARG_TYPE_INFO(0, uri, IS_STRING, 0)
@@ -164,13 +175,16 @@ ZEND_METHOD(Crypto_PrivateKey, fromParams);
 ZEND_METHOD(Crypto_PrivateKey, generate);
 ZEND_METHOD(Crypto_PrivateKey, getPublicKey);
 ZEND_METHOD(Crypto_PrivateKey, derive);
+ZEND_METHOD(Crypto_PrivateKey, decapsulate);
 ZEND_METHOD(Crypto_PrivateKey, toPEM);
 ZEND_METHOD(Crypto_PrivateKey, toDER);
 ZEND_METHOD(Crypto_PublicKey, load);
 ZEND_METHOD(Crypto_PublicKey, fromString);
 ZEND_METHOD(Crypto_PublicKey, fromParams);
+ZEND_METHOD(Crypto_PublicKey, encapsulate);
 ZEND_METHOD(Crypto_PublicKey, toPEM);
 ZEND_METHOD(Crypto_PublicKey, toDER);
+ZEND_METHOD(Crypto_Encapsulation, __construct);
 ZEND_METHOD(Crypto_DomainParameters, load);
 ZEND_METHOD(Crypto_DomainParameters, fromString);
 ZEND_METHOD(Crypto_DomainParameters, fromParams);
@@ -208,6 +222,7 @@ static const zend_function_entry class_Crypto_PrivateKey_methods[] = {
 	ZEND_ME(Crypto_PrivateKey, generate, arginfo_class_Crypto_PrivateKey_generate, ZEND_ACC_PUBLIC|ZEND_ACC_STATIC)
 	ZEND_ME(Crypto_PrivateKey, getPublicKey, arginfo_class_Crypto_PrivateKey_getPublicKey, ZEND_ACC_PUBLIC)
 	ZEND_ME(Crypto_PrivateKey, derive, arginfo_class_Crypto_PrivateKey_derive, ZEND_ACC_PUBLIC)
+	ZEND_ME(Crypto_PrivateKey, decapsulate, arginfo_class_Crypto_PrivateKey_decapsulate, ZEND_ACC_PUBLIC)
 	ZEND_ME(Crypto_PrivateKey, toPEM, arginfo_class_Crypto_PrivateKey_toPEM, ZEND_ACC_PUBLIC)
 	ZEND_ME(Crypto_PrivateKey, toDER, arginfo_class_Crypto_PrivateKey_toDER, ZEND_ACC_PUBLIC)
 	ZEND_FE_END
@@ -217,8 +232,14 @@ static const zend_function_entry class_Crypto_PublicKey_methods[] = {
 	ZEND_ME(Crypto_PublicKey, load, arginfo_class_Crypto_PublicKey_load, ZEND_ACC_PUBLIC|ZEND_ACC_STATIC)
 	ZEND_ME(Crypto_PublicKey, fromString, arginfo_class_Crypto_PublicKey_fromString, ZEND_ACC_PUBLIC|ZEND_ACC_STATIC)
 	ZEND_ME(Crypto_PublicKey, fromParams, arginfo_class_Crypto_PublicKey_fromParams, ZEND_ACC_PUBLIC|ZEND_ACC_STATIC)
+	ZEND_ME(Crypto_PublicKey, encapsulate, arginfo_class_Crypto_PublicKey_encapsulate, ZEND_ACC_PUBLIC)
 	ZEND_ME(Crypto_PublicKey, toPEM, arginfo_class_Crypto_PublicKey_toPEM, ZEND_ACC_PUBLIC)
 	ZEND_ME(Crypto_PublicKey, toDER, arginfo_class_Crypto_PublicKey_toDER, ZEND_ACC_PUBLIC)
+	ZEND_FE_END
+};
+
+static const zend_function_entry class_Crypto_Encapsulation_methods[] = {
+	ZEND_ME(Crypto_Encapsulation, __construct, arginfo_class_Crypto_Encapsulation___construct, ZEND_ACC_PRIVATE)
 	ZEND_FE_END
 };
 
@@ -309,6 +330,10 @@ static zend_class_entry *register_class_Crypto_PrivateKey(zend_class_entry *clas
 	zend_add_parameter_attribute(zend_hash_str_find_ptr(&class_entry->function_table, "generate", sizeof("generate") - 1), 1, attribute_name_SensitiveParameter_func_generate_arg1_0, 0);
 	zend_string_release_ex(attribute_name_SensitiveParameter_func_generate_arg1_0, true);
 
+	zend_string *attribute_name_SensitiveParameter_func_decapsulate_arg1_0 = zend_string_init_interned("SensitiveParameter", sizeof("SensitiveParameter") - 1, true);
+	zend_add_parameter_attribute(zend_hash_str_find_ptr(&class_entry->function_table, "decapsulate", sizeof("decapsulate") - 1), 1, attribute_name_SensitiveParameter_func_decapsulate_arg1_0, 0);
+	zend_string_release_ex(attribute_name_SensitiveParameter_func_decapsulate_arg1_0, true);
+
 	zend_string *attribute_name_SensitiveParameter_func_topem_arg0_0 = zend_string_init_interned("SensitiveParameter", sizeof("SensitiveParameter") - 1, true);
 	zend_add_parameter_attribute(zend_hash_str_find_ptr(&class_entry->function_table, "topem", sizeof("topem") - 1), 0, attribute_name_SensitiveParameter_func_topem_arg0_0, 0);
 	zend_string_release_ex(attribute_name_SensitiveParameter_func_topem_arg0_0, true);
@@ -335,6 +360,50 @@ static zend_class_entry *register_class_Crypto_PublicKey(zend_class_entry *class
 	class_entry->ce_flags |= ZEND_ACC_FINAL;
 #endif
 #endif
+
+
+	zend_string *attribute_name_SensitiveParameter_func_encapsulate_arg0_0 = zend_string_init_interned("SensitiveParameter", sizeof("SensitiveParameter") - 1, true);
+	zend_add_parameter_attribute(zend_hash_str_find_ptr(&class_entry->function_table, "encapsulate", sizeof("encapsulate") - 1), 0, attribute_name_SensitiveParameter_func_encapsulate_arg0_0, 0);
+	zend_string_release_ex(attribute_name_SensitiveParameter_func_encapsulate_arg0_0, true);
+
+	return class_entry;
+}
+
+static zend_class_entry *register_class_Crypto_Encapsulation(void)
+{
+	zend_class_entry ce, *class_entry;
+
+	INIT_NS_CLASS_ENTRY(ce, "Crypto", "Encapsulation", class_Crypto_Encapsulation_methods);
+#if (PHP_VERSION_ID >= 80400)
+	class_entry = zend_register_internal_class_with_flags(&ce, NULL, ZEND_ACC_FINAL|ZEND_ACC_NOT_SERIALIZABLE);
+#else
+	class_entry = zend_register_internal_class_ex(&ce, NULL);
+#if (PHP_VERSION_ID >= 80100)
+	class_entry->ce_flags |= ZEND_ACC_FINAL|ZEND_ACC_NOT_SERIALIZABLE;
+#elif (PHP_VERSION_ID >= 80000)
+	class_entry->ce_flags |= ZEND_ACC_FINAL;
+#endif
+#endif
+
+	zval property_ciphertext_default_value;
+	ZVAL_UNDEF(&property_ciphertext_default_value);
+	zend_string *property_ciphertext_name = zend_string_init("ciphertext", sizeof("ciphertext") - 1, true);
+#if (PHP_VERSION_ID >= 80100)
+	zend_declare_typed_property(class_entry, property_ciphertext_name, &property_ciphertext_default_value, ZEND_ACC_PUBLIC|ZEND_ACC_READONLY, NULL, (zend_type) ZEND_TYPE_INIT_MASK(MAY_BE_STRING));
+#elif (PHP_VERSION_ID >= 80000)
+	zend_declare_typed_property(class_entry, property_ciphertext_name, &property_ciphertext_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_MASK(MAY_BE_STRING));
+#endif
+	zend_string_release_ex(property_ciphertext_name, true);
+
+	zval property_sharedSecret_default_value;
+	ZVAL_UNDEF(&property_sharedSecret_default_value);
+	zend_string *property_sharedSecret_name = zend_string_init("sharedSecret", sizeof("sharedSecret") - 1, true);
+#if (PHP_VERSION_ID >= 80100)
+	zend_declare_typed_property(class_entry, property_sharedSecret_name, &property_sharedSecret_default_value, ZEND_ACC_PUBLIC|ZEND_ACC_READONLY, NULL, (zend_type) ZEND_TYPE_INIT_MASK(MAY_BE_STRING));
+#elif (PHP_VERSION_ID >= 80000)
+	zend_declare_typed_property(class_entry, property_sharedSecret_name, &property_sharedSecret_default_value, ZEND_ACC_PUBLIC, NULL, (zend_type) ZEND_TYPE_INIT_MASK(MAY_BE_STRING));
+#endif
+	zend_string_release_ex(property_sharedSecret_name, true);
 
 	return class_entry;
 }

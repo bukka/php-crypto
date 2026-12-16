@@ -123,12 +123,21 @@ PHP_CRYPTO_ERROR_INFO_ENTRY(
 	DERIVE_FAILED,
 	"Deriving of the shared secret failed (invalid parameters or peer public key)"
 )
+PHP_CRYPTO_ERROR_INFO_ENTRY(
+	ENCAPSULATE_FAILED,
+	"Encapsulation of the shared secret failed (invalid parameters or public key)"
+)
+PHP_CRYPTO_ERROR_INFO_ENTRY(
+	DECAPSULATE_FAILED,
+	"Decapsulation of the shared secret failed (invalid parameters or ciphertext)"
+)
 PHP_CRYPTO_ERROR_INFO_END()
 
 /* class entries */
 PHP_CRYPTO_API zend_class_entry *php_crypto_pkey_ce;
 PHP_CRYPTO_API zend_class_entry *php_crypto_private_key_ce;
 PHP_CRYPTO_API zend_class_entry *php_crypto_public_key_ce;
+PHP_CRYPTO_API zend_class_entry *php_crypto_encapsulation_ce;
 PHP_CRYPTO_API zend_class_entry *php_crypto_domain_parameters_ce;
 
 /* object handler */
@@ -339,6 +348,8 @@ PHP_MINIT_FUNCTION(crypto_pkey)
 	php_crypto_pkey_class_init(php_crypto_private_key_ce);
 	php_crypto_public_key_ce = register_class_Crypto_PublicKey(php_crypto_pkey_ce);
 	php_crypto_pkey_class_init(php_crypto_public_key_ce);
+	php_crypto_encapsulation_ce = register_class_Crypto_Encapsulation();
+	PHP_CRYPTO_CLASS_NOT_SERIALIZABLE(php_crypto_encapsulation_ce);
 	php_crypto_domain_parameters_ce = register_class_Crypto_DomainParameters();
 	php_crypto_pkey_class_init(php_crypto_domain_parameters_ce);
 
@@ -1152,6 +1163,116 @@ static zend_string *php_crypto_pkey_ctx_derive(EVP_PKEY_CTX *ctx)
 }
 /* }}} */
 
+/* {{{ php_crypto_pkey_ctx_set_kem_operation
+	The operation has no default before OpenSSL 3.5 so set the same one that is used there. It is
+	called before setting of the user parameters so it can be changed by them. */
+static void php_crypto_pkey_ctx_set_kem_operation(EVP_PKEY_CTX *ctx, EVP_PKEY *pkey)
+{
+	const char *operation;
+
+	if (OpenSSL_version_num() >= 0x30500000L) {
+		return;
+	}
+
+	if (EVP_PKEY_is_a(pkey, "RSA")) {
+		operation = OSSL_KEM_PARAM_OPERATION_RSASVE;
+	} else if (EVP_PKEY_is_a(pkey, "EC") || EVP_PKEY_is_a(pkey, "X25519")
+			|| EVP_PKEY_is_a(pkey, "X448")) {
+		operation = "DHKEM";
+	} else {
+		return;
+	}
+	/* if it fails, then the operation is not set and the following call fails too */
+	EVP_PKEY_CTX_set_kem_op(ctx, operation);
+}
+/* }}} */
+
+/* {{{ php_crypto_pkey_ctx_create_kem
+	Creates context that is initialized for encapsulation or decapsulation. */
+static EVP_PKEY_CTX *php_crypto_pkey_ctx_create_kem(EVP_PKEY *pkey, HashTable *values,
+		int (*init)(EVP_PKEY_CTX *, const OSSL_PARAM *), const char *error_name)
+{
+	EVP_PKEY_CTX *ctx = EVP_PKEY_CTX_new_from_pkey(NULL, pkey, NULL);
+	int rc = ctx ? init(ctx, NULL) : -2;
+
+	if (rc <= 0) {
+		/* the private key can be without public key that is needed also for decapsulation */
+		if (rc == -2
+				|| php_crypto_pkey_check_selection(&php_crypto_pkey_kind_public, pkey) == SUCCESS) {
+			php_crypto_error_ex(PHP_CRYPTO_ERROR_ARGS(PKey, OPERATION_NOT_SUPPORTED),
+					EVP_PKEY_get0_type_name(pkey));
+		}
+	} else {
+		php_crypto_pkey_ctx_set_kem_operation(ctx, pkey);
+		if (php_crypto_pkey_ctx_set_params(ctx, values, error_name, NULL) == SUCCESS) {
+			return ctx;
+		}
+	}
+	EVP_PKEY_CTX_free(ctx);
+
+	return NULL;
+}
+/* }}} */
+
+/* {{{ php_crypto_pkey_ctx_encapsulate */
+static int php_crypto_pkey_ctx_encapsulate(
+		EVP_PKEY_CTX *ctx, zend_string **ciphertext, zend_string **secret)
+{
+	size_t ciphertext_len = 0, secret_len = 0, max_ciphertext_len, max_secret_len;
+
+	if (EVP_PKEY_encapsulate(ctx, NULL, &ciphertext_len, NULL, &secret_len) <= 0
+			|| ciphertext_len == 0 || ciphertext_len > INT_MAX
+			|| secret_len == 0 || secret_len > INT_MAX) {
+		return FAILURE;
+	}
+
+	max_ciphertext_len = ciphertext_len;
+	max_secret_len = secret_len;
+	*ciphertext = zend_string_alloc(max_ciphertext_len, 0);
+	*secret = zend_string_alloc(max_secret_len, 0);
+	if (EVP_PKEY_encapsulate(ctx, (unsigned char *) ZSTR_VAL(*ciphertext), &ciphertext_len,
+				(unsigned char *) ZSTR_VAL(*secret), &secret_len) <= 0
+			|| ciphertext_len == 0 || ciphertext_len > max_ciphertext_len
+			|| secret_len == 0 || secret_len > max_secret_len) {
+		zend_string_release(*ciphertext);
+		zend_string_release(*secret);
+		return FAILURE;
+	}
+	*ciphertext = zend_string_truncate(*ciphertext, ciphertext_len, 0);
+	ZSTR_VAL(*ciphertext)[ciphertext_len] = '\0';
+	*secret = zend_string_truncate(*secret, secret_len, 0);
+	ZSTR_VAL(*secret)[secret_len] = '\0';
+
+	return SUCCESS;
+}
+/* }}} */
+
+/* {{{ php_crypto_pkey_ctx_decapsulate */
+static zend_string *php_crypto_pkey_ctx_decapsulate(
+		EVP_PKEY_CTX *ctx, const unsigned char *ciphertext, size_t ciphertext_len)
+{
+	zend_string *secret;
+	size_t max_len = 0, len;
+
+	if (EVP_PKEY_decapsulate(ctx, NULL, &max_len, ciphertext, ciphertext_len) <= 0
+			|| max_len == 0 || max_len > INT_MAX) {
+		return NULL;
+	}
+
+	len = max_len;
+	secret = zend_string_alloc(max_len, 0);
+	if (EVP_PKEY_decapsulate(ctx, (unsigned char *) ZSTR_VAL(secret), &len,
+			ciphertext, ciphertext_len) <= 0 || len == 0 || len > max_len) {
+		zend_string_release(secret);
+		return NULL;
+	}
+	secret = zend_string_truncate(secret, len, 0);
+	ZSTR_VAL(secret)[len] = '\0';
+
+	return secret;
+}
+/* }}} */
+
 /* OTHER SHARED METHODS */
 
 /* {{{ php_crypto_pkey_fn_get_algorithm_name */
@@ -1468,6 +1589,41 @@ PHP_METHOD(Crypto_PrivateKey, derive)
 }
 /* }}} */
 
+/* {{{ proto string Crypto\PrivateKey::decapsulate(string $ciphertext, array $params = [])
+	Returns shared secret that was encapsulated using the public key */
+PHP_METHOD(Crypto_PrivateKey, decapsulate)
+{
+	char *ciphertext;
+	size_t ciphertext_len;
+	HashTable *values = NULL;
+	EVP_PKEY *pkey;
+	EVP_PKEY_CTX *ctx;
+	zend_string *secret;
+
+	if (zend_parse_parameters(ZEND_NUM_ARGS(), "s|h",
+			&ciphertext, &ciphertext_len, &values) == FAILURE
+			|| !(pkey = php_crypto_pkey_get(ZEND_THIS))) {
+		return;
+	}
+
+	ctx = php_crypto_pkey_ctx_create_kem(
+			pkey, values, EVP_PKEY_decapsulate_init, "DECAPSULATE_FAILED");
+	if (!ctx) {
+		return;
+	}
+
+	secret = php_crypto_pkey_ctx_decapsulate(
+			ctx, (const unsigned char *) ciphertext, ciphertext_len);
+	if (secret) {
+		php_crypto_clear_openssl_errors();
+		RETVAL_NEW_STR(secret);
+	} else {
+		php_crypto_error(PHP_CRYPTO_ERROR_ARGS(PKey, DECAPSULATE_FAILED));
+	}
+	EVP_PKEY_CTX_free(ctx);
+}
+/* }}} */
+
 /* {{{ proto string Crypto\PrivateKey::toPEM(string $passphrase = null, array $options = [])
 	Returns private key in PEM format */
 PHP_METHOD(Crypto_PrivateKey, toPEM)
@@ -1511,6 +1667,42 @@ PHP_METHOD(Crypto_PublicKey, fromParams)
 }
 /* }}} */
 
+/* {{{ proto Encapsulation Crypto\PublicKey::encapsulate(array $params = [])
+	Creates shared secret and encapsulates it for the owner of the private key */
+PHP_METHOD(Crypto_PublicKey, encapsulate)
+{
+	HashTable *values = NULL;
+	EVP_PKEY *pkey;
+	EVP_PKEY_CTX *ctx;
+	zend_string *ciphertext, *secret;
+
+	if (zend_parse_parameters(ZEND_NUM_ARGS(), "|h", &values) == FAILURE
+			|| !(pkey = php_crypto_pkey_get(ZEND_THIS))) {
+		return;
+	}
+
+	ctx = php_crypto_pkey_ctx_create_kem(
+			pkey, values, EVP_PKEY_encapsulate_init, "ENCAPSULATE_FAILED");
+	if (!ctx) {
+		return;
+	}
+
+	if (php_crypto_pkey_ctx_encapsulate(ctx, &ciphertext, &secret) == SUCCESS) {
+		php_crypto_clear_openssl_errors();
+		object_init_ex(return_value, php_crypto_encapsulation_ce);
+		zend_update_property_str(php_crypto_encapsulation_ce, PHP_CRYPTO_OBJ_FOR_PROP(return_value),
+				"ciphertext", sizeof("ciphertext") - 1, ciphertext);
+		zend_update_property_str(php_crypto_encapsulation_ce, PHP_CRYPTO_OBJ_FOR_PROP(return_value),
+				"sharedSecret", sizeof("sharedSecret") - 1, secret);
+		zend_string_release(ciphertext);
+		zend_string_release(secret);
+	} else {
+		php_crypto_error(PHP_CRYPTO_ERROR_ARGS(PKey, ENCAPSULATE_FAILED));
+	}
+	EVP_PKEY_CTX_free(ctx);
+}
+/* }}} */
+
 /* {{{ proto string Crypto\PublicKey::toPEM(array $options = [])
 	Returns public key in PEM format */
 PHP_METHOD(Crypto_PublicKey, toPEM)
@@ -1524,6 +1716,15 @@ PHP_METHOD(Crypto_PublicKey, toPEM)
 PHP_METHOD(Crypto_PublicKey, toDER)
 {
 	php_crypto_pkey_fn_export(INTERNAL_FUNCTION_PARAM_PASSTHRU, false);
+}
+/* }}} */
+
+/* ENCAPSULATION METHODS */
+
+/* {{{ proto private Crypto\Encapsulation::__construct()
+	The object is created only by PublicKey::encapsulate */
+PHP_METHOD(Crypto_Encapsulation, __construct)
+{
 }
 /* }}} */
 

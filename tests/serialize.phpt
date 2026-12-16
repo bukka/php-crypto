@@ -13,6 +13,7 @@ $objects = array(
 	$key,
 	$key->getPublicKey(),
 	$key->getDomainParameters(),
+	Crypto\PrivateKey::generate('RSA')->getPublicKey()->encapsulate(),
 );
 foreach ($objects as $object) {
 	$class = get_class($object);
@@ -52,5 +53,7 @@ bool(false)
 Serialization of 'Crypto\PublicKey' is not allowed
 bool(false)
 Serialization of 'Crypto\DomainParameters' is not allowed
+bool(false)
+Serialization of 'Crypto\Encapsulation' is not allowed
 bool(false)
 Crypto\CipherException: message

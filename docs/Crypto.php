@@ -796,6 +796,10 @@ final class Param {
     const KDF_OUTLEN = 'kdf-outlen';
     const KDF_UKM = 'kdf-ukm';
     const KDF_CEK_ALG = 'cekalg';
+    const KEM_OPERATION = 'operation';
+    const KEM_OPERATION_RSASVE = 'RSASVE';
+    const KEM_OPERATION_DHKEM = 'DHKEM';
+    const KEM_IKME = 'ikme';
     
 }
 
@@ -931,6 +935,14 @@ final class PrivateKey extends PKey {
     public function derive($peer, $params = []) {}
     
     /**
+     * Returns shared secret that was encapsulated using the public key
+     * @param string $ciphertext
+     * @param array $params
+     * @return string
+     */
+    public function decapsulate($ciphertext, $params = []) {}
+    
+    /**
      * Returns private key in PEM format
      * @param string $passphrase
      * @param array $options
@@ -978,6 +990,13 @@ final class PublicKey extends PKey {
     public static function fromParams($algorithm, $params, $properties = null) {}
     
     /**
+     * Creates shared secret and encapsulates it for the owner of the private key
+     * @param array $params
+     * @return Encapsulation
+     */
+    public function encapsulate($params = []) {}
+    
+    /**
      * Returns public key in PEM format
      * @param array $options
      * @return string
@@ -990,6 +1009,24 @@ final class PublicKey extends PKey {
      * @return string
      */
     public function toDER($options = []) {}
+    
+}
+
+/**
+ * Class for result of the shared secret encapsulation
+ */
+final class Encapsulation {
+    /**
+     * Encapsulated secret for the owner of the private key
+     * @var string
+     */
+    public $ciphertext;
+    
+    /**
+     * Shared secret
+     * @var string
+     */
+    public $sharedSecret;
     
 }
 
@@ -1195,6 +1232,16 @@ class PKeyException extends CryptoException {
      * Deriving of the shared secret failed (invalid parameters or peer public key)
      */
     const DERIVE_FAILED = 21;
+    
+    /**
+     * Encapsulation of the shared secret failed (invalid parameters or public key)
+     */
+    const ENCAPSULATE_FAILED = 22;
+    
+    /**
+     * Decapsulation of the shared secret failed (invalid parameters or ciphertext)
+     */
+    const DECAPSULATE_FAILED = 23;
     
 }
 

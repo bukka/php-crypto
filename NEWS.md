@@ -25,6 +25,9 @@ List of all features for the release
   - All key algorithms available in OpenSSL providers are supported (e.g. RSA, DH, DSA,
     EC, X25519, Ed25519, ML-KEM, ML-DSA)
   - Shared secret can be derived using PrivateKey::derive (e.g. X25519, EC and DH)
+  - Shared secret can be encapsulated using PublicKey::encapsulate and decapsulated using
+    PrivateKey::decapsulate (RSA, EC and X25519 if OpenSSL 3.2+ is used and ML-KEM if
+    OpenSSL 3.5+ is used)
 - Added support for ChaCha20, ChaCha20-Poly1305 and OCB mode (Cipher::MODE_OCB) in Cipher
   and crypto.file stream
 - Added support for GCM-SIV mode (Cipher::MODE_GCM_SIV) in Cipher if OpenSSL 3.2+ is used

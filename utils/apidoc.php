@@ -151,6 +151,10 @@ class Apidoc {
 					array( 'name' => 'KDF_OUTLEN', 'value' => "'kdf-outlen'" ),
 					array( 'name' => 'KDF_UKM', 'value' => "'kdf-ukm'" ),
 					array( 'name' => 'KDF_CEK_ALG', 'value' => "'cekalg'" ),
+					array( 'name' => 'KEM_OPERATION', 'value' => "'operation'" ),
+					array( 'name' => 'KEM_OPERATION_RSASVE', 'value' => "'RSASVE'" ),
+					array( 'name' => 'KEM_OPERATION_DHKEM', 'value' => "'DHKEM'" ),
+					array( 'name' => 'KEM_IKME', 'value' => "'ikme'" ),
 				),
 			),
 			array(
@@ -169,6 +173,15 @@ class Apidoc {
 				'prefix' => 'final',
 				'parent' => 'Crypto\PKey',
 				'description' => 'Class for public keys',
+			),
+			array(
+				'name' => 'Crypto\Encapsulation',
+				'prefix' => 'final',
+				'description' => 'Class for result of the shared secret encapsulation',
+				'vars' => array(
+					array( 'prefix' => 'public', 'name' => '$ciphertext', 'type' => 'string', 'description' => 'Encapsulated secret for the owner of the private key' ),
+					array( 'prefix' => 'public', 'name' => '$sharedSecret', 'type' => 'string', 'description' => 'Shared secret' ),
+				),
 			),
 			array(
 				'name' => 'Crypto\DomainParameters',

@@ -61,6 +61,8 @@ final class PrivateKey extends PKey
 
     public function derive(PublicKey $peer, array $params = []): string {}
 
+    public function decapsulate(string $ciphertext, #[\SensitiveParameter] array $params = []): string {}
+
     public function toPEM(#[\SensitiveParameter] ?string $passphrase = null, array $options = []): string {}
 
     public function toDER(#[\SensitiveParameter] ?string $passphrase = null, array $options = []): string {}
@@ -75,9 +77,21 @@ final class PublicKey extends PKey
 
     public static function fromParams(string $algorithm, array $params, ?string $properties = null): PublicKey {}
 
+    public function encapsulate(#[\SensitiveParameter] array $params = []): Encapsulation {}
+
     public function toPEM(array $options = []): string {}
 
     public function toDER(array $options = []): string {}
+}
+
+/** @not-serializable */
+final class Encapsulation
+{
+    public readonly string $ciphertext;
+
+    public readonly string $sharedSecret;
+
+    private function __construct() {}
 }
 
 /** @not-serializable */

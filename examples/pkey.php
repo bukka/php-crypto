@@ -35,11 +35,12 @@ try {
 	$hkdf = new KDF('HKDF', [Param::DIGEST => 'sha256', Param::INFO => 'example']);
 	echo "Derived key: " . bin2hex($hkdf->derive(32, [Param::KEY => $secret])) . PHP_EOL;
 
-	// ML-KEM is available since OpenSSL 3.5
-	if (PKey::hasAlgorithm('ML-KEM-768')) {
-		$kem_key = PrivateKey::generate('ML-KEM-768');
-		echo $kem_key->getPublicKey()->toPEM();
-	}
+	// encapsulate shared secret (ML-KEM is available since OpenSSL 3.5)
+	$kem_key = PrivateKey::generate(PKey::hasAlgorithm('ML-KEM-768') ? 'ML-KEM-768' : 'RSA');
+	$encapsulation = $kem_key->getPublicKey()->encapsulate();
+	echo "KEM algorithm: " . $kem_key->getAlgorithmName() . PHP_EOL;
+	echo "Ciphertext length: " . strlen($encapsulation->ciphertext) . PHP_EOL;
+	var_dump($kem_key->decapsulate($encapsulation->ciphertext) === $encapsulation->sharedSecret);
 }
 catch (PKeyException $e) {
 	echo $e->getMessage() . PHP_EOL;

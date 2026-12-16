@@ -1,5 +1,5 @@
 /* This is a generated file, edit crypto_params.stub.php instead.
- * Stub hash: 199c6a11f5d17f4c961ba7ad89393720ee8716d4 */
+ * Stub hash: a4b12f43220471da54e7fca31e20f9905c1a33a6 */
 
 ZEND_BEGIN_ARG_INFO_EX(arginfo_class_Crypto_Param___construct, 0, 0, 0)
 ZEND_END_ARG_INFO()
@@ -484,6 +484,34 @@ static zend_class_entry *register_class_Crypto_Param(void)
 	zend_string *const_KDF_CEK_ALG_name = zend_string_init_interned("KDF_CEK_ALG", sizeof("KDF_CEK_ALG") - 1, true);
 	zend_declare_class_constant_ex(class_entry, const_KDF_CEK_ALG_name, &const_KDF_CEK_ALG_value, ZEND_ACC_PUBLIC, NULL);
 	zend_string_release_ex(const_KDF_CEK_ALG_name, true);
+
+	zval const_KEM_OPERATION_value;
+	zend_string *const_KEM_OPERATION_value_str = zend_string_init(OSSL_KEM_PARAM_OPERATION, strlen(OSSL_KEM_PARAM_OPERATION), 1);
+	ZVAL_STR(&const_KEM_OPERATION_value, const_KEM_OPERATION_value_str);
+	zend_string *const_KEM_OPERATION_name = zend_string_init_interned("KEM_OPERATION", sizeof("KEM_OPERATION") - 1, true);
+	zend_declare_class_constant_ex(class_entry, const_KEM_OPERATION_name, &const_KEM_OPERATION_value, ZEND_ACC_PUBLIC, NULL);
+	zend_string_release_ex(const_KEM_OPERATION_name, true);
+
+	zval const_KEM_OPERATION_RSASVE_value;
+	zend_string *const_KEM_OPERATION_RSASVE_value_str = zend_string_init(OSSL_KEM_PARAM_OPERATION_RSASVE, strlen(OSSL_KEM_PARAM_OPERATION_RSASVE), 1);
+	ZVAL_STR(&const_KEM_OPERATION_RSASVE_value, const_KEM_OPERATION_RSASVE_value_str);
+	zend_string *const_KEM_OPERATION_RSASVE_name = zend_string_init_interned("KEM_OPERATION_RSASVE", sizeof("KEM_OPERATION_RSASVE") - 1, true);
+	zend_declare_class_constant_ex(class_entry, const_KEM_OPERATION_RSASVE_name, &const_KEM_OPERATION_RSASVE_value, ZEND_ACC_PUBLIC, NULL);
+	zend_string_release_ex(const_KEM_OPERATION_RSASVE_name, true);
+
+	zval const_KEM_OPERATION_DHKEM_value;
+	zend_string *const_KEM_OPERATION_DHKEM_value_str = zend_string_init("DHKEM", strlen("DHKEM"), 1);
+	ZVAL_STR(&const_KEM_OPERATION_DHKEM_value, const_KEM_OPERATION_DHKEM_value_str);
+	zend_string *const_KEM_OPERATION_DHKEM_name = zend_string_init_interned("KEM_OPERATION_DHKEM", sizeof("KEM_OPERATION_DHKEM") - 1, true);
+	zend_declare_class_constant_ex(class_entry, const_KEM_OPERATION_DHKEM_name, &const_KEM_OPERATION_DHKEM_value, ZEND_ACC_PUBLIC, NULL);
+	zend_string_release_ex(const_KEM_OPERATION_DHKEM_name, true);
+
+	zval const_KEM_IKME_value;
+	zend_string *const_KEM_IKME_value_str = zend_string_init("ikme", strlen("ikme"), 1);
+	ZVAL_STR(&const_KEM_IKME_value, const_KEM_IKME_value_str);
+	zend_string *const_KEM_IKME_name = zend_string_init_interned("KEM_IKME", sizeof("KEM_IKME") - 1, true);
+	zend_declare_class_constant_ex(class_entry, const_KEM_IKME_name, &const_KEM_IKME_value, ZEND_ACC_PUBLIC, NULL);
+	zend_string_release_ex(const_KEM_IKME_name, true);
 
 	return class_entry;
 }

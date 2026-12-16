@@ -332,5 +332,21 @@ final class Param
      */
     const KDF_CEK_ALG = UNKNOWN;
 
+    /* Encapsulation of the shared secret */
+    /**
+     * @var string
+     * @cvalue OSSL_KEM_PARAM_OPERATION
+     */
+    const KEM_OPERATION = UNKNOWN;
+    /**
+     * @var string
+     * @cvalue OSSL_KEM_PARAM_OPERATION_RSASVE
+     */
+    const KEM_OPERATION_RSASVE = UNKNOWN;
+    /** @var string */
+    const KEM_OPERATION_DHKEM = 'DHKEM';
+    /** @var string */
+    const KEM_IKME = 'ikme';
+
     private function __construct() {}
 }

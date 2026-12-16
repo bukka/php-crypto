@@ -5,6 +5,7 @@ The keys are represented by the following classes:
 - `PrivateKey` - private key that also contains the public key
 - `PublicKey` - public key
 - `PKey` - abstract parent of `PrivateKey` and `PublicKey` with the methods that are common for both
+- `Encapsulation` - result of [`PublicKey::encapsulate`](#publickeyencapsulateparams--)
 - `DomainParameters` - parameters shared by more keys (DH, DSA and EC). It is not a key so it
 does not extend `PKey`.
 
@@ -750,6 +751,51 @@ $encryption_key = $key->derive($ec_peer, [
 ]);
 ```
 
+#### `PrivateKey::decapsulate($ciphertext, $params = [])`
+
+_**Description**_: Decapsulates a shared secret.
+
+The method returns the shared secret that was encapsulated by
+[`PublicKey::encapsulate`](#publickeyencapsulateparams--) using the public key that belongs to this
+private key. The supported algorithms and parameters are described there.
+
+**The returned value does not prove that the ciphertext is correct.** A changed ciphertext usually results
+in a different secret and not in an exception. This is always the case for ML-KEM if the length of the
+ciphertext is right. The difference is found out when the key derived from the secret is used for
+authenticated decryption or MAC.
+
+##### *Parameters*
+
+*ciphertext* : `string` - the ciphertext from `Encapsulation`
+*params* : `array` - the [parameters](#parameters)
+
+##### *Throws*
+
+It can throw `PKeyException` with code
+
+- `PKeyException::OPERATION_NOT_SUPPORTED` - the algorithm or the curve does not support decapsulation
+- `PKeyException::PUBLIC_KEY_MISSING` - the private key does not contain the public key that is needed for
+EC
+- `PKeyException::PARAM_NOT_SUPPORTED` - the algorithm does not support the parameter
+- `PKeyException::PARAM_TYPE_INVALID` - the type of the parameter value is invalid
+- `PKeyException::PARAM_VALUE_INVALID` - the `operation` contains a null byte
+- `PKeyException::DECAPSULATE_FAILED` - the parameters or the ciphertext are invalid (e.g. it has a wrong
+length)
+
+##### *Return value*
+
+`string`: The shared secret
+
+##### *Examples*
+
+```php
+$key = \Crypto\PrivateKey::generate('RSA');
+$encapsulation = $key->getPublicKey()->encapsulate();
+
+$secret = $key->decapsulate($encapsulation->ciphertext);
+var_dump($secret === $encapsulation->sharedSecret); // bool(true)
+```
+
 #### `PrivateKey::toPEM($passphrase = null, $options = [])`
 
 _**Description**_: Exports the private key to PEM.
@@ -827,6 +873,84 @@ It can throw `PKeyException` with code
 ```php
 $key = \Crypto\PrivateKey::generate('EC', ['group' => 'P-256']);
 $der = $key->toDER();
+```
+
+#### `PublicKey::encapsulate($params = [])`
+
+_**Description**_: Creates a shared secret and encapsulates it.
+
+The method creates a new random secret and encapsulates it using the public key. The result contains
+the secret and its ciphertext. The ciphertext is sent to the owner of the private key who gets the same
+secret using [`PrivateKey::decapsulate`](#privatekeydecapsulateciphertext-params--). It is supported by
+the following algorithms.
+
+| Algorithm | Operation | OpenSSL |
+|-----------|-----------|---------|
+| `RSA` | `RSASVE` | 3.0 |
+| `X25519`, `X448`, `EC` (`P-256`, `P-384` and `P-521`) | `DHKEM` | 3.2 |
+| `ML-KEM-512`, `ML-KEM-768`, `ML-KEM-1024` | | 3.5 |
+| `X25519MLKEM768`, `X448MLKEM1024`, `SecP256r1MLKEM768`, `SecP384r1MLKEM1024` | | 3.5 |
+
+The `DHKEM` operation is defined in RFC 9180 (HPKE).
+
+**The secret should not be used directly as a key if the algorithm is `RSA`.** It is a random number that
+has the same size as the key so the key should be derived from it using [`KDF`](kdf.md) (e.g. HKDF). It is
+also recommended for other algorithms because it allows binding of the key to the protocol and deriving of
+more keys. The secret does not prove who encapsulated it.
+
+The parameters are
+
+- `operation` - type of the encapsulation (`RSASVE` or `DHKEM`). It is supported only by the algorithms
+that have the operation in the table and it does not have to be set because each of them has just one. The
+default is set by the extension if the used OpenSSL is older than 3.5 and does not have any.
+- `ikme` - input that replaces the random data so the result is always the same. It is not supported
+by RSA and by the algorithms that combine ML-KEM with X25519, X448 or EC. **It is only for tests with fixed
+values and it must never be used for anything else because who knows it can get the secret.**
+
+##### *Parameters*
+
+*params* : `array` - the [parameters](#parameters)
+
+##### *Throws*
+
+It can throw `PKeyException` with code
+
+- `PKeyException::OPERATION_NOT_SUPPORTED` - the algorithm or the curve does not support encapsulation
+- `PKeyException::PARAM_NOT_SUPPORTED` - the algorithm does not support the parameter
+- `PKeyException::PARAM_TYPE_INVALID` - the type of the parameter value is invalid
+- `PKeyException::PARAM_VALUE_INVALID` - the `operation` contains a null byte
+- `PKeyException::ENCAPSULATE_FAILED` - the parameters or the public key are invalid
+
+##### *Return value*
+
+`Encapsulation`: The object with the following properties that are readonly if PHP 8.1 or higher is used
+
+- `ciphertext` : `string` - the encapsulated secret for the owner of the private key
+- `sharedSecret` : `string` - the secret that must not be sent to the other side
+
+The object cannot be serialized.
+
+##### *Examples*
+
+```php
+use Crypto\KDF;
+use Crypto\Param;
+use Crypto\PrivateKey;
+use Crypto\PublicKey;
+
+// the receiver generates the key and publishes its public key
+$key = PrivateKey::generate('RSA', [Param::BITS => 3072]);
+$pem = $key->getPublicKey()->toPEM();
+
+// the sender creates the secret and sends the ciphertext
+$encapsulation = PublicKey::fromString($pem)->encapsulate();
+$ciphertext = $encapsulation->ciphertext;
+
+// both sides derive the same key
+$hkdf = new KDF('HKDF', [Param::DIGEST => 'sha256', Param::INFO => 'my protocol']);
+$sender_key = $hkdf->derive(32, [Param::KEY => $encapsulation->sharedSecret]);
+$receiver_key = $hkdf->derive(32, [Param::KEY => $key->decapsulate($ciphertext)]);
+var_dump($sender_key === $receiver_key); // bool(true)
 ```
 
 #### `PublicKey::toPEM($options = [])`

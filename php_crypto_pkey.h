@@ -45,6 +45,7 @@ PHP_CRYPTO_EXCEPTION_EXPORT(PKey)
 extern PHP_CRYPTO_API zend_class_entry *php_crypto_pkey_ce;
 extern PHP_CRYPTO_API zend_class_entry *php_crypto_private_key_ce;
 extern PHP_CRYPTO_API zend_class_entry *php_crypto_public_key_ce;
+extern PHP_CRYPTO_API zend_class_entry *php_crypto_encapsulation_ce;
 extern PHP_CRYPTO_API zend_class_entry *php_crypto_domain_parameters_ce;
 
 /* USER METHODS */
