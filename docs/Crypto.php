@@ -790,6 +790,386 @@ final class Param {
 }
 
 /**
+ * Base class for keys
+ */
+abstract class PKey {
+    /**
+     * Returns key algorithms
+     * @param bool $aliases
+     * @param string $prefix
+     * @return array
+     */
+    public static function getAlgorithms($aliases = false, $prefix = null) {}
+    
+    /**
+     * Finds out whether algorithm exists
+     * @param string $algorithm
+     * @return bool
+     */
+    public static function hasAlgorithm($algorithm) {}
+    
+    /**
+     * Returns name of the key algorithm
+     * @return string
+     */
+    public function getAlgorithmName() {}
+    
+    /**
+     * Returns name of the OpenSSL provider that holds the key
+     * @return string
+     */
+    public function getProviderName() {}
+    
+    /**
+     * Returns size of the key in bits
+     * @return int
+     */
+    public function getBits() {}
+    
+    /**
+     * Returns security strength of the key in bits
+     * @return int
+     */
+    public function getSecurityBits() {}
+    
+    /**
+     * Returns value of the key parameter or null if the key does not contain it
+     * @param string $name
+     * @return mixed
+     */
+    public function getParam($name) {}
+    
+    /**
+     * Returns all parameters that are necessary for creating of the key
+     * @return array
+     */
+    public function getParams() {}
+    
+    /**
+     * Checks whether the key is valid
+     * @return bool
+     */
+    public function check() {}
+    
+    /**
+     * Checks whether the public parts of the keys are equal
+     * @param PKey $key
+     * @return bool
+     */
+    public function equals($key) {}
+    
+    /**
+     * Returns domain parameters of the key
+     * @return DomainParameters
+     */
+    public function getDomainParameters() {}
+    
+}
+
+/**
+ * Class for private keys
+ */
+final class PrivateKey extends PKey {
+    /**
+     * Loads private key from the file or other location supported by OpenSSL store
+     * @param string $uri
+     * @param mixed $passphrase
+     * @param string $properties
+     * @return PrivateKey
+     */
+    public static function load($uri, $passphrase = null, $properties = null) {}
+    
+    /**
+     * Creates private key from the string in PEM, DER or PKCS#12 format
+     * @param string $data
+     * @param mixed $passphrase
+     * @param string $properties
+     * @return PrivateKey
+     */
+    public static function fromString($data, $passphrase = null, $properties = null) {}
+    
+    /**
+     * Creates private key from the parameters
+     * @param string $algorithm
+     * @param array $params
+     * @param string $properties
+     * @return PrivateKey
+     */
+    public static function fromParams($algorithm, $params, $properties = null) {}
+    
+    /**
+     * Generates private key
+     * @param string $algorithm
+     * @param array $params
+     * @param string $properties
+     * @return PrivateKey
+     */
+    public static function generate($algorithm, $params = [], $properties = null) {}
+    
+    /**
+     * Returns public key
+     * @return PublicKey
+     */
+    public function getPublicKey() {}
+    
+    /**
+     * Returns private key in PEM format
+     * @param string $passphrase
+     * @param array $options
+     * @return string
+     */
+    public function toPEM($passphrase = null, $options = []) {}
+    
+    /**
+     * Returns private key in DER format
+     * @param string $passphrase
+     * @param array $options
+     * @return string
+     */
+    public function toDER($passphrase = null, $options = []) {}
+    
+}
+
+/**
+ * Class for public keys
+ */
+final class PublicKey extends PKey {
+    /**
+     * Loads public key from the file or other location supported by OpenSSL store
+     * @param string $uri
+     * @param string $properties
+     * @return PublicKey
+     */
+    public static function load($uri, $properties = null) {}
+    
+    /**
+     * Creates public key from the string in PEM or DER format
+     * @param string $data
+     * @param string $properties
+     * @return PublicKey
+     */
+    public static function fromString($data, $properties = null) {}
+    
+    /**
+     * Creates public key from the parameters
+     * @param string $algorithm
+     * @param array $params
+     * @param string $properties
+     * @return PublicKey
+     */
+    public static function fromParams($algorithm, $params, $properties = null) {}
+    
+    /**
+     * Returns public key in PEM format
+     * @param array $options
+     * @return string
+     */
+    public function toPEM($options = []) {}
+    
+    /**
+     * Returns public key in DER format
+     * @param array $options
+     * @return string
+     */
+    public function toDER($options = []) {}
+    
+}
+
+/**
+ * Class for domain parameters of the keys
+ */
+final class DomainParameters {
+    /**
+     * Loads domain parameters from the file or other location supported by OpenSSL
+     * store
+     * @param string $uri
+     * @param string $properties
+     * @return DomainParameters
+     */
+    public static function load($uri, $properties = null) {}
+    
+    /**
+     * Creates domain parameters from the string in PEM or DER format
+     * @param string $data
+     * @param string $properties
+     * @return DomainParameters
+     */
+    public static function fromString($data, $properties = null) {}
+    
+    /**
+     * Creates domain parameters from the parameters
+     * @param string $algorithm
+     * @param array $params
+     * @param string $properties
+     * @return DomainParameters
+     */
+    public static function fromParams($algorithm, $params, $properties = null) {}
+    
+    /**
+     * Generates domain parameters
+     * @param string $algorithm
+     * @param array $params
+     * @param string $properties
+     * @return DomainParameters
+     */
+    public static function generate($algorithm, $params = [], $properties = null) {}
+    
+    /**
+     * Returns name of the key algorithm
+     * @return string
+     */
+    public function getAlgorithmName() {}
+    
+    /**
+     * Returns value of the parameter or null if it is not set
+     * @param string $name
+     * @return mixed
+     */
+    public function getParam($name) {}
+    
+    /**
+     * Returns all parameters
+     * @return array
+     */
+    public function getParams() {}
+    
+    /**
+     * Checks whether the parameters are valid
+     * @return bool
+     */
+    public function check() {}
+    
+    /**
+     * Checks whether the parameters are equal
+     * @param DomainParameters $parameters
+     * @return bool
+     */
+    public function equals($parameters) {}
+    
+    /**
+     * Generates private key using the parameters
+     * @return PrivateKey
+     */
+    public function generateKey() {}
+    
+    /**
+     * Returns domain parameters in PEM format
+     * @return string
+     */
+    public function toPEM() {}
+    
+    /**
+     * Returns domain parameters in DER format
+     * @return string
+     */
+    public function toDER() {}
+    
+}
+
+/**
+ * Exception class for key errors
+ */
+class PKeyException extends CryptoException {
+    
+    /**
+     * Key algorithm '%s' not found
+     */
+    const PKEY_ALGORITHM_NOT_FOUND = 1;
+    
+    /**
+     * The operation is not supported by the key algorithm '%s'
+     */
+    const OPERATION_NOT_SUPPORTED = 2;
+    
+    /**
+     * Parameter '%s' is not supported (supported parameters: %s)
+     */
+    const PARAM_NOT_SUPPORTED = 3;
+    
+    /**
+     * Parameter '%s' has an invalid type
+     */
+    const PARAM_TYPE_INVALID = 4;
+    
+    /**
+     * Parameter '%s' must not contain null bytes
+     */
+    const PARAM_VALUE_INVALID = 5;
+    
+    /**
+     * Getting of the parameter '%s' failed
+     */
+    const PARAM_GET_FAILED = 6;
+    
+    /**
+     * The file is not within the paths allowed by open_basedir
+     */
+    const FILE_NOT_ALLOWED = 7;
+    
+    /**
+     * The %s cannot be loaded
+     */
+    const LOAD_FAILED = 8;
+    
+    /**
+     * No %s found in the supplied data
+     */
+    const KEY_NOT_FOUND = 9;
+    
+    /**
+     * The data length is too high
+     */
+    const DATA_LENGTH_HIGH = 10;
+    
+    /**
+     * The passphrase is required
+     */
+    const PASSPHRASE_REQUIRED = 11;
+    
+    /**
+     * The passphrase has to be a string or a callback returning a string that is not
+     * longer than %d
+     */
+    const PASSPHRASE_INVALID = 12;
+    
+    /**
+     * The key decryption failed (wrong passphrase or invalid data)
+     */
+    const KEY_DECRYPTION_FAILED = 13;
+    
+    /**
+     * Generating failed for the key algorithm '%s' (missing or invalid parameters)
+     */
+    const GENERATE_FAILED = 14;
+    
+    /**
+     * The %s cannot be created from the supplied parameters
+     */
+    const IMPORT_FAILED = 15;
+    
+    /**
+     * The private key is missing
+     */
+    const PRIVATE_KEY_MISSING = 16;
+    
+    /**
+     * The public key is missing
+     */
+    const PUBLIC_KEY_MISSING = 17;
+    
+    /**
+     * The %s cannot be exported
+     */
+    const EXPORT_FAILED = 18;
+    
+    /**
+     * The encryption is not supported for the structure '%s'
+     */
+    const ENCRYPTION_NOT_SUPPORTED = 19;
+    
+}
+
+/**
  * Class for base64 encoding and docoding
  */
 final class Base64 {

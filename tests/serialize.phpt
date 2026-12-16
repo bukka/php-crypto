@@ -2,6 +2,7 @@
 Serialization is not allowed
 --FILE--
 <?php
+$key = Crypto\PrivateKey::generate('EC', array('group' => 'P-256'));
 $objects = array(
 	new Crypto\Cipher('aes-128-cbc'),
 	new Crypto\Hash('sha256'),
@@ -9,6 +10,9 @@ $objects = array(
 	new Crypto\KDF('PBKDF2', array('digest' => 'sha256')),
 	new Crypto\Base64(),
 	new Crypto\Rand(),
+	$key,
+	$key->getPublicKey(),
+	$key->getDomainParameters(),
 );
 foreach ($objects as $object) {
 	$class = get_class($object);
@@ -42,5 +46,11 @@ bool(false)
 Serialization of 'Crypto\Base64' is not allowed
 bool(false)
 Serialization of 'Crypto\Rand' is not allowed
+bool(false)
+Serialization of 'Crypto\PrivateKey' is not allowed
+bool(false)
+Serialization of 'Crypto\PublicKey' is not allowed
+bool(false)
+Serialization of 'Crypto\DomainParameters' is not allowed
 bool(false)
 Crypto\CipherException: message

@@ -144,6 +144,33 @@ class Apidoc {
 				),
 			),
 			array(
+				'name' => 'Crypto\PKey',
+				'prefix' => 'abstract',
+				'description' => 'Base class for keys',
+			),
+			array(
+				'name' => 'Crypto\PrivateKey',
+				'prefix' => 'final',
+				'parent' => 'Crypto\PKey',
+				'description' => 'Class for private keys',
+			),
+			array(
+				'name' => 'Crypto\PublicKey',
+				'prefix' => 'final',
+				'parent' => 'Crypto\PKey',
+				'description' => 'Class for public keys',
+			),
+			array(
+				'name' => 'Crypto\DomainParameters',
+				'prefix' => 'final',
+				'description' => 'Class for domain parameters of the keys',
+			),
+			array(
+				'name' => 'Crypto\PKeyException',
+				'parent' => 'Crypto\CryptoException',
+				'description' => 'Exception class for key errors',
+			),
+			array(
 				'name' => 'Crypto\Base64',
 				'prefix' => 'final',
 				'description' => 'Class for base64 encoding and docoding',
@@ -172,6 +199,7 @@ class Apidoc {
 				'/crypto_mac.c',
 				'/crypto_kdf.c',
 				'/crypto_params.c',
+				'/crypto_pkey.c',
 				'/crypto_base64.c',
 				'/crypto_rand.c'
 			),
@@ -194,6 +222,10 @@ class Apidoc {
 				'Crypto\KDFException' => array(
 					'name' => 'KDF',
 					'file' => '/crypto_kdf.c',
+				),
+				'Crypto\PKeyException' => array(
+					'name' => 'PKey',
+					'file' => '/crypto_pkey.c',
 				),
 				'Crypto\Base64Exception' => array(
 					'name' => 'Base64',

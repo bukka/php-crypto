@@ -31,6 +31,7 @@
 #include "php_crypto_rand.h"
 #include "php_crypto_kdf.h"
 #include "php_crypto_params.h"
+#include "php_crypto_pkey.h"
 
 #include <openssl/crypto.h>
 #include <openssl/err.h>
@@ -99,7 +100,7 @@ PHP_MINIT_FUNCTION(crypto)
 	PHP_MINIT(crypto_rand)(INIT_FUNC_ARGS_PASSTHRU);
 	PHP_MINIT(crypto_kdf)(INIT_FUNC_ARGS_PASSTHRU);
 
-	return SUCCESS;
+	return PHP_MINIT(crypto_pkey)(INIT_FUNC_ARGS_PASSTHRU);
 }
 /* }}} */
 
@@ -134,6 +135,7 @@ PHP_RINIT_FUNCTION(crypto)
  */
 PHP_MSHUTDOWN_FUNCTION(crypto)
 {
+	PHP_MSHUTDOWN(crypto_pkey)(SHUTDOWN_FUNC_ARGS_PASSTHRU);
 	PHP_MSHUTDOWN(crypto_stream)(SHUTDOWN_FUNC_ARGS_PASSTHRU);
 
 	return SUCCESS;

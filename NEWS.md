@@ -17,7 +17,13 @@ List of all features for the release
 - Changed KDF class to be a wrapper of the OpenSSL EVP_KDF API supporting all KDF
   algorithms (e.g. HKDF, scrypt, Argon2)
   - Removed PBKDF2 and PBKDF2Exception classes (see docs/kdf.md for migration)
-- Added Param class with constants for names of the KDF and MAC parameters
+- Added Param class with constants for names of the KDF, MAC and key parameters
+- Added PrivateKey, PublicKey and DomainParameters classes for loading, generating and
+  exporting of keys (see docs/pkey.md)
+  - Keys can be loaded from a file or string in PEM, DER and PKCS#12 format or from
+    any location supported by OpenSSL store (e.g. PKCS#11 URI if there is a provider)
+  - All key algorithms available in OpenSSL providers are supported (e.g. RSA, DH, DSA,
+    EC, X25519, Ed25519, ML-KEM, ML-DSA)
 - Added support for ChaCha20, ChaCha20-Poly1305 and OCB mode (Cipher::MODE_OCB) in Cipher
   and crypto.file stream
 - Added support for GCM-SIV mode (Cipher::MODE_GCM_SIV) in Cipher if OpenSSL 3.2+ is used

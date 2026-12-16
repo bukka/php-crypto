@@ -80,7 +80,8 @@ The extension is still in development so the API is not stabilized yet.
 All classes are defined in namespace `Crypto`.
 
 Each base class has an exception class that has the same name and
-`Exception` suffix (e.g. `Hash` class has `HashException`). The exception
+`Exception` suffix (e.g. `Hash` class has `HashException`). The classes for keys
+(`PrivateKey`, `PublicKey` and `DomainParameters`) share `PKeyException`. The exception
 classes are subclasses of the `CryptoException` class. They define
 exception code as class constants. Each code also has a different message.
 The errors emitted by OpenSSL are available in the exception as well.
@@ -92,6 +93,7 @@ of all class methods, constants and other related details:
 - **[Cipher](docs/cipher.md)**
 - **[Exceptions](docs/exceptions.md)**
 - **[Hash](docs/hash.md)**
+- **[Keys](docs/pkey.md)**
 - **[MAC](docs/mac.md)**
 - **[KDF](docs/kdf.md)**
 - **[Param](docs/param.md)**

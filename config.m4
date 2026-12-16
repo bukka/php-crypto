@@ -22,6 +22,7 @@ if test "$PHP_CRYPTO" != "no"; then
       crypto_mac.c
       crypto_kdf.c
       crypto_params.c
+      crypto_pkey.c
       crypto_base64.c
       crypto_stream.c
       crypto_rand.c

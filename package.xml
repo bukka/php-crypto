@@ -47,6 +47,7 @@
    <file role="src" name="php_crypto_mac.h"/>
    <file role="src" name="php_crypto_object.h"/>
    <file role="src" name="php_crypto_params.h"/>
+   <file role="src" name="php_crypto_pkey.h"/>
    <file role="src" name="php_crypto_rand.h"/>
    <file role="src" name="php_crypto_stream.h"/>
    <file role="src" name="crypto.c"/>
@@ -57,6 +58,7 @@
    <file role="src" name="crypto_mac.c"/>
    <file role="src" name="crypto_object.c"/>
    <file role="src" name="crypto_params.c"/>
+   <file role="src" name="crypto_pkey.c"/>
    <file role="src" name="crypto_rand.c"/>
    <file role="src" name="crypto_stream.c"/>
    <file role="src" name="crypto.stub.php"/>
@@ -66,6 +68,7 @@
    <file role="src" name="crypto_kdf.stub.php"/>
    <file role="src" name="crypto_mac.stub.php"/>
    <file role="src" name="crypto_params.stub.php"/>
+   <file role="src" name="crypto_pkey.stub.php"/>
    <file role="src" name="crypto_rand.stub.php"/>
    <file role="src" name="crypto_arginfo.h"/>
    <file role="src" name="crypto_base64_arginfo.h"/>
@@ -81,6 +84,8 @@
    <file role="src" name="crypto_mac_legacy_arginfo.h"/>
    <file role="src" name="crypto_params_arginfo.h"/>
    <file role="src" name="crypto_params_legacy_arginfo.h"/>
+   <file role="src" name="crypto_pkey_arginfo.h"/>
+   <file role="src" name="crypto_pkey_legacy_arginfo.h"/>
    <file role="src" name="crypto_rand_arginfo.h"/>
    <file role="src" name="crypto_rand_legacy_arginfo.h"/>
    <dir name="docs">
@@ -92,6 +97,7 @@
     <file role="doc" name="kdf.md"/>
     <file role="doc" name="mac.md"/>
     <file role="doc" name="param.md"/>
+    <file role="doc" name="pkey.md"/>
     <file role="doc" name="rand.md"/>
     <file role="doc" name="streams.md"/>
    </dir>
@@ -101,11 +107,13 @@
     <file role="doc" name="hash.php"/>
     <file role="doc" name="kdf.php"/>
     <file role="doc" name="mac.php"/>
+    <file role="doc" name="pkey.php"/>
     <file role="doc" name="rand.php"/>
     <file role="doc" name="stream_cipher_cbc.php"/>
     <file role="doc" name="stream_cipher_gcm.php"/>
    </dir>
    <dir name="tests">
+    <file role="test" name="pkey_data.inc"/>
     <file role="test" name="001.phpt"/>
     <file role="test" name="Base64___clone_basic.phpt"/>
     <file role="test" name="Base64___construct_basic.phpt"/>
@@ -155,6 +163,7 @@
     <file role="test" name="Cipher_stream_ciphers.phpt"/>
     <file role="test" name="CryptoException_getOpenSSLErrors_basic.phpt"/>
     <file role="test" name="CryptoException_getOpenSSLErrors_cipher.phpt"/>
+    <file role="test" name="DomainParameters_basic.phpt"/>
     <file role="test" name="Hash___callStatic_basic.phpt"/>
     <file role="test" name="Hash___clone_basic.phpt"/>
     <file role="test" name="Hash___clone_early.phpt"/>
@@ -196,7 +205,23 @@
     <file role="test" name="MAC_hexdigest_basic.phpt"/>
     <file role="test" name="MAC_update_basic.phpt"/>
     <file role="test" name="OpenSSLError_readonly.phpt"/>
+    <file role="test" name="PKey_basic.phpt"/>
+    <file role="test" name="PKey_check_invalid.phpt"/>
+    <file role="test" name="PKey_getAlgorithms_basic.phpt"/>
+    <file role="test" name="PKey_getParam_basic.phpt"/>
+    <file role="test" name="PKey_getParams_basic.phpt"/>
+    <file role="test" name="PKey_hasAlgorithm_basic.phpt"/>
+    <file role="test" name="PKey_load_open_basedir.phpt"/>
+    <file role="test" name="PKey_post_quantum.phpt"/>
     <file role="test" name="Param_constants.phpt"/>
+    <file role="test" name="PrivateKey_fromParams_basic.phpt"/>
+    <file role="test" name="PrivateKey_fromString_basic.phpt"/>
+    <file role="test" name="PrivateKey_fromString_passphrase.phpt"/>
+    <file role="test" name="PrivateKey_generate_basic.phpt"/>
+    <file role="test" name="PrivateKey_getPublicKey_basic.phpt"/>
+    <file role="test" name="PrivateKey_load_basic.phpt"/>
+    <file role="test" name="PrivateKey_toPEM_basic.phpt"/>
+    <file role="test" name="PublicKey_basic.phpt"/>
     <file role="test" name="Rand_cleanup_basic.phpt"/>
     <file role="test" name="Rand_file_errors.phpt"/>
     <file role="test" name="Rand_generate_basic.phpt"/>
