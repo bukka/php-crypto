@@ -51,11 +51,6 @@
 ## MAC
 - Add verification function for MAC
 
-## Rand
-- Add open_basedir check
-  - `Rand::loadFile`
-  - `Rand::writeFile`
-
 ## Build
 - Remove build dependency on openssl ext
 
@@ -69,6 +64,21 @@
 - Add tests for algorithm name arg variable chenging
   - it used to uppercase a string in passed variable
   - it's been fixed but there are no test for that
+
+# OpenSSL
+
+Changes that should be done in OpenSSL and not in this extension.
+
+- Add missing DSA and DH parameters to the list of importable parameters
+  - `validate-pq`, `validate-g` and `validate-legacy`
+  - they are exported and the import uses them but they are not returned by `EVP_PKEY_fromdata_settable`
+  - `DSA_IMEXPORTABLE_PARAMETERS` in `dsa_kmgmt.c` and `DH_IMEXPORTABLE_PARAMETERS` in `dh_kmgmt.c`
+  - without `validate-legacy`, `DomainParameters::check` returns `false` for DSA parameters generated
+    according to FIPS 186-2 (default for `pbits` lower than 2048) if they are copied using `getParams`
+    and `fromParams`
+  - update `docs/pkey.md` once it is changed
+- Fix reading past the end of the offset table in AES-NI OCB (`aesni-x86_64.pl`)
+  - it happens only if data are split to more updates and it has no impact on the result
 
 # Plan for upcoming releases
 
