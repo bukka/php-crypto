@@ -658,20 +658,48 @@ static void php_crypto_pkey_fn_load(
 
 /* PARAMETERS */
 
+/* {{{ php_crypto_pkey_todata
+	Exports the selected part of the key. The return value is true if it is exported. */
+static bool php_crypto_pkey_todata(EVP_PKEY *pkey, int selection, OSSL_PARAM **params)
+{
+	*params = NULL;
+	if (EVP_PKEY_todata(pkey, selection, params) > 0) {
+		return true;
+	}
+
+	/* OpenSSL 3.0.2 and older cannot export the other parameters of EC without the key so
+	 * just the domain parameters are exported */
+	*params = NULL;
+	return selection == EVP_PKEY_KEY_PARAMETERS
+			&& EVP_PKEY_todata(pkey, OSSL_KEYMGMT_SELECT_DOMAIN_PARAMETERS, params) > 0;
+}
+/* }}} */
+
+/* {{{ php_crypto_pkey_settable
+	Returns the list of the parameters that can be imported for the selection. */
+static const OSSL_PARAM *php_crypto_pkey_settable(EVP_PKEY *pkey, int selection)
+{
+	EVP_PKEY_CTX *ctx = EVP_PKEY_CTX_new_from_pkey(NULL, pkey, NULL);
+	/* the list is static so it can be used after freeing of the context */
+	const OSSL_PARAM *settable = ctx ? EVP_PKEY_fromdata_settable(ctx, selection) : NULL;
+
+	EVP_PKEY_CTX_free(ctx);
+
+	return settable;
+}
+/* }}} */
+
 /* {{{ php_crypto_pkey_export_params
 	Returns exported parameters and sets settable to the list of those that can be imported. */
 static OSSL_PARAM *php_crypto_pkey_export_params(
 		EVP_PKEY *pkey, int selection, const OSSL_PARAM **settable)
 {
-	EVP_PKEY_CTX *ctx = EVP_PKEY_CTX_new_from_pkey(NULL, pkey, NULL);
 	OSSL_PARAM *params = NULL;
 
-	/* the list is static so it can be used after freeing of the context */
-	*settable = ctx ? EVP_PKEY_fromdata_settable(ctx, selection) : NULL;
-	if (*settable && EVP_PKEY_todata(pkey, selection, &params) <= 0) {
-		params = NULL;
+	*settable = php_crypto_pkey_settable(pkey, selection);
+	if (*settable) {
+		php_crypto_pkey_todata(pkey, selection, &params);
 	}
-	EVP_PKEY_CTX_free(ctx);
 
 	return params;
 }
@@ -682,7 +710,7 @@ static OSSL_PARAM *php_crypto_pkey_export_params(
 	part for key pair) because OpenSSL does not report if they are missing. */
 static bool php_crypto_pkey_has_selection(EVP_PKEY *pkey, int selection)
 {
-	const OSSL_PARAM *settable, *param;
+	const OSSL_PARAM *settable, *base_settable = NULL, *param;
 	OSSL_PARAM *params, *base_params = NULL;
 	bool found = false;
 
@@ -691,11 +719,21 @@ static bool php_crypto_pkey_has_selection(EVP_PKEY *pkey, int selection)
 	if (selection == EVP_PKEY_KEY_PARAMETERS) {
 		/* nothing is settable if the parameters cannot be used without the key (RSA-PSS) */
 		found = params && params->key != NULL;
-	} else {
-		EVP_PKEY_todata(pkey, selection == EVP_PKEY_KEYPAIR ?
-				EVP_PKEY_PUBLIC_KEY : EVP_PKEY_KEY_PARAMETERS, &base_params);
+	} else if (selection == EVP_PKEY_KEYPAIR) {
+		EVP_PKEY_todata(pkey, EVP_PKEY_PUBLIC_KEY, &base_params);
+	} else if (EVP_PKEY_todata(pkey, EVP_PKEY_KEY_PARAMETERS, &base_params) <= 0
+			&& php_crypto_pkey_todata(pkey, EVP_PKEY_KEY_PARAMETERS, &base_params)) {
+		/* only the domain parameters are exported (see php_crypto_pkey_todata) so the lists
+		 * of the parameters that can be imported are used to skip the other parameters */
+		base_settable = php_crypto_pkey_settable(pkey, EVP_PKEY_KEY_PARAMETERS);
+	}
+	if (selection != EVP_PKEY_KEY_PARAMETERS) {
 		for (param = params; !found && param != NULL && param->key != NULL; param++) {
 			found = !base_params || !OSSL_PARAM_locate_const(base_params, param->key);
+			if (found && base_settable) {
+				found = OSSL_PARAM_locate_const(settable, param->key)
+						&& !OSSL_PARAM_locate_const(base_settable, param->key);
+			}
 		}
 		if (!params && !base_params && selection == EVP_PKEY_KEYPAIR) {
 			/* the provider does not have to allow export so it cannot be found out */
@@ -806,7 +844,7 @@ static void php_crypto_pkey_extract(
 	}
 
 	ctx = EVP_PKEY_CTX_new_from_name(NULL, EVP_PKEY_get0_type_name(pkey), NULL);
-	if (ctx && EVP_PKEY_todata(pkey, kind->selection, &params) > 0
+	if (ctx && php_crypto_pkey_todata(pkey, kind->selection, &params)
 			&& EVP_PKEY_fromdata_init(ctx) > 0
 			&& EVP_PKEY_fromdata(ctx, &new_pkey, kind->selection, params) > 0) {
 		php_crypto_pkey_object_init(return_value, kind, new_pkey);
