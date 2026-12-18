@@ -15,7 +15,7 @@ function test($algorithm, $params = array()) {
 }
 
 test('RSA');
-test('RSA', array('bits' => 3072, 'e' => 3));
+test('RSA', array('bits' => 3072, 'e' => 17));
 test('EC', array('group' => 'P-521'));
 test('DH', array('group' => 'ffdhe2048'));
 test('X25519');

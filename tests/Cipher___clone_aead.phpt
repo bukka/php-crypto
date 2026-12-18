@@ -3,9 +3,12 @@ Crypto\Cipher::__clone with AAD, tag and tag length set.
 --SKIPIF--
 <?php
 // copying of AEAD cipher context is supported since OpenSSL 3.0.13, 3.1.5 and 3.2.0
-ob_start(function ($output) {
-	return strpos($output, 'Cloning of Cipher object failed') === false ?
-		$output : 'Skip: GCM context copying is not supported (update OpenSSL version)';
+ini_set('display_errors', '0');
+register_shutdown_function(function () {
+	$error = error_get_last();
+	if ($error && strpos($error['message'], 'Cloning of Cipher object failed') !== false) {
+		echo 'skip GCM context copying is not supported (update OpenSSL version)';
+	}
 });
 $cipher = new Crypto\Cipher('aes-128-gcm');
 $cipher->encryptInit(str_repeat('k', 16), str_repeat('i', 12));

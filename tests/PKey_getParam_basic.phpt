@@ -8,10 +8,15 @@ $private = Crypto\PrivateKey::fromString(PKEY_EC_PRIVATE);
 $public = $private->getPublicKey();
 
 var_dump($private->getParam('group'), $private->getParam('bits'));
-var_dump(strlen($private->getParam('priv')), strlen($private->getParam('pub')), strlen($public->getParam('pub')));
-var_dump($private->getParam('pub') === "\x04" . $private->getParam('qx') . $private->getParam('qy'));
-var_dump($public->getParam('encoded-pub-key') === $private->getParam('pub'));
-var_dump($public->getParam(Crypto\Param::EC_PUB_X) === $private->getParam('qx'));
+var_dump(strlen($private->getParam('priv')));
+// the public key is always compressed before OpenSSL 3.0.8
+$x = $private->getParam('qx');
+$y = $private->getParam('qy');
+$pub = $private->getParam('pub');
+var_dump($pub === "\x04$x$y" || $pub === chr(2 + (ord($y[31]) & 1)) . $x);
+var_dump($public->getParam('pub') === $pub);
+var_dump($public->getParam('encoded-pub-key') === "\x04$x$y");
+var_dump($public->getParam(Crypto\Param::EC_PUB_X) === $x);
 
 echo "# not available\n";
 var_dump($public->getParam('priv'));
@@ -40,8 +45,7 @@ foreach (array('nnn', "bits\0", '') as $name) {
 string(10) "prime256v1"
 int(256)
 int(32)
-int(65)
-int(65)
+bool(true)
 bool(true)
 bool(true)
 bool(true)

@@ -95,6 +95,9 @@ and `MODE_EXPAND_ONLY`.
 | `EC_ENCODING` | `encoding` | encoding of the curve (`named_curve` or `explicit`) |
 | `EC_POINT_FORMAT` | `point-format` | format of the public key (`uncompressed`, `compressed` or `hybrid`) |
 
+The public key (`pub`) is returned in the format that is set by `point-format`. OpenSSL before 3.0.8
+always returns it compressed. All formats are accepted when the key is created.
+
 ### DH and DSA keys
 
 | Constant | Parameter | Description |
