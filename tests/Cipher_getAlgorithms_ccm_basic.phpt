@@ -1,23 +1,14 @@
 --TEST--
 Crypto\Cipher::getAlgorithms in CCM mode basic usage.
---SKIPIF--
-<?php
-if (!Crypto\Cipher::hasMode(Crypto\Cipher::MODE_CCM))
-	die("Skip: CCM mode not defined (update OpenSSL version)");
-?>
 --FILE--
 <?php
-$algos = Crypto\cipher::getAlgorithms();
-$count = 0;
-foreach ($algos as $algo) {
-	if (substr($algo, -3) == 'ccm') {
-		$count++;
-	}
-}
-if($count === 0){
-	echo "ERROR: no algorithms found\n";
+$algorithms = array_map('strtolower', Crypto\Cipher::getAlgorithms());
+foreach ([128, 192, 256] as $key_size) {
+	$algorithm = "aes-$key_size-ccm";
+	echo $algorithm . ': ' . (in_array($algorithm, $algorithms, true) ? 'found' : 'missing') . "\n";
 }
 ?>
-Done
 --EXPECT--
-Done
+aes-128-ccm: found
+aes-192-ccm: found
+aes-256-ccm: found
