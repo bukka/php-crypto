@@ -89,7 +89,6 @@
    <file role="src" name="crypto_rand_arginfo.h"/>
    <file role="src" name="crypto_rand_legacy_arginfo.h"/>
    <dir name="docs">
-    <file role="doc" name="Crypto.php"/>
     <file role="doc" name="base64.md"/>
     <file role="doc" name="cipher.md"/>
     <file role="doc" name="exceptions.md"/>

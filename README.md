@@ -101,14 +101,6 @@ of all class methods, constants and other related details:
 - **[Streams](docs/streams.md)**
 
 
-### PHP definition for the classes
-
-The PHP based DocBlock documenation for all classes is
-generated from the extension code. It can be found in
-[docs/Crypto.php](docs/Crypto.php). It can be also
-used for an IDE autocomplete.
-
-
 ### Stub files
 
 The classes are defined in the `*.stub.php` files. The `*_arginfo.h` files are
@@ -118,6 +110,7 @@ the latest PHP version with the tokenizer extension enabled.
 ```
 php build/gen_stub.php crypto_cipher.stub.php
 ```
+The stub files can be also used for an IDE autocomplete.
 
 
 ### Coding style
