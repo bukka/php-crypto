@@ -25,7 +25,7 @@
   <release>devel</release>
   <api>devel</api>
  </stability>
- <license uri="http://www.php.net/license">PHP 3.01</license>
+ <license uri="https://www.php.net/license/">BSD-3-Clause</license>
  <notes><![CDATA[
  * Fixed compatibility with PHP 8
  ]]></notes>

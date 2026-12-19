@@ -145,3 +145,9 @@ There is lots of features on the [TODO list](TODO.md).
 ## History
 
 The release history can be found [HISTORY.md](HISTORY.md).
+
+
+## License
+
+The extension is licensed under the Modified BSD License (BSD-3-Clause) which is
+the license of PHP. See the [LICENSE](LICENSE) file.

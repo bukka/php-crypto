@@ -6,6 +6,7 @@ List of all features for the release
 - Set minimal OpenSSL version to 3.0
 - Set minimal PHP version to 7.4
 - Removed phpc dependency
+- Changed license to the Modified BSD License (BSD-3-Clause) that is used by PHP
 - Added support for PHP 8.6
 - Added stub files for generating of arginfo and class registration
 - Changed MAC class to be a wrapper of the OpenSSL EVP_MAC API supporting all MAC
