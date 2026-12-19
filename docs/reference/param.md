@@ -1,12 +1,12 @@
-## Param
+# Param
 
-The `Param` class contains constants with names of the OpenSSL parameters. They can be used as keys of
-the parameter arrays in [`KDF`](kdf.md), [`MAC`](mac.md) and [keys](pkey.md). It has no methods and it
-cannot be instantiated.
+The `Param` class contains constants with names of the OpenSSL parameters. They can be used as keys
+of the parameter arrays in [`KDF`](kdf.md), [`MAC`](mac.md) and [keys](../guide/keys.md). It has no
+methods and it cannot be instantiated.
 
-The constants are only strings so the name can be also used directly. It is necessary for
-the parameters that are specific for some provider or algorithm and have no constant. The extension
-does not have a list of allowed parameters. It always depends on the used OpenSSL version and algorithm.
+The constants are only strings so the name can be also used directly. It is necessary for the
+parameters that are specific for some provider or algorithm and have no constant. The extension does
+not have a list of allowed parameters. It always depends on the used OpenSSL version and algorithm.
 
 ```php
 use Crypto\KDF;
@@ -17,7 +17,7 @@ $kdf = new KDF('HKDF', [Param::DIGEST => 'sha256', Param::MODE => Param::MODE_EX
 $kdf = new KDF('HKDF', ['digest' => 'sha256', 'mode' => 'EXPAND_ONLY']);
 ```
 
-### Common
+## Common
 
 | Constant | Parameter | Description |
 |----------|-----------|-------------|
@@ -27,7 +27,7 @@ $kdf = new KDF('HKDF', ['digest' => 'sha256', 'mode' => 'EXPAND_ONLY']);
 | `SIZE` | `size` | size of the MAC in bytes |
 | `SEED` | `seed` | seed (e.g. for generating of the ML-KEM key) |
 
-### KDF
+## KDF
 
 | Constant | Parameter | Description |
 |----------|-----------|-------------|
@@ -51,7 +51,7 @@ $kdf = new KDF('HKDF', ['digest' => 'sha256', 'mode' => 'EXPAND_ONLY']);
 The values of `MODE` for HKDF are `MODE_EXTRACT_AND_EXPAND`, `MODE_EXTRACT_ONLY`
 and `MODE_EXPAND_ONLY`.
 
-### MAC
+## MAC
 
 | Constant | Parameter | Description |
 |----------|-----------|-------------|
@@ -59,7 +59,7 @@ and `MODE_EXPAND_ONLY`.
 | `CUSTOM` | `custom` | customization string |
 | `XOF` | `xof` | whether to use the extendable output function |
 
-### Keys
+## Keys
 
 | Constant | Parameter | Description |
 |----------|-----------|-------------|
@@ -70,7 +70,7 @@ and `MODE_EXPAND_ONLY`.
 | `GROUP` | `group` | name of the group or curve |
 | `DHKEM_IKM` | `dhkem-ikm` | input keying material for deterministic generating of the key (OpenSSL 3.2+) |
 
-### RSA keys
+## RSA keys
 
 | Constant | Parameter | Description |
 |----------|-----------|-------------|
@@ -86,7 +86,7 @@ and `MODE_EXPAND_ONLY`.
 | `MGF1_DIGEST` | `mgf1-digest` | MGF1 hash algorithm |
 | `SALTLEN` | `saltlen` | minimal length of the PSS salt |
 
-### EC keys
+## EC keys
 
 | Constant | Parameter | Description |
 |----------|-----------|-------------|
@@ -98,7 +98,7 @@ and `MODE_EXPAND_ONLY`.
 The public key (`pub`) is returned in the format that is set by `point-format`. OpenSSL before 3.0.8
 always returns it compressed. All formats are accepted when the key is created.
 
-### DH and DSA keys
+## DH and DSA keys
 
 | Constant | Parameter | Description |
 |----------|-----------|-------------|
@@ -111,7 +111,7 @@ always returns it compressed. All formats are accepted when the key is created.
 | `DH_GENERATOR` | `safeprime-generator` | DH generator (e.g. 2) |
 | `DH_PRIV_LEN` | `priv_len` | length of the DH private key in bits |
 
-### Deriving of the shared secret
+## Deriving of the shared secret
 
 | Constant | Parameter | Description |
 |----------|-----------|-------------|
@@ -127,17 +127,17 @@ always returns it compressed. All formats are accepted when the key is created.
 The values of `KDF_TYPE` are `KDF_TYPE_X963` (`X963KDF`) for EC and `KDF_TYPE_X942` (`X942KDF-ASN1`)
 for DH.
 
-### Encapsulation of the shared secret
+## Encapsulation of the shared secret
 
 | Constant | Parameter | Description |
 |----------|-----------|-------------|
 | `KEM_OPERATION` | `operation` | type of the encapsulation (the values are `KEM_OPERATION_*`) |
 | `KEM_IKME` | `ikme` | input for generating of the ephemeral key. It is only for tests with fixed values. |
 
-The values of `KEM_OPERATION` are `KEM_OPERATION_RSASVE` (`RSASVE`) for RSA and `KEM_OPERATION_DHKEM`
-(`DHKEM`) for EC, X25519 and X448. They are also the defaults.
+The values of `KEM_OPERATION` are `KEM_OPERATION_RSASVE` (`RSASVE`) for RSA and
+`KEM_OPERATION_DHKEM` (`DHKEM`) for EC, X25519 and X448. They are also the defaults.
 
-### Signatures
+## Signatures
 
 | Constant | Parameter | Description |
 |----------|-----------|-------------|
@@ -152,18 +152,18 @@ The values of `KEM_OPERATION` are `KEM_OPERATION_RSASVE` (`RSASVE`) for RSA and 
 | `MU` | `mu` | whether the ML-DSA data are the external mu value |
 | `TEST_ENTROPY` | `test-entropy` | input that replaces the random data. It is only for tests with fixed values. |
 
-The salt length (`SALTLEN`) and MGF1 hash algorithm (`MGF1_DIGEST`) for the PSS padding are the same as
-for generating of the RSA-PSS key but the salt length has to be `string`.
+The salt length (`SALTLEN`) and MGF1 hash algorithm (`MGF1_DIGEST`) for the PSS padding are the same
+as for generating of the RSA-PSS key but the salt length has to be `string`.
 
 The values are
 
 - `PAD_MODE` - `PAD_MODE_PKCS1` (`pkcs1`) and `PAD_MODE_PSS` (`pss`)
 - `SALTLEN` - `SALTLEN_DIGEST` (`digest`), `SALTLEN_MAX` (`max`), `SALTLEN_AUTO` (`auto`) and
-`SALTLEN_AUTO_DIGEST_MAX` (`auto-digestmax`) which is available since OpenSSL 3.1
-- `EDDSA_INSTANCE` - `EDDSA_INSTANCE_ED25519CTX` (`Ed25519ctx`), `EDDSA_INSTANCE_ED25519PH` (`Ed25519ph`) and
-`EDDSA_INSTANCE_ED448PH` (`Ed448ph`)
+  `SALTLEN_AUTO_DIGEST_MAX` (`auto-digestmax`) which is available since OpenSSL 3.1
+- `EDDSA_INSTANCE` - `EDDSA_INSTANCE_ED25519CTX` (`Ed25519ctx`), `EDDSA_INSTANCE_ED25519PH`
+  (`Ed25519ph`) and `EDDSA_INSTANCE_ED448PH` (`Ed448ph`)
 
-### Encryption
+## Encryption
 
 | Constant | Parameter | Description |
 |----------|-----------|-------------|
@@ -171,5 +171,5 @@ The values are
 | `OAEP_DIGEST_PROPS` | `digest-props` | property query for fetching of the OAEP hash algorithm |
 | `IMPLICIT_REJECTION` | `implicit-rejection` | whether decryption returns random data if the PKCS#1 v1.5 padding is invalid |
 
-The padding (`PAD_MODE`) is `PAD_MODE_OAEP` (`oaep`), `PAD_MODE_PKCS1` (`pkcs1`) or `PAD_MODE_NONE` (`none`).
-The hash algorithm for OAEP is `DIGEST` and its MGF1 hash algorithm is `MGF1_DIGEST`.
+The padding (`PAD_MODE`) is `PAD_MODE_OAEP` (`oaep`), `PAD_MODE_PKCS1` (`pkcs1`) or `PAD_MODE_NONE`
+(`none`). The hash algorithm for OAEP is `DIGEST` and its MGF1 hash algorithm is `MGF1_DIGEST`.

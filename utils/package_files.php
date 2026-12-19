@@ -43,7 +43,7 @@ $conf = array(
 	array(
 		'dir' => 'docs',
 		'role' => 'doc',
-		'pattern' => '*',
+		'pattern' => '{*,*/*}.md',
 	),
 	array(
 		'dir' => 'examples',

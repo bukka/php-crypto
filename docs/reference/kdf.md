@@ -1,11 +1,19 @@
-## KDF
+# KDF
 
 The `KDF` class provides key derivation functions. It is a wrapper of the OpenSSL `EVP_KDF`
 API so it supports all algorithms that are provided by the used OpenSSL version.
 
 The class is final and its objects can be cloned but not serialized.
 
-### Parameters
+| Method | Description |
+|---|---|
+| [`KDF::getAlgorithms`](#kdfgetalgorithms) | Returns all KDF algorithms. |
+| [`KDF::hasAlgorithm`](#kdfhasalgorithm) | Finds out whether the supplied algorithm is supported. |
+| [`KDF::__construct`](#kdf__construct) | Creates a new `KDF` object. |
+| [`KDF::derive`](#kdfderive) | Derives a key. |
+| [`KDF::getAlgorithmName`](#kdfgetalgorithmname) | Returns a KDF algorithm name. |
+
+## Parameters
 
 The inputs of the algorithm (including the password or key) are passed as an array of parameters.
 The names are the same as the OpenSSL parameter names. The most common ones are also defined as
@@ -35,7 +43,7 @@ of `KDF::derive`.
 passwords.** For example `PBKDF2` uses SHA1 and 2048 iterations if `digest` and `iter` are
 not set.
 
-### Migration from PBKDF2
+## Migration from PBKDF2
 
 The `PBKDF2` class and `PBKDF2Exception` were removed in version 0.4.0 and `KDF` is no longer
 an abstract class that can be extended.
@@ -53,60 +61,66 @@ $key = $kdf->derive(32, ['pass' => $password, 'salt' => $salt]);
 The other differences are:
 
 - The default number of iterations was 1000 in the `PBKDF2` class. It has to be set explicitly
-(`'iter' => 1000`) to get the same key if it was not passed to the constructor.
+  (`'iter' => 1000`) to get the same key if it was not passed to the constructor.
 - The hash algorithm was always required but now SHA1 is used if `digest` is not set.
 - The getters and setters were removed. The changed values can be passed to `KDF::derive`.
 - All errors are reported using `KDFException`.
 
-### Static Methods
+## KDF::getAlgorithms
 
-#### `KDF::getAlgorithms($aliases = false, $prefix = null)`
+Returns all KDF algorithms.
 
-_**Description**_: Returns all KDF algorithms.
+```php
+public static KDF::getAlgorithms(bool $aliases = false, string $prefix = ?): array
+```
 
 This static method returns a sorted list of all algorithms that are available in
 the loaded OpenSSL providers. Some algorithms have aliases (including object identifiers)
 that are returned if the `$aliases` parameter is `true`. The `$prefix` allows filtering by
 the supplied prefix string.
 
-##### *Parameters*
+### Parameters
 
-*aliases* : `bool` - whether to show aliases
-*prefix* : `string` - prefix that is used for filtering of the result
+- `$aliases` - whether to show aliases
+- `$prefix` - prefix that is used for filtering of the result
 
-##### *Throws*
+### Return value
+
+List of supported KDF algorithms.
+
+### Errors
 
 This method does not throw any exception.
 
-##### *Return value*
-
-`array`: list of supported KDF algorithms
-
-##### *Examples*
+### Examples
 
 ```php
 print_r(\Crypto\KDF::getAlgorithms());
 ```
 
-#### `KDF::hasAlgorithm($algorithm)`
+## KDF::hasAlgorithm
 
-_**Description**_: Finds out whether the supplied algorithm is supported
+Finds out whether the supplied algorithm is supported.
+
+```php
+public static KDF::hasAlgorithm(string $algorithm): bool
+```
 
 This static method checks if the supplied KDF algorithm is supported.
 
-##### *Parameters*
+### Parameters
 
-*algorithm* : `string` - algorithm name
+- `$algorithm` - algorithm name
 
-##### *Throws*
+### Return value
+
+If the algorithm is supported, returns `true`, otherwise `false`.
+
+### Errors
 
 This method does not throw any exception.
 
-##### *Return value*
-
-`bool`: if the algorithm is supported, returns `true`, otherwise `false`
-
-##### *Examples*
+### Examples
 
 ```php
 if (\Crypto\KDF::hasAlgorithm('ARGON2ID')) {
@@ -114,38 +128,40 @@ if (\Crypto\KDF::hasAlgorithm('ARGON2ID')) {
 }
 ```
 
-### Instance Methods
+## KDF::__construct
 
-#### `KDF::__construct($algorithm, $params = [])`
+Creates a new `KDF` object.
 
-_**Description**_: Creates a new `KDF` object.
+```php
+public KDF::__construct(string $algorithm, array $params = [])
+```
 
 The constructor checks if the algorithm is found, if it supports all supplied
 parameters and if their values are accepted by OpenSSL. If not, then `KDFException` is thrown.
 It does not check if all required parameters are set because they can be passed
 to `KDF::derive`.
 
-##### *Parameters*
+### Parameters
 
-*algorithm* : `string` - the KDF algorithm name (e.g. `PBKDF2`, `HKDF`)
-*params* : `array` - the [algorithm parameters](#parameters)
+- `$algorithm` - the KDF algorithm name (e.g. `PBKDF2`, `HKDF`)
+- `$params` - the [algorithm parameters](#parameters)
 
-##### *Return value*
+### Return value
 
-`KDF`: New instance of the `KDF` class.
+New instance of the `KDF` class.
 
-##### *Throws*
+### Errors
 
 It can throw `KDFException` with code
 
 - `KDFException::KDF_ALGORITHM_NOT_FOUND` - the supplied algorithm is not found
 - `KDFException::PARAM_NOT_SUPPORTED` - the algorithm does not support the parameter
 - `KDFException::PARAM_TYPE_INVALID` - the type of the parameter value is invalid
-- `KDFException::PARAM_VALUE_INVALID` - the text value (e.g. name of the hash algorithm)
-contains a null byte
+- `KDFException::PARAM_VALUE_INVALID` - the text value (e.g. name of the hash algorithm) contains a
+  null byte
 - `KDFException::INIT_FAILED` - some parameter value is invalid
 
-##### *Examples*
+### Examples
 
 ```php
 $kdf = new \Crypto\KDF('PBKDF2', ['digest' => 'sha256', 'iter' => 600000]);
@@ -162,37 +178,41 @@ catch (\Crypto\KDFException $e) {
 }
 ```
 
-#### `KDF::derive($length, $params = [])`
+## KDF::derive
 
-_**Description**_: Derives a key.
+Derives a key.
+
+```php
+public KDF::derive(int $length, array $params = []): string
+```
 
 This method derives a key of the requested length using parameters passed to the constructor
 and `$params`. The object is not changed so the method can be called repeatedly and
 `$params` are not used for the next calls.
 
-##### *Parameters*
+### Parameters
 
-*length* : `int` - the length of the derived key in bytes
-*params* : `array` - the [algorithm parameters](#parameters)
+- `$length` - the length of the derived key in bytes
+- `$params` - the [algorithm parameters](#parameters)
 
-##### *Throws*
+### Return value
+
+The derived key in binary encoding.
+
+### Errors
 
 It can throw `KDFException` with code
 
 - `KDFException::PARAM_NOT_SUPPORTED` - the algorithm does not support the parameter
 - `KDFException::PARAM_TYPE_INVALID` - the type of the parameter value is invalid
-- `KDFException::PARAM_VALUE_INVALID` - the text value (e.g. name of the hash algorithm)
-contains a null byte
+- `KDFException::PARAM_VALUE_INVALID` - the text value (e.g. name of the hash algorithm) contains a
+  null byte
 - `KDFException::KEY_LENGTH_LOW` - the length is lower than 1
 - `KDFException::KEY_LENGTH_HIGH` - the length exceeds C INT_MAX
-- `KDFException::DERIVATION_FAILED` - the derivation failed which means that some required
-parameter is missing or that the length or some parameter value is invalid
+- `KDFException::DERIVATION_FAILED` - the derivation failed which means that some required parameter
+  is missing or that the length or some parameter value is invalid
 
-##### *Return value*
-
-`string`: The derived key in binary encoding.
-
-##### *Examples*
+### Examples
 
 ```php
 // PBKDF2
@@ -218,25 +238,29 @@ $encryption_key = $kdf->derive(16, ['info' => 'encryption']);
 $mac_key = $kdf->derive(32, ['info' => 'authentication']);
 ```
 
-#### `KDF::getAlgorithmName()`
+## KDF::getAlgorithmName
 
-_**Description**_: Returns a KDF algorithm name.
+Returns a KDF algorithm name.
+
+```php
+public KDF::getAlgorithmName(): string
+```
 
 It returns the name that was passed to the constructor converted to upper case.
 
-##### *Parameters*
+### Parameters
 
 This method has no parameters.
 
-##### *Throws*
+### Return value
+
+The name of the KDF algorithm (e.g. `PBKDF2`).
+
+### Errors
 
 This method does not throw any exception.
 
-##### *Return value*
-
-`string`: The name of the KDF algorithm (e.g. `PBKDF2`)
-
-##### *Examples*
+### Examples
 
 ```php
 $kdf = new \Crypto\KDF('pbkdf2');

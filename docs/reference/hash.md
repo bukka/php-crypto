@@ -1,91 +1,114 @@
-## Hash
+# Hash
 
 The `Hash` class provides functions for creating message digest from a supplied
 block of data. It allows to choose an algorithm and contains additional methods
-giving more info like it's block size.
+giving more info like its block size.
 
 The class is final and its objects can be cloned but not serialized. The message
 authentication codes (e.g. HMAC) are provided by the [`MAC`](mac.md) class.
 
-### Static Methods
+| Method | Description |
+|---|---|
+| [`Hash::__callStatic`](#hash__callstatic) | Creates hash digest using a static call syntax. |
+| [`Hash::getAlgorithms`](#hashgetalgorithms) | Returns all hash algorithms. |
+| [`Hash::hasAlgorithm`](#hashhasalgorithm) | Finds out whether the supplied algorithm is supported. |
+| [`Hash::__construct`](#hash__construct) | Creates a new `Hash` class if supplied algorithm is supported. |
+| [`Hash::digest`](#hashdigest) | Returns a hash digest in binary encoding. |
+| [`Hash::getAlgorithmName`](#hashgetalgorithmname) | Returns a hash algorithm name. |
+| [`Hash::getBlockSize`](#hashgetblocksize) | Returns a hash block size in bytes. |
+| [`Hash::getSize`](#hashgetsize) | Returns a hash output size in bytes. |
+| [`Hash::hexdigest`](#hashhexdigest) | Returns a hash digest in hex encoding. |
+| [`Hash::update`](#hashupdate) | Updates the hash object with supplied data. |
 
-#### `Hash::__callStatic($name, $arguments)`
+## Hash::__callStatic
 
-_**Description**_: Creates hash digest using a static call syntax.
+Creates hash digest using a static call syntax.
+
+```php
+public static Hash::__callStatic(string $name, array $arguments): Hash
+```
 
 The usage of `__callStatic` magic method allows simplified syntax for creating
 a `Hash` object (e.g. `Hash::sha256($message)`). The `$name` depicts the algorithm
 which is checked if it's found. If not then `HashException` is thrown. Otherwise
 the new `Hash` instance is returned.
 
-##### *Parameters*
+### Parameters
 
-*name* : `string` - the algorithm name (e.g. `sha256`, `sha512`, `md5`)
-*arguments* : `array` - there can be just one element which is message
+- `$name` - the algorithm name (e.g. `sha256`, `sha512`, `md5`)
+- `$arguments` - there can be just one element which is message
 
-##### *Return value*
+### Return value
 
-`Hash`: New instances of the class.
+New instances of the class.
 
-##### *Throws*
+### Errors
 
 It can throw `HashException` with code
 
 - `HashException::HASH_ALGORITHM_NOT_FOUND` - the algorithm (name) is not found
 
-##### *Examples*
+### Examples
 
 ```php
 echo \Crypto\Hash::sha256('abc')->hexdigest();
 ```
 
-#### `Hash::getAlgorithms($aliases = false, $prefix = null)`
+## Hash::getAlgorithms
 
-_**Description**_: Returns all hash algorithms.
+Returns all hash algorithms.
+
+```php
+public static Hash::getAlgorithms(bool $aliases = false, string $prefix = ?): array
+```
 
 This static method returns all hash algorithms. Their parameters
 allow filtering of the result. Some algorithms have aliases that
 can be returned if the `$aliases` parameter is `true`. The `$prefix`
 allows filtering by the supplied prefix string.
 
-##### *Parameters*
+### Parameters
 
-*aliases* : `bool` - whether to show aliases
-*prefix* : `string` - prefix that is used for filtering of the result
+- `$aliases` - whether to show aliases
+- `$prefix` - prefix that is used for filtering of the result
 
-##### *Throws*
+### Return value
+
+List of supported hash algorithms.
+
+### Errors
 
 This method does not throw any exception.
 
-##### *Return value*
-
-`array`: list of supported hash alorithms
-
-##### *Examples*
+### Examples
 
 ```php
 print_r(\Crypto\Hash::getAlgorithms());
 ```
 
-#### `Hash::hasAlgorithm($algorithm)`
+## Hash::hasAlgorithm
 
-_**Description**_: Finds out wheter the supplied algorithm is supported
+Finds out whether the supplied algorithm is supported.
+
+```php
+public static Hash::hasAlgorithm(string $algorithm): bool
+```
 
 This static method checks if the supplied hash algorithm is supported.
 
-##### *Parameters*
+### Parameters
 
-*algorithm* : `string` - algorithm name
+- `$algorithm` - algorithm name
 
-##### *Throws*
+### Return value
+
+If the algorithm is supported, returns `true`, otherwise `false`.
+
+### Errors
 
 This method does not throw any exception.
 
-##### *Return value*
-
-`bool`: if the algorithm is supperted, returns `true`, otherwise `false`
-
-##### *Examples*
+### Examples
 
 ```php
 if (\Crypto\Hash::hasAlgorithm('sha512')) {
@@ -93,31 +116,32 @@ if (\Crypto\Hash::hasAlgorithm('sha512')) {
 }
 ```
 
+## Hash::__construct
 
-### Instance Methods
+Creates a new `Hash` class if supplied algorithm is supported.
 
-#### `Hash::__construct($algorithm)`
-
-_**Description**_: Creates a new `Hash` class if supplied algorithm is supported.
+```php
+public Hash::__construct(string $algorithm)
+```
 
 The constructor first checks if the algorithm is found. If not, then
 `HashException` is thrown. Otherwise a new instance of `Hash` is created
 
-##### *Parameters*
+### Parameters
 
-*algorithm* : `string` - the algorithm name (e.g. `sha256`, `sha512`, `md5`)
+- `$algorithm` - the algorithm name (e.g. `sha256`, `sha512`, `md5`)
 
-##### *Return value*
+### Return value
 
-`Hash`: New instances of the `Hash` class.
+New instances of the `Hash` class.
 
-##### *Throws*
+### Errors
 
 It can throw `HashException` with code
 
 - `HashException::HASH_ALGORITHM_NOT_FOUND` - the supplied algorithm is not found
 
-##### *Examples*
+### Examples
 
 ```php
 $hash = new \Crypto\Hash('sha256');
@@ -134,9 +158,13 @@ catch (\Crypto\HashException $e) {
 }
 ```
 
-#### `Hash::digest()`
+## Hash::digest
 
-_**Description**_: Returns a hash digest in binary encoding
+Returns a hash digest in binary encoding.
+
+```php
+public Hash::digest(): string
+```
 
 This method returns a binary digest. It also finalizes the hash
 context which means that if `Hash::update` is called again,
@@ -147,48 +175,52 @@ calling `Hash::update` on that object.
 If the `Hash` object has not been updated, then the result will
 be a hash for an empty string.
 
-##### *Parameters*
+### Parameters
 
 This method has no parameters.
 
-##### *Throws*
+### Return value
+
+The hash binary string with length equal to
+the result of `Hash::getSize()`.
+
+### Errors
 
 It can throw `HashException` with code
 
 - `HashException::INIT_FAILED` - initialization failed
 - `HashException::DIGEST_FAILED` - creating digest failed
 
-##### *Return value*
-
-`string`: The hash binary string with length equal to
-the result of `Hash::getSize()`
-
-##### *Examples*
+### Examples
 
 ```php
 $digest = \Crypto\Hash::sha256('abc')->digest();
 ```
 
-#### `Hash::getAlgorithmName()`
+## Hash::getAlgorithmName
 
-_**Description**_: Returns a hash algorithm name.
+Returns a hash algorithm name.
+
+```php
+public Hash::getAlgorithmName(): string
+```
 
 It is a getter for internal `Hash::$algorithm` read only property
 which is set during the object creation.
 
-##### *Parameters*
+### Parameters
 
 This method has no parameters.
 
-##### *Throws*
+### Return value
+
+The name of the hash algorithm (e.g. `sha256`).
+
+### Errors
 
 This method does not throw any exception.
 
-##### *Return value*
-
-`string`: The name of the hash algorithm (e.g. `sha256`)
-
-##### *Examples*
+### Examples
 
 ```php
 $hash = new \Crypto\Hash('sha256');
@@ -196,9 +228,13 @@ $hash = new \Crypto\Hash('sha256');
 echo $hash->getAlgorithmName();
 ```
 
-#### `Hash::getBlockSize()`
+## Hash::getBlockSize
 
-_**Description**_: Returns a hash block size in bytes.
+Returns a hash block size in bytes.
+
+```php
+public Hash::getBlockSize(): int
+```
 
 This method returns the block size of the used hash algorithm. That
 should not be confused with the output size (which is returned by
@@ -206,19 +242,19 @@ should not be confused with the output size (which is returned by
 operates on and is bigger than output size (e.g. 64 bytes which is 
 512 bits for SHA256).
 
-##### *Parameters*
+### Parameters
 
 This method has no parameters.
 
-##### *Throws*
+### Return value
+
+Hash block size in bytes.
+
+### Errors
 
 This method does not throw any exception.
 
-##### *Return value*
-
-`int`: hash block size in bytes
-
-##### *Examples*
+### Examples
 
 ```php
 $hash = new \Crypto\Hash('sha256');
@@ -226,26 +262,30 @@ $hash = new \Crypto\Hash('sha256');
 echo $hash->getBlockSize();
 ```
 
-#### `Hash::getSize()`
+## Hash::getSize
 
-_**Description**_: Returns a hash output size in bytes.
+Returns a hash output size in bytes.
+
+```php
+public Hash::getSize(): int
+```
 
 This method returns the output size of the used hash algorithm. It means
 how many bytes will be returned by the `Hash::digest()` method.
 
-##### *Parameters*
+### Parameters
 
 This method has no parameters.
 
-##### *Throws*
+### Return value
+
+Hash output size in bytes.
+
+### Errors
 
 This method does not throw any exception.
 
-##### *Return value*
-
-`int`: hash output size in bytes
-
-##### *Examples*
+### Examples
 
 ```php
 $hash = new \Crypto\Hash('sha256');
@@ -253,9 +293,13 @@ $hash = new \Crypto\Hash('sha256');
 echo $hash->getSize();
 ```
 
-#### `Hash::hexdigest()`
+## Hash::hexdigest
 
-_**Description**_: Returns a hash digest in hex encoding
+Returns a hash digest in hex encoding.
+
+```php
+public Hash::hexdigest(): string
+```
 
 This method returns a hex digest. It also finalizes the hash
 context which means that if `Hash::update` is called again,
@@ -266,30 +310,34 @@ calling `Hash::update` on it.
 If the `Hash` object has not been updated, then the result will
 be a hash for an empty string.
 
-##### *Parameters*
+### Parameters
 
 This method has no parameters.
 
-##### *Throws*
+### Return value
+
+Hash digest hex string.
+
+### Errors
 
 It can throw `HashException` with code
 
 - `HashException::INIT_FAILED` - initialization failed
 - `HashException::DIGEST_FAILED` - creating digest failed
 
-##### *Return value*
-
-`string`: hash digest hex string
-
-##### *Examples*
+### Examples
 
 ```php
 echo \Crypto\Hash::sha256('abc')->hexdigest();
 ```
 
-#### `Hash::update($data)`
+## Hash::update
 
-_**Description**_: Updates the hash object with supplied data 
+Updates the hash object with supplied data.
+
+```php
+public Hash::update(string $data): Hash
+```
 
 This method updates `Hash` object context with supplied data. It can
 be useful when reading data from database or big files.
@@ -298,22 +346,22 @@ Before the update, it also initializes the internal context if it's
 the first update. If the initialization or update fails, the exception
 is thrown.
 
-##### *Parameters*
+### Parameters
 
-*data* : `string` - data that updates the hash
+- `$data` - data that updates the hash
 
-##### *Throws*
+### Return value
+
+An instance of the called object (for chaining).
+
+### Errors
 
 It can throw `HashException` with code
 
 - `HashException::INIT_FAILED` - initialization failed
 - `HashException::UPDATE_FAILED` - updating digest failed
 
-##### *Return value*
-
-`Hash`: An instance of the called object (for chaining)
-
-##### *Examples*
+### Examples
 
 ```php
 try {

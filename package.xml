@@ -89,16 +89,25 @@
    <file role="src" name="crypto_rand_arginfo.h"/>
    <file role="src" name="crypto_rand_legacy_arginfo.h"/>
    <dir name="docs">
-    <file role="doc" name="base64.md"/>
-    <file role="doc" name="cipher.md"/>
-    <file role="doc" name="exceptions.md"/>
-    <file role="doc" name="hash.md"/>
-    <file role="doc" name="kdf.md"/>
-    <file role="doc" name="mac.md"/>
-    <file role="doc" name="param.md"/>
-    <file role="doc" name="pkey.md"/>
-    <file role="doc" name="rand.md"/>
-    <file role="doc" name="streams.md"/>
+    <file role="doc" name="index.md"/>
+    <file role="doc" name="guide/errors.md"/>
+    <file role="doc" name="guide/installation.md"/>
+    <file role="doc" name="guide/keys.md"/>
+    <file role="doc" name="guide/streams.md"/>
+    <file role="doc" name="reference/base64.md"/>
+    <file role="doc" name="reference/cipher.md"/>
+    <file role="doc" name="reference/cryptoexception.md"/>
+    <file role="doc" name="reference/domainparameters.md"/>
+    <file role="doc" name="reference/encapsulation.md"/>
+    <file role="doc" name="reference/hash.md"/>
+    <file role="doc" name="reference/kdf.md"/>
+    <file role="doc" name="reference/mac.md"/>
+    <file role="doc" name="reference/opensslerror.md"/>
+    <file role="doc" name="reference/param.md"/>
+    <file role="doc" name="reference/pkey.md"/>
+    <file role="doc" name="reference/privatekey.md"/>
+    <file role="doc" name="reference/publickey.md"/>
+    <file role="doc" name="reference/rand.md"/>
    </dir>
    <dir name="examples">
     <file role="doc" name="cipher.php"/>

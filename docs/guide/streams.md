@@ -1,11 +1,11 @@
-## Streams
+# Streams
 
 Crypto registers a stream called `crypto.file://`. As the name
 suggests, it has to be used with files only. The prefix is
 followed by the file path. All options has to be passed
 using stream context.
 
-### Options
+## Options
 
 Cipher context is created using `stream_context_create` function
 which accepts an array of parameters. Options for crypto are under
@@ -38,26 +38,23 @@ The `type` item in the filter identifies a type. Currently only
 `cipher` is allowed but more filter types may be added in
 the future.
 
-#### Filter: cipher
+### Filter: cipher
 
 The `cipher` filter can have following options for the filter
 (all fields that are not optional are required):
 
-- `action` => *string* (`encrypt`|`decrypt`) - whether to encrypt
-or decrypt data
+- `action` => *string* (`encrypt`|`decrypt`) - whether to encrypt or decrypt data
 - `algorithm` => *string* - algorithm name
-- `mode` => *string*|*int* - cipher mode (optional - if not set,
-then it must be part of algorithm name)
-- `key_size` =>  *string*|*int* - key size for the algorithm
-(optional - if not set, then it must be part of algorithm name)
+- `mode` => *string*|*int* - cipher mode (optional - if not set, then it must be part of algorithm
+  name)
+- `key_size` =>  *string*|*int* - key size for the algorithm (optional - if not set, then it must be
+  part of algorithm name)
 - `key` => *string* - key string
-- `iv` => *string* - initial vector string (optional for ECB
-mode and ciphers that does not require IV)
-- `tag` => *string* - authentication tag in raw format that has from 4 to 16
-characters (required for auth modes if the action is `decrypt`, otherwise
-it must not be set)
-- `aad` => *string* - additional application data (optional only
-for auth modes)
+- `iv` => *string* - initial vector string (optional for ECB mode and ciphers that does not require
+  IV)
+- `tag` => *string* - authentication tag in raw format that has from 4 to 16 characters (required
+  for auth modes if the action is `decrypt`, otherwise it must not be set)
+- `aad` => *string* - additional application data (optional only for auth modes)
 
 If the cipher is authenticated (`GCM` and `OCB` mode or `ChaCha20-Poly1305`)
 and an action is `encrypt`, then the resulted tag can be found in stream meta as
@@ -78,18 +75,18 @@ The failed authentication is also reported as an [error](#errors). The tag
 can be verified only after all data are decrypted which has got the following
 consequences:
 
-- If the file is larger than the size of one read (it is usually 8192 bytes), then
-the previous data have been already returned when the failure is reported. Only
-the last part is not returned. The data should not be used until everything is read.
-- If the reading is stopped before the end of the file, then the tag is not verified
-and no error is reported.
-- If the stream is used for writing, then the decrypted data are already
-in the file and it should be deleted.
+- If the file is larger than the size of one read (it is usually 8192 bytes), then the previous data
+  have been already returned when the failure is reported. Only the last part is not returned. The
+  data should not be used until everything is read.
+- If the reading is stopped before the end of the file, then the tag is not verified and no error is
+  reported.
+- If the stream is used for writing, then the decrypted data are already in the file and it should
+  be deleted.
 
 The CCM and GCM-SIV modes are not supported for stream because data can
 be updated just once which doesn't make sense for stream operations.
 
-### Errors
+## Errors
 
 The stream does not throw exceptions. Its errors are emitted as PHP
 warnings. If the error is caused by OpenSSL, then the reason is added to
@@ -134,10 +131,9 @@ try {
 The used codes are `OpenFailed`, `ReadFailed`, `WriteFailed`, `FlushFailed`,
 `SeekFailed` and `FilterFailed` (invalid filter options).
 
-### Example
+## Example
 
 Code examples can be found in
-[stream_cipher_gcm.php](../examples/stream_cipher_gcm.php) for GCM
-mode and [stream_cipher_cbc.php](../examples/stream_cipher_cbc.php)
+[stream_cipher_gcm.php](../../examples/stream_cipher_gcm.php) for GCM
+mode and [stream_cipher_cbc.php](../../examples/stream_cipher_cbc.php)
 for simple CBC mode.
-

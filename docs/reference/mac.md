@@ -1,4 +1,4 @@
-## MAC
+# MAC
 
 The `MAC` class provides functions for creating a message authentication code
 from a supplied key and block of data. It is a wrapper of the OpenSSL `EVP_MAC`
@@ -6,7 +6,20 @@ API so it supports all algorithms that are provided by the used OpenSSL version.
 
 The class is final and its objects can be cloned but not serialized.
 
-### Parameters
+| Method | Description |
+|---|---|
+| [`MAC::getAlgorithms`](#macgetalgorithms) | Returns all MAC algorithms. |
+| [`MAC::hasAlgorithm`](#machasalgorithm) | Finds out whether the supplied algorithm is supported. |
+| [`MAC::__construct`](#mac__construct) | Creates a new `MAC` object and initializes it with the key. |
+| [`MAC::__clone`](#mac__clone) | Clones the object including its current state. |
+| [`MAC::digest`](#macdigest) | Returns a MAC in binary encoding. |
+| [`MAC::getAlgorithmName`](#macgetalgorithmname) | Returns a MAC algorithm name. |
+| [`MAC::getBlockSize`](#macgetblocksize) | Returns a MAC block size in bytes. |
+| [`MAC::getSize`](#macgetsize) | Returns a MAC output size in bytes. |
+| [`MAC::hexdigest`](#machexdigest) | Returns a MAC in hex encoding. |
+| [`MAC::update`](#macupdate) | Updates the MAC object with supplied data. |
+
+## Parameters
 
 Most of the algorithms have got parameters that are passed to the constructor as
 an array. The names are the same as the OpenSSL parameter names. The most common
@@ -38,7 +51,7 @@ the TLS implementation in OpenSSL.
 **GMAC and Poly1305 are not secure if more messages are authenticated with the same key and
 IV (GMAC) or with the same key (Poly1305).**
 
-### Verification
+## Verification
 
 The received MAC should be always compared in constant time using
 [`hash_equals`](https://www.php.net/hash_equals).
@@ -50,7 +63,7 @@ if (!hash_equals($mac->update($data)->digest(), $received_digest)) {
 }
 ```
 
-### Migration from HMAC and CMAC
+## Migration from HMAC and CMAC
 
 The `HMAC` and `CMAC` classes were removed in version 0.4.0 and `MAC` no longer extends
 [`Hash`](hash.md).
@@ -67,63 +80,68 @@ $cmac = new \Crypto\MAC('CMAC', $key, ['cipher' => 'aes-128-cbc']);
 
 The other differences are:
 
-- The object cannot be used for another message after calling `MAC::digest` or
-`MAC::hexdigest`. A new object has to be created or the object has to be cloned before
-the first update.
-- `MAC::getAlgorithmName` returns name of the MAC algorithm (e.g. `HMAC`) and not name of
-the hash or cipher algorithm.
+- The object cannot be used for another message after calling `MAC::digest` or `MAC::hexdigest`. A
+  new object has to be created or the object has to be cloned before the first update.
+- `MAC::getAlgorithmName` returns name of the MAC algorithm (e.g. `HMAC`) and not name of the hash
+  or cipher algorithm.
 - `MACException` does not extend `HashException` and it is used for all MAC errors.
 - `MACException::KEY_LENGTH_INVALID` was replaced by `MACException::INIT_FAILED`.
 
-### Static Methods
+## MAC::getAlgorithms
 
-#### `MAC::getAlgorithms($aliases = false, $prefix = null)`
+Returns all MAC algorithms.
 
-_**Description**_: Returns all MAC algorithms.
+```php
+public static MAC::getAlgorithms(bool $aliases = false, string $prefix = ?): array
+```
 
 This static method returns a sorted list of all algorithms that are available in
 the loaded OpenSSL providers. Some algorithms have aliases (including object identifiers)
 that are returned if the `$aliases` parameter is `true`. The `$prefix` allows filtering by
 the supplied prefix string.
 
-##### *Parameters*
+### Parameters
 
-*aliases* : `bool` - whether to show aliases
-*prefix* : `string` - prefix that is used for filtering of the result
+- `$aliases` - whether to show aliases
+- `$prefix` - prefix that is used for filtering of the result
 
-##### *Throws*
+### Return value
+
+List of supported MAC algorithms.
+
+### Errors
 
 This method does not throw any exception.
 
-##### *Return value*
-
-`array`: list of supported MAC algorithms
-
-##### *Examples*
+### Examples
 
 ```php
 print_r(\Crypto\MAC::getAlgorithms());
 ```
 
-#### `MAC::hasAlgorithm($algorithm)`
+## MAC::hasAlgorithm
 
-_**Description**_: Finds out whether the supplied algorithm is supported
+Finds out whether the supplied algorithm is supported.
+
+```php
+public static MAC::hasAlgorithm(string $algorithm): bool
+```
 
 This static method checks if the supplied MAC algorithm is supported.
 
-##### *Parameters*
+### Parameters
 
-*algorithm* : `string` - algorithm name
+- `$algorithm` - algorithm name
 
-##### *Throws*
+### Return value
+
+If the algorithm is supported, returns `true`, otherwise `false`.
+
+### Errors
 
 This method does not throw any exception.
 
-##### *Return value*
-
-`bool`: if the algorithm is supported, returns `true`, otherwise `false`
-
-##### *Examples*
+### Examples
 
 ```php
 if (\Crypto\MAC::hasAlgorithm('KMAC256')) {
@@ -131,40 +149,42 @@ if (\Crypto\MAC::hasAlgorithm('KMAC256')) {
 }
 ```
 
-### Instance Methods
+## MAC::__construct
 
-#### `MAC::__construct($algorithm, $key, $params = [])`
+Creates a new `MAC` object and initializes it with the key.
 
-_**Description**_: Creates a new `MAC` object and initializes it with the key.
+```php
+public MAC::__construct(string $algorithm, string $key, array $params = [])
+```
 
 The constructor checks if the algorithm is found and if it supports all supplied
 parameters. Then it initializes the algorithm with the key and parameters. If any of that
 fails, then `MACException` is thrown.
 
-##### *Parameters*
+### Parameters
 
-*algorithm* : `string` - the MAC algorithm name (e.g. `HMAC`, `CMAC`)
-*key* : `string` - the key
-*params* : `array` - the [algorithm parameters](#parameters)
+- `$algorithm` - the MAC algorithm name (e.g. `HMAC`, `CMAC`)
+- `$key` - the key
+- `$params` - the [algorithm parameters](#parameters)
 
-##### *Return value*
+### Return value
 
-`MAC`: New instance of the `MAC` class.
+New instance of the `MAC` class.
 
-##### *Throws*
+### Errors
 
 It can throw `MACException` with code
 
 - `MACException::MAC_ALGORITHM_NOT_FOUND` - the supplied algorithm is not found
 - `MACException::PARAM_NOT_SUPPORTED` - the algorithm does not support the parameter
 - `MACException::PARAM_TYPE_INVALID` - the type of the parameter value is invalid
-- `MACException::PARAM_VALUE_INVALID` - the name of the hash or cipher algorithm contains
-a null byte
+- `MACException::PARAM_VALUE_INVALID` - the name of the hash or cipher algorithm contains a null
+  byte
 - `MACException::IV_REQUIRED` - the algorithm requires `iv` parameter
-- `MACException::INIT_FAILED` - the initialization failed which means that the key length
-or some parameter value is invalid, or that a required parameter is missing
+- `MACException::INIT_FAILED` - the initialization failed which means that the key length or some
+  parameter value is invalid, or that a required parameter is missing
 
-##### *Examples*
+### Examples
 
 ```php
 $key = \Crypto\Rand::generate(32);
@@ -192,22 +212,22 @@ catch (\Crypto\MACException $e) {
 }
 ```
 
-#### `MAC::__clone()`
+## MAC::__clone
 
-_**Description**_: Clones the object including its current state.
+Clones the object including its current state.
 
 It can be used for creating MACs of more messages that start with the same data or of more
 messages with the same key. It should not be used for the latter if the algorithm is
 GMAC or Poly1305.
 
-##### *Throws*
+### Errors
 
 It can throw `MACException` with code
 
-- `MACException::CLONE_FAILED` - the algorithm does not support cloning which is
-the case for GMAC before OpenSSL 3.0.13 and 3.1.5
+- `MACException::CLONE_FAILED` - the algorithm does not support cloning which is the case for GMAC
+  before OpenSSL 3.0.13 and 3.1.5
 
-##### *Examples*
+### Examples
 
 ```php
 $mac = new \Crypto\MAC('HMAC', $key, ['digest' => 'sha256']);
@@ -216,9 +236,13 @@ foreach ($messages as $message) {
 }
 ```
 
-#### `MAC::digest()`
+## MAC::digest
 
-_**Description**_: Returns a MAC in binary encoding
+Returns a MAC in binary encoding.
+
+```php
+public MAC::digest(): string
+```
 
 This method returns a binary message authentication code and finalizes the object.
 It means that `MAC::update`, `MAC::digest` and `MAC::hexdigest` cannot be called after that.
@@ -226,48 +250,52 @@ It means that `MAC::update`, `MAC::digest` and `MAC::hexdigest` cannot be called
 If the `MAC` object has not been updated, then the result will
 be a MAC for an empty string.
 
-##### *Parameters*
+### Parameters
 
 This method has no parameters.
 
-##### *Throws*
+### Return value
+
+The MAC binary string with length equal to
+the result of `MAC::getSize()`.
+
+### Errors
 
 It can throw `MACException` with code
 
 - `MACException::ALREADY_FINALIZED` - the digest has been already created
 - `MACException::DIGEST_FAILED` - creating digest failed
 
-##### *Return value*
-
-`string`: The MAC binary string with length equal to
-the result of `MAC::getSize()`
-
-##### *Examples*
+### Examples
 
 ```php
 $mac = new \Crypto\MAC('HMAC', $key, ['digest' => 'sha256']);
 $digest = $mac->update('abc')->digest();
 ```
 
-#### `MAC::getAlgorithmName()`
+## MAC::getAlgorithmName
 
-_**Description**_: Returns a MAC algorithm name.
+Returns a MAC algorithm name.
+
+```php
+public MAC::getAlgorithmName(): string
+```
 
 It returns the name that was passed to the constructor converted to upper case.
 
-##### *Parameters*
+### Parameters
 
 This method has no parameters.
 
-##### *Throws*
+### Return value
+
+The name of the MAC algorithm (e.g. `HMAC`).
+
+### Errors
 
 This method does not throw any exception.
 
-##### *Return value*
-
-`string`: The name of the MAC algorithm (e.g. `HMAC`)
-
-##### *Examples*
+### Examples
 
 ```php
 $mac = new \Crypto\MAC('hmac', $key, ['digest' => 'sha256']);
@@ -275,28 +303,32 @@ $mac = new \Crypto\MAC('hmac', $key, ['digest' => 'sha256']);
 echo $mac->getAlgorithmName();
 ```
 
-#### `MAC::getBlockSize()`
+## MAC::getBlockSize
 
-_**Description**_: Returns a MAC block size in bytes.
+Returns a MAC block size in bytes.
+
+```php
+public MAC::getBlockSize(): int
+```
 
 This method returns a block size of the algorithm. It is a block size of the underlying hash
 or cipher algorithm in case of `HMAC` and `CMAC`. It should not be confused with the output
 size which is returned by `MAC::getSize()`.
 
-##### *Parameters*
+### Parameters
 
 This method has no parameters.
 
-##### *Throws*
+### Return value
+
+Block size in bytes or 0 if OpenSSL does not define it for the algorithm
+(e.g. `GMAC`).
+
+### Errors
 
 This method does not throw any exception.
 
-##### *Return value*
-
-`int`: block size in bytes or 0 if OpenSSL does not define it for the algorithm
-(e.g. `GMAC`)
-
-##### *Examples*
+### Examples
 
 ```php
 $mac = new \Crypto\MAC('HMAC', $key, ['digest' => 'sha256']);
@@ -304,25 +336,29 @@ $mac = new \Crypto\MAC('HMAC', $key, ['digest' => 'sha256']);
 echo $mac->getBlockSize();
 ```
 
-#### `MAC::getSize()`
+## MAC::getSize
 
-_**Description**_: Returns a MAC output size in bytes.
+Returns a MAC output size in bytes.
+
+```php
+public MAC::getSize(): int
+```
 
 This method returns how many bytes will be returned by the `MAC::digest()` method.
 
-##### *Parameters*
+### Parameters
 
 This method has no parameters.
 
-##### *Throws*
+### Return value
+
+Output size in bytes.
+
+### Errors
 
 This method does not throw any exception.
 
-##### *Return value*
-
-`int`: output size in bytes
-
-##### *Examples*
+### Examples
 
 ```php
 $mac = new \Crypto\MAC('HMAC', $key, ['digest' => 'sha256']);
@@ -330,57 +366,65 @@ $mac = new \Crypto\MAC('HMAC', $key, ['digest' => 'sha256']);
 echo $mac->getSize();
 ```
 
-#### `MAC::hexdigest()`
+## MAC::hexdigest
 
-_**Description**_: Returns a MAC in hex encoding.
+Returns a MAC in hex encoding.
+
+```php
+public MAC::hexdigest(): string
+```
 
 This method is the same as `MAC::digest` except that the result is in hex encoding.
 
-##### *Parameters*
+### Parameters
 
 This method has no parameters.
 
-##### *Throws*
+### Return value
+
+Message authentication code hex string.
+
+### Errors
 
 It can throw `MACException` with code
 
 - `MACException::ALREADY_FINALIZED` - the digest has been already created
 - `MACException::DIGEST_FAILED` - creating digest failed
 
-##### *Return value*
-
-`string`: message authentication code hex string
-
-##### *Examples*
+### Examples
 
 ```php
 $mac = new \Crypto\MAC('HMAC', $key, ['digest' => 'sha256']);
 echo $mac->update('abc')->hexdigest();
 ```
 
-#### `MAC::update($data)`
+## MAC::update
 
-_**Description**_: Updates the MAC object with supplied data
+Updates the MAC object with supplied data.
+
+```php
+public MAC::update(string $data): MAC
+```
 
 This method updates `MAC` object context with supplied data. It can
 be useful when reading data from database or big files.
 
-##### *Parameters*
+### Parameters
 
-*data* : `string` - data that updates the MAC
+- `$data` - data that updates the MAC
 
-##### *Throws*
+### Return value
+
+An instance of the called object (for chaining).
+
+### Errors
 
 It can throw `MACException` with code
 
 - `MACException::ALREADY_FINALIZED` - the digest has been already created
 - `MACException::UPDATE_FAILED` - updating MAC failed
 
-##### *Return value*
-
-`MAC`: An instance of the called object (for chaining)
-
-##### *Examples*
+### Examples
 
 ```php
 try {

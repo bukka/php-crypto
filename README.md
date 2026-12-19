@@ -1,105 +1,38 @@
 # PHP OpenSSL Crypto wrapper
 
-The php-crypto is an objective wrapper for OpenSSL Crypto library.
+The php-crypto is an objective wrapper for OpenSSL Crypto library. It requires PHP 7.4 or higher
+and OpenSSL 3.0 or higher.
 
 
-## Installation
+## Documentation
 
-### Linux
+The documentation is in the [docs](docs/index.md) directory.
 
-Before starting with installation of this extensions, the `OpenSSL` library
-has to be installed. It is defaultly installed on the most Linux distributions.
-The minimal version of OpenSSL that is supported is 3.0.
-
-Of course PHP has to be installed too. The minimal version that is supported is
-7.4.
-
-#### Fedora
-
-The RPM package for PHP Crypto is available in Remi's repository:
-http://rpms.famillecollet.com/
-
-It is available for Fedora, RHEL and clones (CentOS, SC and others).
-
-After downloading remi-release RPM, the package can be installed
-by executing following command:
-```
-$ sudo yum --enablerepo=remi install php-pecl-crypto
-```
-
-#### PECL
-
-This extension is available on PECL. The package is not currently stable.
-If the config `preferre_state` is stable, then the version needs to be specified.
-
-```
-$ sudo pecl install crypto-0.x.y
-```
-
-where `x` is an installed minor version number and `y` bug fixing version number.
-
-
-#### Manual Installation
-
-First clone the repository
-```
-git clone https://github.com/bukka/php-crypto.git
-```
-
-Then go to the created directory and compile the extension. The PHP development
-package has to be installed (command `phpize` must be available).
-```
-cd php-crypto
-phpize
-./configure
-make
-sudo make install
-```
-
-Finally the following line needs to be added to `php.ini`
-```
-extension=crypto.so
-```
-
-Be aware that master branch contains a slightly different error handling.
-You can see examples for more details.
-
-### Windows
-
-Precompiled binary `dll` libraries for php-crypto are available
-on [the PECL crypto page](http://pecl.php.net/package/crypto).
-
-The php-crypto `dll` is also available in Jan-E Windows builds
-on [Apache Lounge](https://www.apachelounge.com/viewforum.php?f=6).
-
-
-## API
+- **[Installation](docs/guide/installation.md)**
+- Guide
+  - **[Keys](docs/guide/keys.md)**
+  - **[Streams](docs/guide/streams.md)**
+  - **[Errors](docs/guide/errors.md)**
+- Reference
+  - **[Base64](docs/reference/base64.md)**
+  - **[Cipher](docs/reference/cipher.md)**
+  - **[Hash](docs/reference/hash.md)**
+  - **[MAC](docs/reference/mac.md)**
+  - **[KDF](docs/reference/kdf.md)**
+  - **[Rand](docs/reference/rand.md)**
+  - **[PrivateKey](docs/reference/privatekey.md)**
+  - **[PublicKey](docs/reference/publickey.md)**
+  - **[PKey](docs/reference/pkey.md)**
+  - **[DomainParameters](docs/reference/domainparameters.md)**
+  - **[Encapsulation](docs/reference/encapsulation.md)**
+  - **[Param](docs/reference/param.md)**
+  - **[CryptoException](docs/reference/cryptoexception.md)**
+  - **[OpenSSLError](docs/reference/opensslerror.md)**
 
 The extension is still in development so the API is not stabilized yet.
 
-All classes are defined in namespace `Crypto`.
 
-Each base class has an exception class that has the same name and
-`Exception` suffix (e.g. `Hash` class has `HashException`). The classes for keys
-(`PrivateKey`, `PublicKey` and `DomainParameters`) share `PKeyException`. The exception
-classes are subclasses of the `CryptoException` class. They define
-exception code as class constants. Each code also has a different message.
-The errors emitted by OpenSSL are available in the exception as well.
-
-The documentation is devided to sections where can be found documentation
-of all class methods, constants and other related details:
-
-- **[Base64](docs/base64.md)**
-- **[Cipher](docs/cipher.md)**
-- **[Exceptions](docs/exceptions.md)**
-- **[Hash](docs/hash.md)**
-- **[Keys](docs/pkey.md)**
-- **[MAC](docs/mac.md)**
-- **[KDF](docs/kdf.md)**
-- **[Param](docs/param.md)**
-- **[Rand](docs/rand.md)**
-- **[Streams](docs/streams.md)**
-
+## Development
 
 ### Stub files
 
