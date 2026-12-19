@@ -11,16 +11,16 @@ List of all features for the release
 - Added stub files for generating of arginfo and class registration
 - Changed MAC class to be a wrapper of the OpenSSL EVP_MAC API supporting all MAC
   algorithms (e.g. KMAC, GMAC, Poly1305)
-  - Removed HMAC and CMAC classes (see docs/mac.md for migration)
+  - Removed HMAC and CMAC classes (see docs/reference/mac.md for migration)
   - MAC no longer extends Hash and MACException no longer extends HashException
   - MAC object cannot be updated after creating digest
 - Added support for CMAC keys that are longer than the cipher block size (e.g. AES-256)
 - Changed KDF class to be a wrapper of the OpenSSL EVP_KDF API supporting all KDF
   algorithms (e.g. HKDF, scrypt, Argon2)
-  - Removed PBKDF2 and PBKDF2Exception classes (see docs/kdf.md for migration)
+  - Removed PBKDF2 and PBKDF2Exception classes (see docs/reference/kdf.md for migration)
 - Added Param class with constants for names of the KDF, MAC and key parameters
 - Added PrivateKey, PublicKey and DomainParameters classes for loading, generating and
-  exporting of keys (see docs/pkey.md)
+  exporting of keys (see docs/guide/keys.md)
   - Keys can be loaded from a file or string in PEM, DER and PKCS#12 format or from
     any location supported by OpenSSL store (e.g. PKCS#11 URI if there is a provider)
   - All key algorithms available in OpenSSL providers are supported (e.g. RSA, DH, DSA,
