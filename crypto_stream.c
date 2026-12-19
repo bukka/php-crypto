@@ -714,11 +714,8 @@ static php_stream *php_crypto_stream_opener(php_stream_wrapper *wrapper,
 		const char *reason = php_crypto_openssl_error_reason(code);
 #ifdef PHP_WIN32
 		/* the code of the system error is the last Windows error which is not errno */
-		char *win_reason = ERR_SYSTEM_ERROR(code) ?
-				php_win32_error_to_msg((HRESULT) ERR_GET_REASON(code)) : NULL;
-
-		if (win_reason && *win_reason) {
-			reason = win_reason;
+		if (ERR_SYSTEM_ERROR(code)) {
+			reason = strerror(php_win32_code_to_errno((unsigned long) ERR_GET_REASON(code)));
 		}
 #endif
 		/* the reason is added to the error that is emitted by PHP if the stream is not opened */
@@ -726,9 +723,6 @@ static php_stream *php_crypto_stream_opener(php_stream_wrapper *wrapper,
 		php_stream_wrapper_log_warn(wrapper, context, options, OpenFailed, "%s", reason);
 #else
 		php_stream_wrapper_log_error(wrapper, options, "%s", reason);
-#endif
-#ifdef PHP_WIN32
-		php_win32_error_msg_free(win_reason);
 #endif
 		php_crypto_clear_openssl_errors();
 		goto opener_error_on_bio_init;

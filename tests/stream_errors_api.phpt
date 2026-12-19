@@ -77,7 +77,7 @@ test(function() use ($filename, $context) {
 @unlink(__DIR__ . "/stream_errors_api.tmp");
 ?>
 --EXPECTF--
-OpenFailed: %S%r(No such file or directory|The system cannot find the path specified)%r
+OpenFailed: %SNo such file or directory
 ReadFailed: Reading from the crypto stream failed (wrong final block length)
 SeekFailed: The offset greater than 2147483647 is not allowed
 ReadFailed: Reading from the crypto stream failed (authentication failed)
