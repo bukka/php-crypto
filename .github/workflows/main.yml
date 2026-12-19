@@ -2,6 +2,8 @@ name: Linux
 
 on:
   push:
+    # the commit of a tag is already tested on its branch
+    branches: ['**']
   pull_request:
   workflow_dispatch:
 
