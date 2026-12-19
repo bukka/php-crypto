@@ -49,7 +49,7 @@ extern zend_module_entry crypto_module_entry;
 #endif
 
 /* Crypto version */
-#define PHP_CRYPTO_VERSION "0.3.2"
+#define PHP_CRYPTO_VERSION "0.4.0"
 
 /* PHP VERSIONS COMPATIBILITY */
 
