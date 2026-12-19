@@ -20,6 +20,10 @@
 #include "php_crypto_cipher.h"
 #include "php_crypto_hash.h"
 
+#ifdef PHP_WIN32
+#include "win32/winutil.h"
+#endif
+
 #include <openssl/bio.h>
 #include <openssl/err.h>
 #include <openssl/evp.h>
@@ -680,7 +684,7 @@ static php_stream *php_crypto_stream_opener(php_stream_wrapper *wrapper,
 		const char *path, const char *mode, int options,
 		zend_string **opened_path, php_stream_context *context STREAMS_DC)
 {
-	char *realpath;
+	char *realpath, *bio_mode;
 	zval *pz_filter;
 	php_stream *stream;
 	php_crypto_stream_data *self;
@@ -701,14 +705,30 @@ static php_stream *php_crypto_stream_opener(php_stream_wrapper *wrapper,
 
 	self = emalloc(sizeof(*self));
 	php_crypto_clear_openssl_errors();
-	self->bio = BIO_new_file(realpath, mode);
+	/* the file is binary by default as in PHP (the default of the C library is text on Windows) */
+	spprintf(&bio_mode, 0, "%s%s", mode, strpbrk(mode, "bt") ? "" : "b");
+	self->bio = BIO_new_file(realpath, bio_mode);
+	efree(bio_mode);
 	if (self->bio == NULL) {
-		const char *reason = php_crypto_openssl_error_reason(ERR_peek_error());
+		unsigned long code = ERR_peek_error();
+		const char *reason = php_crypto_openssl_error_reason(code);
+#ifdef PHP_WIN32
+		/* the code of the system error is the last Windows error which is not errno */
+		char *win_reason = ERR_SYSTEM_ERROR(code) ?
+				php_win32_error_to_msg((HRESULT) ERR_GET_REASON(code)) : NULL;
+
+		if (win_reason && *win_reason) {
+			reason = win_reason;
+		}
+#endif
 		/* the reason is added to the error that is emitted by PHP if the stream is not opened */
 #if PHP_VERSION_ID >= 80600
 		php_stream_wrapper_log_warn(wrapper, context, options, OpenFailed, "%s", reason);
 #else
 		php_stream_wrapper_log_error(wrapper, options, "%s", reason);
+#endif
+#ifdef PHP_WIN32
+		php_win32_error_msg_free(win_reason);
 #endif
 		php_crypto_clear_openssl_errors();
 		goto opener_error_on_bio_init;

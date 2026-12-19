@@ -51,6 +51,8 @@ List of all features for the release
 - Added check of the type and length of the stream tag and type of the stream AAD
 - Added reason of the failure to the stream warnings
 - Added support for stream errors API in PHP 8.6
+- Fixed crypto.file stream changing line endings and stopping at Ctrl-Z character on
+  Windows as the file was opened in text mode
 - Fixed Rand::loadFile returning -1 instead of throwing exception if the file cannot
   be loaded
 - Added missing open_basedir check to Rand::loadFile and Rand::writeFile
