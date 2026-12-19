@@ -90,7 +90,6 @@ PHP_CRYPTO_API zend_class_entry *php_crypto_mac_ce;
 /* object handler */
 static zend_object_handlers php_crypto_mac_object_handlers;
 
-/* {{{ php_crypto_mac_object_free */
 static void php_crypto_mac_object_free(zend_object *object)
 {
 	php_crypto_mac_object *intern = php_crypto_mac_from_obj(object);
@@ -98,9 +97,7 @@ static void php_crypto_mac_object_free(zend_object *object)
 	EVP_MAC_CTX_free(intern->ctx);
 	zend_object_std_dtor(&intern->std);
 }
-/* }}} */
 
-/* {{{ php_crypto_mac_object_create */
 static zend_object *php_crypto_mac_object_create(zend_class_entry *class_type)
 {
 	php_crypto_mac_object *intern = zend_object_alloc(sizeof(*intern), class_type);
@@ -111,9 +108,7 @@ static zend_object *php_crypto_mac_object_create(zend_class_entry *class_type)
 
 	return &intern->std;
 }
-/* }}} */
 
-/* {{{ php_crypto_mac_object_clone */
 static zend_object *php_crypto_mac_object_clone(php_crypto_handler_object *handler_object)
 {
 	zend_object *old_object = PHP_CRYPTO_HANDLER_OBJ(handler_object);
@@ -136,9 +131,7 @@ static zend_object *php_crypto_mac_object_clone(php_crypto_handler_object *handl
 
 	return new_object;
 }
-/* }}} */
 
-/* {{{ PHP_MINIT_FUNCTION */
 PHP_MINIT_FUNCTION(crypto_mac)
 {
 	/* MAC class */
@@ -156,11 +149,9 @@ PHP_MINIT_FUNCTION(crypto_mac)
 
 	return SUCCESS;
 }
-/* }}} */
 
 /* METHODS */
 
-/* {{{ php_crypto_mac_add_names */
 static void php_crypto_mac_add_names(EVP_MAC *mac, void *arg)
 {
 	if (((php_crypto_names *) arg)->aliases) {
@@ -169,27 +160,20 @@ static void php_crypto_mac_add_names(EVP_MAC *mac, void *arg)
 		php_crypto_names_add(EVP_MAC_get0_name(mac), arg);
 	}
 }
-/* }}} */
 
-/* {{{ php_crypto_mac_do_all_provided */
 static void php_crypto_mac_do_all_provided(php_crypto_names *names)
 {
 	EVP_MAC_do_all_provided(NULL, php_crypto_mac_add_names, names);
 }
-/* }}} */
 
-/* {{{ proto static array Crypto\MAC::getAlgorithms(bool $aliases = false,
-			string $prefix = null)
-	Returns MAC algorithms */
+/* Returns MAC algorithms */
 PHP_METHOD(Crypto_MAC, getAlgorithms)
 {
 	php_crypto_fn_get_provided_names(INTERNAL_FUNCTION_PARAM_PASSTHRU,
 			php_crypto_mac_do_all_provided);
 }
-/* }}} */
 
-/* {{{ proto static bool Crypto\MAC::hasAlgorithm(string $algorithm)
-	Finds out whether algorithm exists */
+/* Finds out whether algorithm exists */
 PHP_METHOD(Crypto_MAC, hasAlgorithm)
 {
 	char *algorithm;
@@ -208,9 +192,7 @@ PHP_METHOD(Crypto_MAC, hasAlgorithm)
 	RETVAL_BOOL(mac != NULL);
 	EVP_MAC_free(mac);
 }
-/* }}} */
 
-/* {{{ php_crypto_mac_init */
 static EVP_MAC_CTX *php_crypto_mac_init(const char *algorithm,
 		const char *key, size_t key_len, HashTable *param_values)
 {
@@ -255,10 +237,8 @@ static EVP_MAC_CTX *php_crypto_mac_init(const char *algorithm,
 
 	return ctx;
 }
-/* }}} */
 
-/* {{{ proto Crypto\MAC::__construct(string $algorithm, string $key, array $params = [])
-	MAC constructor */
+/* MAC constructor */
 PHP_METHOD(Crypto_MAC, __construct)
 {
 	php_crypto_mac_object *intern;
@@ -291,10 +271,8 @@ PHP_METHOD(Crypto_MAC, __construct)
 			"algorithm", sizeof("algorithm")-1, algorithm_uc, algorithm_len);
 	efree(algorithm_uc);
 }
-/* }}} */
 
-/* {{{ proto string Crypto\MAC::getAlgorithmName()
-	Returns MAC algorithm string */
+/* Returns MAC algorithm string */
 PHP_METHOD(Crypto_MAC, getAlgorithmName)
 {
 	zval *algorithm;
@@ -308,10 +286,8 @@ PHP_METHOD(Crypto_MAC, getAlgorithmName)
 			"algorithm", sizeof("algorithm")-1, 1, &rv);
 	RETURN_ZVAL(algorithm, 1, 0);
 }
-/* }}} */
 
-/* {{{ proto MAC Crypto\MAC::update(string $data)
-	Updates MAC */
+/* Updates MAC */
 PHP_METHOD(Crypto_MAC, update)
 {
 	php_crypto_mac_object *intern;
@@ -335,9 +311,7 @@ PHP_METHOD(Crypto_MAC, update)
 
 	RETURN_ZVAL(ZEND_THIS, 1, 0);
 }
-/* }}} */
 
-/* {{{ php_crypto_mac_digest */
 static zend_string *php_crypto_mac_digest(php_crypto_mac_object *intern)
 {
 	zend_string *digest;
@@ -366,10 +340,8 @@ static zend_string *php_crypto_mac_digest(php_crypto_mac_object *intern)
 
 	return digest;
 }
-/* }}} */
 
-/* {{{ proto string Crypto\MAC::digest()
-	Returns MAC digest in raw format */
+/* Returns MAC digest in raw format */
 PHP_METHOD(Crypto_MAC, digest)
 {
 	zend_string *digest;
@@ -384,10 +356,8 @@ PHP_METHOD(Crypto_MAC, digest)
 		RETURN_NEW_STR(digest);
 	}
 }
-/* }}} */
 
-/* {{{ proto string Crypto\MAC::hexdigest()
-	Returns MAC digest in hex format */
+/* Returns MAC digest in hex format */
 PHP_METHOD(Crypto_MAC, hexdigest)
 {
 	zend_string *digest, *hexdigest;
@@ -406,10 +376,8 @@ PHP_METHOD(Crypto_MAC, hexdigest)
 		RETURN_NEW_STR(hexdigest);
 	}
 }
-/* }}} */
 
-/* {{{ proto int Crypto\MAC::getBlockSize()
-	Returns MAC block size */
+/* Returns MAC block size */
 PHP_METHOD(Crypto_MAC, getBlockSize)
 {
 	if (zend_parse_parameters_none() == FAILURE) {
@@ -418,10 +386,8 @@ PHP_METHOD(Crypto_MAC, getBlockSize)
 
 	RETURN_LONG(Z_CRYPTO_MAC_P(ZEND_THIS)->block_size);
 }
-/* }}} */
 
-/* {{{ proto int Crypto\MAC::getSize()
-	Returns MAC size */
+/* Returns MAC size */
 PHP_METHOD(Crypto_MAC, getSize)
 {
 	if (zend_parse_parameters_none() == FAILURE) {
@@ -430,4 +396,3 @@ PHP_METHOD(Crypto_MAC, getSize)
 
 	RETURN_LONG(Z_CRYPTO_MAC_P(ZEND_THIS)->size);
 }
-/* }}} */

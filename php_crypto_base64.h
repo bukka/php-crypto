@@ -57,12 +57,3 @@ extern PHP_CRYPTO_API zend_class_entry *php_crypto_base64_ce;
 PHP_MINIT_FUNCTION(crypto_base64);
 
 #endif	/* PHP_CRYPTO_BASE64_H */
-
-/*
- * Local variables:
- * tab-width: 4
- * c-basic-offset: 4
- * End:
- * vim600: noet sw=4 ts=4 fdm=marker
- * vim<600: noet sw=4 ts=4
- */

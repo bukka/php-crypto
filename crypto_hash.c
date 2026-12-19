@@ -66,15 +66,12 @@ PHP_CRYPTO_API zend_class_entry *php_crypto_hash_ce;
 /* object handler */
 static zend_object_handlers php_crypto_hash_object_handlers;
 
-/* {{{ php_crypto_hash_get_algorithm_name */
 static inline zval *php_crypto_hash_get_algorithm_name(zval *object, zval *rv)
 {
 	return zend_read_property(php_crypto_hash_ce, PHP_CRYPTO_OBJ_FOR_PROP(object),
 			"algorithm", sizeof("algorithm")-1, 1, rv);
 }
-/* }}} */
 
-/* {{{ php_crypto_hash_object_free */
 static void php_crypto_hash_object_free(zend_object *object)
 {
 	php_crypto_hash_object *intern = php_crypto_hash_from_obj(object);
@@ -82,9 +79,7 @@ static void php_crypto_hash_object_free(zend_object *object)
 	EVP_MD_CTX_free(intern->ctx);
 	zend_object_std_dtor(&intern->std);
 }
-/* }}} */
 
-/* {{{ php_crypto_hash_object_create */
 static zend_object *php_crypto_hash_object_create(zend_class_entry *class_type)
 {
 	php_crypto_hash_object *intern = zend_object_alloc(sizeof(*intern), class_type);
@@ -97,9 +92,7 @@ static zend_object *php_crypto_hash_object_create(zend_class_entry *class_type)
 
 	return &intern->std;
 }
-/* }}} */
 
-/* {{{ php_crypto_hash_object_clone */
 static zend_object *php_crypto_hash_object_clone(php_crypto_handler_object *handler_object)
 {
 	zend_object *old_object = PHP_CRYPTO_HANDLER_OBJ(handler_object);
@@ -123,9 +116,7 @@ static zend_object *php_crypto_hash_object_clone(php_crypto_handler_object *hand
 
 	return new_object;
 }
-/* }}} */
 
-/* {{{ PHP_MINIT_FUNCTION */
 PHP_MINIT_FUNCTION(crypto_hash)
 {
 	/* Hash class */
@@ -143,11 +134,9 @@ PHP_MINIT_FUNCTION(crypto_hash)
 
 	return SUCCESS;
 }
-/* }}} */
 
 /* METHODS */
 
-/* {{{ php_crypto_hash_set_algorithm_name */
 static inline void php_crypto_hash_set_algorithm_name(zval *object,
 		const char *algorithm, size_t algorithm_len)
 {
@@ -159,9 +148,7 @@ static inline void php_crypto_hash_set_algorithm_name(zval *object,
 			"algorithm", sizeof("algorithm")-1, algorithm_uc);
 	zend_string_release(algorithm_uc);
 }
-/* }}} */
 
-/* {{{ php_crypto_hash_bin2hex */
 PHP_CRYPTO_API void php_crypto_hash_bin2hex(char *out, const unsigned char *in, unsigned in_len)
 {
 	static const char hexits[17] = "0123456789abcdef";
@@ -172,9 +159,7 @@ PHP_CRYPTO_API void php_crypto_hash_bin2hex(char *out, const unsigned char *in, 
 	}
 	out[i * 2] = 0;
 }
-/* }}} */
 
-/* {{{ php_crypto_hash_init */
 static inline int php_crypto_hash_init(php_crypto_hash_object *intern)
 {
 	/* initialize hash */
@@ -185,9 +170,7 @@ static inline int php_crypto_hash_init(php_crypto_hash_object *intern)
 	intern->status = PHP_CRYPTO_HASH_STATUS_HASH;
 	return SUCCESS;
 }
-/* }}} */
 
-/* {{{ php_crypto_hash_update */
 static inline int php_crypto_hash_update(php_crypto_hash_object *intern,
 		char *data, size_t data_len)
 {
@@ -205,9 +188,7 @@ static inline int php_crypto_hash_update(php_crypto_hash_object *intern,
 
 	return SUCCESS;
 }
-/* }}} */
 
-/* {{{ php_crypto_hash_digest */
 static inline void php_crypto_hash_digest(INTERNAL_FUNCTION_PARAMETERS, int encode_to_hex)
 {
 	php_crypto_hash_object *intern;
@@ -246,19 +227,14 @@ static inline void php_crypto_hash_digest(INTERNAL_FUNCTION_PARAMETERS, int enco
 
 	RETURN_STR(hash);
 }
-/* }}} */
 
-/* {{{ proto static array Crypto\Hash::getAlgorithms(bool $aliases = false,
-			string $prefix = null)
-	Returns hash algorithms */
+/* Returns hash algorithms */
 PHP_METHOD(Crypto_Hash, getAlgorithms)
 {
 	php_crypto_object_fn_get_names(INTERNAL_FUNCTION_PARAM_PASSTHRU, OBJ_NAME_TYPE_MD_METH);
 }
-/* }}} */
 
-/* {{{ proto static bool Crypto\Hash::hasAlgorithm(string $algorithm)
-	Finds out whether algorithm exists */
+/* Finds out whether algorithm exists */
 PHP_METHOD(Crypto_Hash, hasAlgorithm)
 {
 	char *algorithm;
@@ -275,10 +251,8 @@ PHP_METHOD(Crypto_Hash, hasAlgorithm)
 		RETURN_FALSE;
 	}
 }
-/* }}} */
 
-/* {{{ proto static Crypto\Hash::__callStatic(string $name, array $arguments)
-	Hash magic method for calling static methods */
+/* Hash magic method for calling static methods */
 PHP_METHOD(Crypto_Hash, __callStatic)
 {
 	char *algorithm;
@@ -326,10 +300,8 @@ PHP_METHOD(Crypto_Hash, __callStatic)
 		}
 	}
 }
-/* }}} */
 
-/* {{{ proto Crypto\Hash::__construct(string $algorithm)
-	Hash constructor */
+/* Hash constructor */
 PHP_METHOD(Crypto_Hash, __construct)
 {
 	php_crypto_hash_object *intern;
@@ -353,10 +325,8 @@ PHP_METHOD(Crypto_Hash, __construct)
 		intern->alg = digest;
 	}
 }
-/* }}} */
 
-/* {{{ proto string Crypto\Hash::getAlgorithmName()
-	Returns hash algorithm string */
+/* Returns hash algorithm string */
 PHP_METHOD(Crypto_Hash, getAlgorithmName)
 {
 	zval *algorithm;
@@ -365,10 +335,8 @@ PHP_METHOD(Crypto_Hash, getAlgorithmName)
 	algorithm = php_crypto_hash_get_algorithm_name(ZEND_THIS, &rv);
 	RETURN_ZVAL(algorithm, 1, 0);
 }
-/* }}} */
 
-/* {{{ proto Hash Crypto\Hash::update(string $data)
-	Updates hash */
+/* Updates hash */
 PHP_METHOD(Crypto_Hash, update)
 {
 	php_crypto_hash_object *intern;
@@ -384,26 +352,20 @@ PHP_METHOD(Crypto_Hash, update)
 	php_crypto_hash_update(intern, data, data_len);
 	ZVAL_ZVAL(return_value, ZEND_THIS, 1, 0);
 }
-/* }}} */
 
-/* {{{ proto string Crypto\Hash::digest()
-	Return hash digest in raw foramt */
+/* Return hash digest in raw format */
 PHP_METHOD(Crypto_Hash, digest)
 {
 	php_crypto_hash_digest(INTERNAL_FUNCTION_PARAM_PASSTHRU, 0);
 }
-/* }}} */
 
-/* {{{ proto string Crypto\Hash::hexdigest()
-	Return hash digest in hex format */
+/* Return hash digest in hex format */
 PHP_METHOD(Crypto_Hash, hexdigest)
 {
 	php_crypto_hash_digest(INTERNAL_FUNCTION_PARAM_PASSTHRU, 1);
 }
-/* }}} */
 
-/* {{{ proto int Crypto\Hash::getBlockSize()
-	Returns hash block size */
+/* Returns hash block size */
 PHP_METHOD(Crypto_Hash, getBlockSize)
 {
 	if (zend_parse_parameters_none() == FAILURE) {
@@ -412,10 +374,8 @@ PHP_METHOD(Crypto_Hash, getBlockSize)
 
 	RETURN_LONG(EVP_MD_get_block_size(Z_CRYPTO_HASH_P(ZEND_THIS)->alg));
 }
-/* }}} */
 
-/* {{{ proto int Crypto\Hash::getSize()
-	Returns hash size */
+/* Returns hash size */
 PHP_METHOD(Crypto_Hash, getSize)
 {
 	if (zend_parse_parameters_none() == FAILURE) {
@@ -424,4 +384,3 @@ PHP_METHOD(Crypto_Hash, getSize)
 
 	RETURN_LONG(EVP_MD_get_size(Z_CRYPTO_HASH_P(ZEND_THIS)->alg));
 }
-/* }}} */

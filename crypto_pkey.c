@@ -208,15 +208,12 @@ static const OSSL_PARAM php_crypto_pkey_export_private_options[] = {
 	OSSL_PARAM_END
 };
 
-/* {{{ php_crypto_pkey_object_free */
 static void php_crypto_pkey_object_free(zend_object *object)
 {
 	EVP_PKEY_free(php_crypto_pkey_from_obj(object)->pkey);
 	zend_object_std_dtor(object);
 }
-/* }}} */
 
-/* {{{ php_crypto_pkey_object_create */
 static zend_object *php_crypto_pkey_object_create(zend_class_entry *class_type)
 {
 	php_crypto_pkey_object *intern = zend_object_alloc(sizeof(*intern), class_type);
@@ -227,9 +224,7 @@ static zend_object *php_crypto_pkey_object_create(zend_class_entry *class_type)
 
 	return &intern->std;
 }
-/* }}} */
 
-/* {{{ php_crypto_pkey_object_clone */
 static zend_object *php_crypto_pkey_object_clone(php_crypto_handler_object *handler_object)
 {
 	zend_object *old_object = PHP_CRYPTO_HANDLER_OBJ(handler_object);
@@ -245,18 +240,14 @@ static zend_object *php_crypto_pkey_object_clone(php_crypto_handler_object *hand
 
 	return new_object;
 }
-/* }}} */
 
-/* {{{ php_crypto_pkey_object_compare
-	The objects have no properties so different keys would be equal if the standard handler was
-	used. It is not called if it is the same object. */
+/* The objects have no properties so different keys would be equal if the standard handler was
+ * used. It is not called if it is the same object. */
 static int php_crypto_pkey_object_compare(zval *object1, zval *object2)
 {
 	return 1;
 }
-/* }}} */
 
-/* {{{ php_crypto_pkey_object_init */
 static void php_crypto_pkey_object_init(
 		zval *object, const php_crypto_pkey_kind *kind, EVP_PKEY *pkey)
 {
@@ -265,11 +256,9 @@ static void php_crypto_pkey_object_init(
 	/* the functions can leave errors even if they succeed */
 	php_crypto_clear_openssl_errors();
 }
-/* }}} */
 
-/* {{{ php_crypto_pkey_get
-	Returns key or throws error if it is an object of the user class that was created without
-	constructor. */
+/* Returns key or throws error if it is an object of the user class that was created without
+ * constructor. */
 static EVP_PKEY *php_crypto_pkey_get(zval *object)
 {
 	EVP_PKEY *pkey = Z_CRYPTO_PKEY_P(object)->pkey;
@@ -281,9 +270,7 @@ static EVP_PKEY *php_crypto_pkey_get(zval *object)
 
 	return pkey;
 }
-/* }}} */
 
-/* {{{ php_crypto_pkey_get_kind */
 static const php_crypto_pkey_kind *php_crypto_pkey_get_kind(zval *object)
 {
 	if (Z_OBJCE_P(object) == php_crypto_private_key_ce) {
@@ -294,7 +281,6 @@ static const php_crypto_pkey_kind *php_crypto_pkey_get_kind(zval *object)
 	}
 	return &php_crypto_pkey_kind_domain;
 }
-/* }}} */
 
 /* PASSPHRASE */
 
@@ -307,8 +293,7 @@ typedef struct {
 	bool requested;
 } php_crypto_pkey_passphrase;
 
-/* {{{ php_crypto_pkey_passphrase_callback
-	OpenSSL can request the passphrase more times for a single key so the value is saved. */
+/* OpenSSL can request the passphrase more times for a single key so the value is saved. */
 static int php_crypto_pkey_passphrase_callback(char *buf, int size, int rwflag, void *arg)
 {
 	php_crypto_pkey_passphrase *passphrase = (php_crypto_pkey_passphrase *) arg;
@@ -346,19 +331,15 @@ static int php_crypto_pkey_passphrase_callback(char *buf, int size, int rwflag, 
 
 	return (int) ZSTR_LEN(passphrase->value);
 }
-/* }}} */
 
 /* MODULE FUNCTIONS */
 
-/* {{{ php_crypto_pkey_class_init */
 static void php_crypto_pkey_class_init(zend_class_entry *ce)
 {
 	PHP_CRYPTO_CLASS_NOT_SERIALIZABLE(ce);
 	ce->create_object = php_crypto_pkey_object_create;
 }
-/* }}} */
 
-/* {{{ PHP_MINIT_FUNCTION */
 PHP_MINIT_FUNCTION(crypto_pkey)
 {
 	/* PKey classes */
@@ -392,9 +373,7 @@ PHP_MINIT_FUNCTION(crypto_pkey)
 
 	return php_crypto_pkey_ui_method ? SUCCESS : FAILURE;
 }
-/* }}} */
 
-/* {{{ PHP_MSHUTDOWN_FUNCTION */
 PHP_MSHUTDOWN_FUNCTION(crypto_pkey)
 {
 	UI_destroy_method(php_crypto_pkey_ui_method);
@@ -402,12 +381,10 @@ PHP_MSHUTDOWN_FUNCTION(crypto_pkey)
 
 	return SUCCESS;
 }
-/* }}} */
 
 /* LOADING */
 
-/* {{{ php_crypto_pkey_get_uri_path
-	Returns path if the URI is a file or NULL if it is handled by other OpenSSL store loader. */
+/* Returns path if the URI is a file or NULL if it is handled by other OpenSSL store loader. */
 static const char *php_crypto_pkey_get_uri_path(const char *uri)
 {
 	const char *p = uri;
@@ -451,9 +428,7 @@ static const char *php_crypto_pkey_get_uri_path(const char *uri)
 
 	return NULL;
 }
-/* }}} */
 
-/* {{{ php_crypto_pkey_copy_bio */
 static int php_crypto_pkey_copy_bio(BIO *dst, BIO *src)
 {
 	char buf[4096];
@@ -469,11 +444,9 @@ static int php_crypto_pkey_copy_bio(BIO *dst, BIO *src)
 
 	return len == 0 ? SUCCESS : FAILURE;
 }
-/* }}} */
 
-/* {{{ php_crypto_pkey_read_file
-	Returns memory bio with the content of the file. The store cannot use the file directly because
-	it never ends if the reading fails (e.g. if it is a directory). */
+/* Returns memory bio with the content of the file. The store cannot use the file directly because
+ * it never ends if the reading fails (e.g. if it is a directory). */
 static BIO *php_crypto_pkey_read_file(const php_crypto_pkey_kind *kind, const char *path)
 {
 	char *realpath;
@@ -504,10 +477,8 @@ static BIO *php_crypto_pkey_read_file(const php_crypto_pkey_kind *kind, const ch
 
 	return bio;
 }
-/* }}} */
 
-/* {{{ php_crypto_pkey_store_get
-	Returns the first object of the requested type. */
+/* Returns the first object of the requested type. */
 static EVP_PKEY *php_crypto_pkey_store_get(OSSL_STORE_CTX *ctx,
 		const php_crypto_pkey_kind *kind, php_crypto_pkey_passphrase *passphrase, bool *undecrypted)
 {
@@ -550,10 +521,8 @@ static EVP_PKEY *php_crypto_pkey_store_get(OSSL_STORE_CTX *ctx,
 
 	return pkey;
 }
-/* }}} */
 
-/* {{{ php_crypto_pkey_load
-	Loads key from bio or uri if the bio is NULL. */
+/* Loads key from bio or uri if the bio is NULL. */
 static EVP_PKEY *php_crypto_pkey_load(const php_crypto_pkey_kind *kind,
 		BIO *bio, const char *uri, zval *passphrase_source, const char *properties)
 {
@@ -598,10 +567,8 @@ done:
 
 	return pkey;
 }
-/* }}} */
 
-/* {{{ php_crypto_pkey_fn_load
-	Implementation of load and fromString for all classes. */
+/* Implementation of load and fromString for all classes. */
 static void php_crypto_pkey_fn_load(
 		INTERNAL_FUNCTION_PARAMETERS, const php_crypto_pkey_kind *kind, bool is_uri)
 {
@@ -655,12 +622,10 @@ static void php_crypto_pkey_fn_load(
 		php_crypto_pkey_object_init(return_value, kind, pkey);
 	}
 }
-/* }}} */
 
 /* PARAMETERS */
 
-/* {{{ php_crypto_pkey_todata
-	Exports the selected part of the key. The return value is true if it is exported. */
+/* Exports the selected part of the key. The return value is true if it is exported. */
 static bool php_crypto_pkey_todata(EVP_PKEY *pkey, int selection, OSSL_PARAM **params)
 {
 	*params = NULL;
@@ -674,10 +639,8 @@ static bool php_crypto_pkey_todata(EVP_PKEY *pkey, int selection, OSSL_PARAM **p
 	return selection == EVP_PKEY_KEY_PARAMETERS
 			&& EVP_PKEY_todata(pkey, OSSL_KEYMGMT_SELECT_DOMAIN_PARAMETERS, params) > 0;
 }
-/* }}} */
 
-/* {{{ php_crypto_pkey_settable
-	Returns the list of the parameters that can be imported for the selection. */
+/* Returns the list of the parameters that can be imported for the selection. */
 static const OSSL_PARAM *php_crypto_pkey_settable(EVP_PKEY *pkey, int selection)
 {
 	EVP_PKEY_CTX *ctx = EVP_PKEY_CTX_new_from_pkey(NULL, pkey, NULL);
@@ -688,10 +651,8 @@ static const OSSL_PARAM *php_crypto_pkey_settable(EVP_PKEY *pkey, int selection)
 
 	return settable;
 }
-/* }}} */
 
-/* {{{ php_crypto_pkey_export_params
-	Returns exported parameters and sets settable to the list of those that can be imported. */
+/* Returns exported parameters and sets settable to the list of those that can be imported. */
 static OSSL_PARAM *php_crypto_pkey_export_params(
 		EVP_PKEY *pkey, int selection, const OSSL_PARAM **settable)
 {
@@ -704,11 +665,9 @@ static OSSL_PARAM *php_crypto_pkey_export_params(
 
 	return params;
 }
-/* }}} */
 
-/* {{{ php_crypto_pkey_has_selection
-	Checks whether the key contains data that are specific for the selection (e.g. the private
-	part for key pair) because OpenSSL does not report if they are missing. */
+/* Checks whether the key contains data that are specific for the selection (e.g. the private
+ * part for key pair) because OpenSSL does not report if they are missing. */
 static bool php_crypto_pkey_has_selection(EVP_PKEY *pkey, int selection)
 {
 	const OSSL_PARAM *settable, *base_settable = NULL, *param;
@@ -747,10 +706,8 @@ static bool php_crypto_pkey_has_selection(EVP_PKEY *pkey, int selection)
 
 	return found;
 }
-/* }}} */
 
-/* {{{ php_crypto_pkey_check_selection
-	Emits error if the key does not contain the part that is required by its kind. */
+/* Emits error if the key does not contain the part that is required by its kind. */
 static int php_crypto_pkey_check_selection(const php_crypto_pkey_kind *kind, EVP_PKEY *pkey)
 {
 	if (php_crypto_pkey_has_selection(pkey, kind->selection)) {
@@ -768,9 +725,7 @@ static int php_crypto_pkey_check_selection(const php_crypto_pkey_kind *kind, EVP
 
 	return FAILURE;
 }
-/* }}} */
 
-/* {{{ php_crypto_pkey_ctx_create */
 static EVP_PKEY_CTX *php_crypto_pkey_ctx_create(const char *algorithm, const char *properties)
 {
 	EVP_PKEY_CTX *ctx = EVP_PKEY_CTX_new_from_name(NULL, algorithm, properties);
@@ -781,10 +736,8 @@ static EVP_PKEY_CTX *php_crypto_pkey_ctx_create(const char *algorithm, const cha
 
 	return ctx;
 }
-/* }}} */
 
-/* {{{ php_crypto_pkey_fn_from_params
-	Implementation of fromParams for all classes. */
+/* Implementation of fromParams for all classes. */
 static void php_crypto_pkey_fn_from_params(
 		INTERNAL_FUNCTION_PARAMETERS, const php_crypto_pkey_kind *kind)
 {
@@ -829,10 +782,8 @@ static void php_crypto_pkey_fn_from_params(
 	}
 	EVP_PKEY_CTX_free(ctx);
 }
-/* }}} */
 
-/* {{{ php_crypto_pkey_extract
-	Creates object that contains only part of the key (public key or domain parameters). */
+/* Creates object that contains only part of the key (public key or domain parameters). */
 static void php_crypto_pkey_extract(
 		zval *return_value, const php_crypto_pkey_kind *kind, EVP_PKEY *pkey)
 {
@@ -855,10 +806,8 @@ static void php_crypto_pkey_extract(
 	OSSL_PARAM_free(params);
 	EVP_PKEY_CTX_free(ctx);
 }
-/* }}} */
 
-/* {{{ php_crypto_pkey_fn_get_params
-	Implementation of getParams that returns only parameters accepted by fromParams. */
+/* Implementation of getParams that returns only parameters accepted by fromParams. */
 static void php_crypto_pkey_fn_get_params(INTERNAL_FUNCTION_PARAMETERS)
 {
 	const php_crypto_pkey_kind *kind;
@@ -889,11 +838,9 @@ static void php_crypto_pkey_fn_get_params(INTERNAL_FUNCTION_PARAMETERS)
 	OSSL_PARAM_free(params);
 	php_crypto_clear_openssl_errors();
 }
-/* }}} */
 
-/* {{{ php_crypto_pkey_get_exported_param
-	Gets the same value as it is returned by getParams. It has to be used first because some of
-	the parameters are not gettable or their size cannot be found out in all versions. */
+/* Gets the same value as it is returned by getParams. It has to be used first because some of
+ * the parameters are not gettable or their size cannot be found out in all versions. */
 static int php_crypto_pkey_get_exported_param(
 		EVP_PKEY *pkey, int selection, const char *name, zval *value)
 {
@@ -912,9 +859,7 @@ static int php_crypto_pkey_get_exported_param(
 
 	return result;
 }
-/* }}} */
 
-/* {{{ php_crypto_pkey_get_param */
 static int php_crypto_pkey_get_param(EVP_PKEY *pkey, const OSSL_PARAM *def, zval *value)
 {
 	OSSL_PARAM params[2];
@@ -967,10 +912,8 @@ static int php_crypto_pkey_get_param(EVP_PKEY *pkey, const OSSL_PARAM *def, zval
 
 	return rc ? SUCCESS : FAILURE;
 }
-/* }}} */
 
-/* {{{ php_crypto_pkey_fn_get_param
-	Implementation of getParam. */
+/* Implementation of getParam. */
 static void php_crypto_pkey_fn_get_param(INTERNAL_FUNCTION_PARAMETERS)
 {
 	const OSSL_PARAM *gettable, *def;
@@ -1003,13 +946,11 @@ static void php_crypto_pkey_fn_get_param(INTERNAL_FUNCTION_PARAMETERS)
 	php_crypto_clear_openssl_errors();
 	RETURN_ZVAL(&value, 0, 0);
 }
-/* }}} */
 
 /* OPERATION CONTEXT */
 
-/* {{{ php_crypto_pkey_ctx_set_params
-	Sets parameters of the initialized operation. If OpenSSL does not accept the values, then
-	the operation specific error, that can use the algorithm name, is emitted. */
+/* Sets parameters of the initialized operation. If OpenSSL does not accept the values, then
+ * the operation specific error, that can use the algorithm name, is emitted. */
 static int php_crypto_pkey_ctx_set_params(
 		EVP_PKEY_CTX *ctx, HashTable *values, const char *error_name, const char *algorithm)
 {
@@ -1035,11 +976,9 @@ static int php_crypto_pkey_ctx_set_params(
 
 	return SUCCESS;
 }
-/* }}} */
 
 /* GENERATING */
 
-/* {{{ php_crypto_pkey_ctx_generate */
 static void php_crypto_pkey_ctx_generate(zval *return_value, EVP_PKEY_CTX *ctx,
 		const php_crypto_pkey_kind *kind, const char *algorithm, HashTable *values)
 {
@@ -1066,10 +1005,8 @@ static void php_crypto_pkey_ctx_generate(zval *return_value, EVP_PKEY_CTX *ctx,
 		php_crypto_pkey_object_init(return_value, kind, pkey);
 	}
 }
-/* }}} */
 
-/* {{{ php_crypto_pkey_fn_generate
-	Implementation of generate for all classes. */
+/* Implementation of generate for all classes. */
 static void php_crypto_pkey_fn_generate(
 		INTERNAL_FUNCTION_PARAMETERS, const php_crypto_pkey_kind *kind)
 {
@@ -1090,12 +1027,10 @@ static void php_crypto_pkey_fn_generate(
 		EVP_PKEY_CTX_free(ctx);
 	}
 }
-/* }}} */
 
 /* EXPORT */
 
-/* {{{ php_crypto_pkey_export_encrypted_check
-	Checks that the data were encrypted because some structures ignore the cipher. */
+/* Checks that the data were encrypted because some structures ignore the cipher. */
 static bool php_crypto_pkey_export_encrypted_check(
 		bool pem, const char *structure, const unsigned char *data, size_t data_len)
 {
@@ -1106,10 +1041,8 @@ static bool php_crypto_pkey_export_encrypted_check(
 	return pem && zend_memnstr((const char *) data, "ENCRYPTED", sizeof("ENCRYPTED") - 1,
 			(const char *) data + data_len) != NULL;
 }
-/* }}} */
 
-/* {{{ php_crypto_pkey_fn_export
-	Implementation of toPEM and toDER for all classes. */
+/* Implementation of toPEM and toDER for all classes. */
 static void php_crypto_pkey_fn_export(INTERNAL_FUNCTION_PARAMETERS, bool pem)
 {
 	const php_crypto_pkey_kind *kind = php_crypto_pkey_get_kind(ZEND_THIS);
@@ -1190,12 +1123,10 @@ done:
 		efree(options);
 	}
 }
-/* }}} */
 
 /* OPERATIONS */
 
-/* {{{ php_crypto_pkey_ctx_derive
-	Derives secret from the initialized context with the private key. */
+/* Derives secret from the initialized context with the private key. */
 static zend_string *php_crypto_pkey_ctx_derive(EVP_PKEY_CTX *ctx)
 {
 	zend_string *secret = NULL;
@@ -1220,11 +1151,9 @@ static zend_string *php_crypto_pkey_ctx_derive(EVP_PKEY_CTX *ctx)
 
 	return secret;
 }
-/* }}} */
 
-/* {{{ php_crypto_pkey_ctx_set_kem_operation
-	The operation has no default before OpenSSL 3.5 so set the same one that is used there. It is
-	called before setting of the user parameters so it can be changed by them. */
+/* The operation has no default before OpenSSL 3.5 so set the same one that is used there. It is
+ * called before setting of the user parameters so it can be changed by them. */
 static void php_crypto_pkey_ctx_set_kem_operation(EVP_PKEY_CTX *ctx, EVP_PKEY *pkey)
 {
 	const char *operation;
@@ -1244,10 +1173,8 @@ static void php_crypto_pkey_ctx_set_kem_operation(EVP_PKEY_CTX *ctx, EVP_PKEY *p
 	/* if it fails, then the operation is not set and the following call fails too */
 	EVP_PKEY_CTX_set_kem_op(ctx, operation);
 }
-/* }}} */
 
-/* {{{ php_crypto_pkey_ctx_create_kem
-	Creates context that is initialized for encapsulation or decapsulation. */
+/* Creates context that is initialized for encapsulation or decapsulation. */
 static EVP_PKEY_CTX *php_crypto_pkey_ctx_create_kem(EVP_PKEY *pkey, HashTable *values,
 		int (*init)(EVP_PKEY_CTX *, const OSSL_PARAM *), const char *error_name)
 {
@@ -1271,9 +1198,7 @@ static EVP_PKEY_CTX *php_crypto_pkey_ctx_create_kem(EVP_PKEY *pkey, HashTable *v
 
 	return NULL;
 }
-/* }}} */
 
-/* {{{ php_crypto_pkey_ctx_encapsulate */
 static int php_crypto_pkey_ctx_encapsulate(
 		EVP_PKEY_CTX *ctx, zend_string **ciphertext, zend_string **secret)
 {
@@ -1304,9 +1229,7 @@ static int php_crypto_pkey_ctx_encapsulate(
 
 	return SUCCESS;
 }
-/* }}} */
 
-/* {{{ php_crypto_pkey_ctx_decapsulate */
 static zend_string *php_crypto_pkey_ctx_decapsulate(
 		EVP_PKEY_CTX *ctx, const unsigned char *ciphertext, size_t ciphertext_len)
 {
@@ -1330,10 +1253,8 @@ static zend_string *php_crypto_pkey_ctx_decapsulate(
 
 	return secret;
 }
-/* }}} */
 
-/* {{{ php_crypto_pkey_ctx_crypt
-	Encrypts or decrypts data using the initialized context. */
+/* Encrypts or decrypts data using the initialized context. */
 static zend_string *php_crypto_pkey_ctx_crypt(
 		EVP_PKEY_CTX *ctx, const unsigned char *data, size_t data_len, bool encrypt)
 {
@@ -1359,10 +1280,8 @@ static zend_string *php_crypto_pkey_ctx_crypt(
 
 	return result;
 }
-/* }}} */
 
-/* {{{ php_crypto_pkey_fn_crypt
-	Implementation of encrypt and decrypt. */
+/* Implementation of encrypt and decrypt. */
 static void php_crypto_pkey_fn_crypt(INTERNAL_FUNCTION_PARAMETERS, bool encrypt)
 {
 	char *data;
@@ -1401,10 +1320,8 @@ static void php_crypto_pkey_fn_crypt(INTERNAL_FUNCTION_PARAMETERS, bool encrypt)
 	}
 	EVP_PKEY_CTX_free(ctx);
 }
-/* }}} */
 
-/* {{{ php_crypto_pkey_signature_init
-	Initializes context for signing or verifying. */
+/* Initializes context for signing or verifying. */
 static int php_crypto_pkey_signature_init(EVP_MD_CTX *ctx, EVP_PKEY_CTX **pkey_ctx,
 		EVP_PKEY *pkey, const char *digest, bool verify)
 {
@@ -1412,11 +1329,9 @@ static int php_crypto_pkey_signature_init(EVP_MD_CTX *ctx, EVP_PKEY_CTX **pkey_c
 			EVP_DigestVerifyInit_ex(ctx, pkey_ctx, digest, NULL, NULL, pkey, NULL) :
 			EVP_DigestSignInit_ex(ctx, pkey_ctx, digest, NULL, NULL, pkey, NULL);
 }
-/* }}} */
 
-/* {{{ php_crypto_pkey_signature_error
-	Emits error for failed initialization. OpenSSL does not differentiate between not supported
-	key and digest so find out whether it works without digest. */
+/* Emits error for failed initialization. OpenSSL does not differentiate between not supported
+ * key and digest so find out whether it works without digest. */
 static void php_crypto_pkey_signature_error(EVP_PKEY *pkey, const char *digest, bool verify)
 {
 	bool supported = false;
@@ -1439,10 +1354,8 @@ static void php_crypto_pkey_signature_error(EVP_PKEY *pkey, const char *digest, 
 				EVP_PKEY_get0_type_name(pkey));
 	}
 }
-/* }}} */
 
-/* {{{ php_crypto_pkey_signature_ctx_create
-	Creates context that is initialized for signing or verifying. */
+/* Creates context that is initialized for signing or verifying. */
 static EVP_MD_CTX *php_crypto_pkey_signature_ctx_create(
 		EVP_PKEY *pkey, const char *digest, size_t digest_len, HashTable *values, bool verify)
 {
@@ -1462,9 +1375,7 @@ static EVP_MD_CTX *php_crypto_pkey_signature_ctx_create(
 
 	return NULL;
 }
-/* }}} */
 
-/* {{{ php_crypto_pkey_signature_ctx_sign */
 static zend_string *php_crypto_pkey_signature_ctx_sign(
 		EVP_MD_CTX *ctx, const unsigned char *data, size_t data_len)
 {
@@ -1489,11 +1400,9 @@ static zend_string *php_crypto_pkey_signature_ctx_sign(
 
 	return signature;
 }
-/* }}} */
 
 /* OTHER SHARED METHODS */
 
-/* {{{ php_crypto_pkey_fn_get_algorithm_name */
 static void php_crypto_pkey_fn_get_algorithm_name(INTERNAL_FUNCTION_PARAMETERS)
 {
 	EVP_PKEY *pkey;
@@ -1504,9 +1413,7 @@ static void php_crypto_pkey_fn_get_algorithm_name(INTERNAL_FUNCTION_PARAMETERS)
 
 	RETURN_STRING(EVP_PKEY_get0_type_name(pkey));
 }
-/* }}} */
 
-/* {{{ php_crypto_pkey_fn_check */
 static void php_crypto_pkey_fn_check(INTERNAL_FUNCTION_PARAMETERS)
 {
 	const php_crypto_pkey_kind *kind = php_crypto_pkey_get_kind(ZEND_THIS);
@@ -1538,9 +1445,7 @@ static void php_crypto_pkey_fn_check(INTERNAL_FUNCTION_PARAMETERS)
 
 	RETURN_BOOL(rc > 0);
 }
-/* }}} */
 
-/* {{{ php_crypto_pkey_fn_equals */
 static void php_crypto_pkey_fn_equals(INTERNAL_FUNCTION_PARAMETERS, zend_class_entry *ce)
 {
 	zval *object;
@@ -1560,11 +1465,9 @@ static void php_crypto_pkey_fn_equals(INTERNAL_FUNCTION_PARAMETERS, zend_class_e
 	/* it is negative if the keys have different types */
 	RETURN_BOOL(rc == 1);
 }
-/* }}} */
 
 /* PKEY METHODS */
 
-/* {{{ php_crypto_pkey_add_names */
 static void php_crypto_pkey_add_names(EVP_KEYMGMT *keymgmt, void *arg)
 {
 	if (((php_crypto_names *) arg)->aliases) {
@@ -1573,27 +1476,20 @@ static void php_crypto_pkey_add_names(EVP_KEYMGMT *keymgmt, void *arg)
 		php_crypto_names_add(EVP_KEYMGMT_get0_name(keymgmt), arg);
 	}
 }
-/* }}} */
 
-/* {{{ php_crypto_pkey_do_all_provided */
 static void php_crypto_pkey_do_all_provided(php_crypto_names *names)
 {
 	EVP_KEYMGMT_do_all_provided(NULL, php_crypto_pkey_add_names, names);
 }
-/* }}} */
 
-/* {{{ proto static array Crypto\PKey::getAlgorithms(bool $aliases = false,
-			string $prefix = null)
-	Returns key algorithms */
+/* Returns key algorithms */
 PHP_METHOD(Crypto_PKey, getAlgorithms)
 {
 	php_crypto_fn_get_provided_names(INTERNAL_FUNCTION_PARAM_PASSTHRU,
 			php_crypto_pkey_do_all_provided);
 }
-/* }}} */
 
-/* {{{ proto static bool Crypto\PKey::hasAlgorithm(string $algorithm)
-	Finds out whether algorithm exists */
+/* Finds out whether algorithm exists */
 PHP_METHOD(Crypto_PKey, hasAlgorithm)
 {
 	char *algorithm;
@@ -1612,25 +1508,19 @@ PHP_METHOD(Crypto_PKey, hasAlgorithm)
 	RETVAL_BOOL(keymgmt != NULL);
 	EVP_KEYMGMT_free(keymgmt);
 }
-/* }}} */
 
-/* {{{ proto private Crypto\PKey::__construct()
-	The objects are created only by static methods */
+/* The objects are created only by static methods */
 PHP_METHOD(Crypto_PKey, __construct)
 {
 }
-/* }}} */
 
-/* {{{ proto string Crypto\PKey::getAlgorithmName()
-	Returns name of the key algorithm */
+/* Returns name of the key algorithm */
 PHP_METHOD(Crypto_PKey, getAlgorithmName)
 {
 	php_crypto_pkey_fn_get_algorithm_name(INTERNAL_FUNCTION_PARAM_PASSTHRU);
 }
-/* }}} */
 
-/* {{{ proto string Crypto\PKey::getProviderName()
-	Returns name of the OpenSSL provider that holds the key */
+/* Returns name of the OpenSSL provider that holds the key */
 PHP_METHOD(Crypto_PKey, getProviderName)
 {
 	const OSSL_PROVIDER *provider;
@@ -1643,10 +1533,8 @@ PHP_METHOD(Crypto_PKey, getProviderName)
 	provider = EVP_PKEY_get0_provider(pkey);
 	RETURN_STRING(provider ? OSSL_PROVIDER_get0_name(provider) : "");
 }
-/* }}} */
 
-/* {{{ proto int Crypto\PKey::getBits()
-	Returns size of the key in bits */
+/* Returns size of the key in bits */
 PHP_METHOD(Crypto_PKey, getBits)
 {
 	EVP_PKEY *pkey;
@@ -1657,10 +1545,8 @@ PHP_METHOD(Crypto_PKey, getBits)
 
 	RETURN_LONG(EVP_PKEY_get_bits(pkey));
 }
-/* }}} */
 
-/* {{{ proto int Crypto\PKey::getSecurityBits()
-	Returns security strength of the key in bits */
+/* Returns security strength of the key in bits */
 PHP_METHOD(Crypto_PKey, getSecurityBits)
 {
 	EVP_PKEY *pkey;
@@ -1671,42 +1557,32 @@ PHP_METHOD(Crypto_PKey, getSecurityBits)
 
 	RETURN_LONG(EVP_PKEY_get_security_bits(pkey));
 }
-/* }}} */
 
-/* {{{ proto mixed Crypto\PKey::getParam(string $name)
-	Returns value of the key parameter or null if the key does not contain it */
+/* Returns value of the key parameter or null if the key does not contain it */
 PHP_METHOD(Crypto_PKey, getParam)
 {
 	php_crypto_pkey_fn_get_param(INTERNAL_FUNCTION_PARAM_PASSTHRU);
 }
-/* }}} */
 
-/* {{{ proto array Crypto\PKey::getParams()
-	Returns all parameters that are necessary for creating of the key */
+/* Returns all parameters that are necessary for creating of the key */
 PHP_METHOD(Crypto_PKey, getParams)
 {
 	php_crypto_pkey_fn_get_params(INTERNAL_FUNCTION_PARAM_PASSTHRU);
 }
-/* }}} */
 
-/* {{{ proto bool Crypto\PKey::check()
-	Checks whether the key is valid */
+/* Checks whether the key is valid */
 PHP_METHOD(Crypto_PKey, check)
 {
 	php_crypto_pkey_fn_check(INTERNAL_FUNCTION_PARAM_PASSTHRU);
 }
-/* }}} */
 
-/* {{{ proto bool Crypto\PKey::equals(PKey $key)
-	Checks whether the public parts of the keys are equal */
+/* Checks whether the public parts of the keys are equal */
 PHP_METHOD(Crypto_PKey, equals)
 {
 	php_crypto_pkey_fn_equals(INTERNAL_FUNCTION_PARAM_PASSTHRU, php_crypto_pkey_ce);
 }
-/* }}} */
 
-/* {{{ proto DomainParameters Crypto\PKey::getDomainParameters()
-	Returns domain parameters of the key */
+/* Returns domain parameters of the key */
 PHP_METHOD(Crypto_PKey, getDomainParameters)
 {
 	EVP_PKEY *pkey;
@@ -1717,48 +1593,34 @@ PHP_METHOD(Crypto_PKey, getDomainParameters)
 
 	php_crypto_pkey_extract(return_value, &php_crypto_pkey_kind_domain, pkey);
 }
-/* }}} */
 
 /* PRIVATE KEY METHODS */
 
-/* {{{ proto static PrivateKey Crypto\PrivateKey::load(string $uri, mixed $passphrase = null,
-			string $properties = null)
-	Loads private key from the file or other location supported by OpenSSL store */
+/* Loads private key from the file or other location supported by OpenSSL store */
 PHP_METHOD(Crypto_PrivateKey, load)
 {
 	php_crypto_pkey_fn_load(INTERNAL_FUNCTION_PARAM_PASSTHRU, &php_crypto_pkey_kind_private, true);
 }
-/* }}} */
 
-/* {{{ proto static PrivateKey Crypto\PrivateKey::fromString(string $data, mixed $passphrase = null,
-			string $properties = null)
-	Creates private key from the string in PEM, DER or PKCS#12 format */
+/* Creates private key from the string in PEM, DER or PKCS#12 format */
 PHP_METHOD(Crypto_PrivateKey, fromString)
 {
 	php_crypto_pkey_fn_load(INTERNAL_FUNCTION_PARAM_PASSTHRU, &php_crypto_pkey_kind_private, false);
 }
-/* }}} */
 
-/* {{{ proto static PrivateKey Crypto\PrivateKey::fromParams(string $algorithm, array $params,
-			string $properties = null)
-	Creates private key from the parameters */
+/* Creates private key from the parameters */
 PHP_METHOD(Crypto_PrivateKey, fromParams)
 {
 	php_crypto_pkey_fn_from_params(INTERNAL_FUNCTION_PARAM_PASSTHRU, &php_crypto_pkey_kind_private);
 }
-/* }}} */
 
-/* {{{ proto static PrivateKey Crypto\PrivateKey::generate(string $algorithm, array $params = [],
-			string $properties = null)
-	Generates private key */
+/* Generates private key */
 PHP_METHOD(Crypto_PrivateKey, generate)
 {
 	php_crypto_pkey_fn_generate(INTERNAL_FUNCTION_PARAM_PASSTHRU, &php_crypto_pkey_kind_private);
 }
-/* }}} */
 
-/* {{{ proto PublicKey Crypto\PrivateKey::getPublicKey()
-	Returns public key */
+/* Returns public key */
 PHP_METHOD(Crypto_PrivateKey, getPublicKey)
 {
 	EVP_PKEY *pkey;
@@ -1769,10 +1631,8 @@ PHP_METHOD(Crypto_PrivateKey, getPublicKey)
 
 	php_crypto_pkey_extract(return_value, &php_crypto_pkey_kind_public, pkey);
 }
-/* }}} */
 
-/* {{{ proto string Crypto\PrivateKey::derive(PublicKey $peer, array $params = [])
-	Derives shared secret from the private key and public key of the other side */
+/* Derives shared secret from the private key and public key of the other side */
 PHP_METHOD(Crypto_PrivateKey, derive)
 {
 	zval *peer;
@@ -1805,10 +1665,8 @@ PHP_METHOD(Crypto_PrivateKey, derive)
 	}
 	EVP_PKEY_CTX_free(ctx);
 }
-/* }}} */
 
-/* {{{ proto string Crypto\PrivateKey::decapsulate(string $ciphertext, array $params = [])
-	Returns shared secret that was encapsulated using the public key */
+/* Returns shared secret that was encapsulated using the public key */
 PHP_METHOD(Crypto_PrivateKey, decapsulate)
 {
 	char *ciphertext;
@@ -1840,19 +1698,14 @@ PHP_METHOD(Crypto_PrivateKey, decapsulate)
 	}
 	EVP_PKEY_CTX_free(ctx);
 }
-/* }}} */
 
-/* {{{ proto string Crypto\PrivateKey::decrypt(string $data, array $params = [])
-	Decrypts data that were encrypted using the public key */
+/* Decrypts data that were encrypted using the public key */
 PHP_METHOD(Crypto_PrivateKey, decrypt)
 {
 	php_crypto_pkey_fn_crypt(INTERNAL_FUNCTION_PARAM_PASSTHRU, false);
 }
-/* }}} */
 
-/* {{{ proto string Crypto\PrivateKey::sign(string $data, string $digest = null,
-			array $params = [])
-	Returns signature of the data */
+/* Returns signature of the data */
 PHP_METHOD(Crypto_PrivateKey, sign)
 {
 	char *data, *digest = NULL;
@@ -1882,53 +1735,40 @@ PHP_METHOD(Crypto_PrivateKey, sign)
 	}
 	EVP_MD_CTX_free(ctx);
 }
-/* }}} */
 
-/* {{{ proto string Crypto\PrivateKey::toPEM(string $passphrase = null, array $options = [])
-	Returns private key in PEM format */
+/* Returns private key in PEM format */
 PHP_METHOD(Crypto_PrivateKey, toPEM)
 {
 	php_crypto_pkey_fn_export(INTERNAL_FUNCTION_PARAM_PASSTHRU, true);
 }
-/* }}} */
 
-/* {{{ proto string Crypto\PrivateKey::toDER(string $passphrase = null, array $options = [])
-	Returns private key in DER format */
+/* Returns private key in DER format */
 PHP_METHOD(Crypto_PrivateKey, toDER)
 {
 	php_crypto_pkey_fn_export(INTERNAL_FUNCTION_PARAM_PASSTHRU, false);
 }
-/* }}} */
 
 /* PUBLIC KEY METHODS */
 
-/* {{{ proto static PublicKey Crypto\PublicKey::load(string $uri, string $properties = null)
-	Loads public key from the file or other location supported by OpenSSL store */
+/* Loads public key from the file or other location supported by OpenSSL store */
 PHP_METHOD(Crypto_PublicKey, load)
 {
 	php_crypto_pkey_fn_load(INTERNAL_FUNCTION_PARAM_PASSTHRU, &php_crypto_pkey_kind_public, true);
 }
-/* }}} */
 
-/* {{{ proto static PublicKey Crypto\PublicKey::fromString(string $data, string $properties = null)
-	Creates public key from the string in PEM or DER format */
+/* Creates public key from the string in PEM or DER format */
 PHP_METHOD(Crypto_PublicKey, fromString)
 {
 	php_crypto_pkey_fn_load(INTERNAL_FUNCTION_PARAM_PASSTHRU, &php_crypto_pkey_kind_public, false);
 }
-/* }}} */
 
-/* {{{ proto static PublicKey Crypto\PublicKey::fromParams(string $algorithm, array $params,
-			string $properties = null)
-	Creates public key from the parameters */
+/* Creates public key from the parameters */
 PHP_METHOD(Crypto_PublicKey, fromParams)
 {
 	php_crypto_pkey_fn_from_params(INTERNAL_FUNCTION_PARAM_PASSTHRU, &php_crypto_pkey_kind_public);
 }
-/* }}} */
 
-/* {{{ proto Encapsulation Crypto\PublicKey::encapsulate(array $params = [])
-	Creates shared secret and encapsulates it for the owner of the private key */
+/* Creates shared secret and encapsulates it for the owner of the private key */
 PHP_METHOD(Crypto_PublicKey, encapsulate)
 {
 	HashTable *values = NULL;
@@ -1961,19 +1801,14 @@ PHP_METHOD(Crypto_PublicKey, encapsulate)
 	}
 	EVP_PKEY_CTX_free(ctx);
 }
-/* }}} */
 
-/* {{{ proto string Crypto\PublicKey::encrypt(string $data, array $params = [])
-	Encrypts data for the owner of the private key */
+/* Encrypts data for the owner of the private key */
 PHP_METHOD(Crypto_PublicKey, encrypt)
 {
 	php_crypto_pkey_fn_crypt(INTERNAL_FUNCTION_PARAM_PASSTHRU, true);
 }
-/* }}} */
 
-/* {{{ proto bool Crypto\PublicKey::verify(string $data, string $signature, string $digest = null,
-			array $params = [])
-	Checks whether the signature of the data is valid */
+/* Checks whether the signature of the data is valid */
 PHP_METHOD(Crypto_PublicKey, verify)
 {
 	char *data, *signature, *digest = NULL;
@@ -2003,120 +1838,88 @@ PHP_METHOD(Crypto_PublicKey, verify)
 
 	RETURN_BOOL(rc == 1);
 }
-/* }}} */
 
-/* {{{ proto string Crypto\PublicKey::toPEM(array $options = [])
-	Returns public key in PEM format */
+/* Returns public key in PEM format */
 PHP_METHOD(Crypto_PublicKey, toPEM)
 {
 	php_crypto_pkey_fn_export(INTERNAL_FUNCTION_PARAM_PASSTHRU, true);
 }
-/* }}} */
 
-/* {{{ proto string Crypto\PublicKey::toDER(array $options = [])
-	Returns public key in DER format */
+/* Returns public key in DER format */
 PHP_METHOD(Crypto_PublicKey, toDER)
 {
 	php_crypto_pkey_fn_export(INTERNAL_FUNCTION_PARAM_PASSTHRU, false);
 }
-/* }}} */
 
 /* ENCAPSULATION METHODS */
 
-/* {{{ proto private Crypto\Encapsulation::__construct()
-	The object is created only by PublicKey::encapsulate */
+/* The object is created only by PublicKey::encapsulate */
 PHP_METHOD(Crypto_Encapsulation, __construct)
 {
 }
-/* }}} */
 
 /* DOMAIN PARAMETERS METHODS */
 
-/* {{{ proto static DomainParameters Crypto\DomainParameters::load(string $uri,
-			string $properties = null)
-	Loads domain parameters from the file or other location supported by OpenSSL store */
+/* Loads domain parameters from the file or other location supported by OpenSSL store */
 PHP_METHOD(Crypto_DomainParameters, load)
 {
 	php_crypto_pkey_fn_load(INTERNAL_FUNCTION_PARAM_PASSTHRU, &php_crypto_pkey_kind_domain, true);
 }
-/* }}} */
 
-/* {{{ proto static DomainParameters Crypto\DomainParameters::fromString(string $data,
-			string $properties = null)
-	Creates domain parameters from the string in PEM or DER format */
+/* Creates domain parameters from the string in PEM or DER format */
 PHP_METHOD(Crypto_DomainParameters, fromString)
 {
 	php_crypto_pkey_fn_load(INTERNAL_FUNCTION_PARAM_PASSTHRU, &php_crypto_pkey_kind_domain, false);
 }
-/* }}} */
 
-/* {{{ proto static DomainParameters Crypto\DomainParameters::fromParams(string $algorithm,
-			array $params, string $properties = null)
-	Creates domain parameters from the parameters */
+/* Creates domain parameters from the parameters */
 PHP_METHOD(Crypto_DomainParameters, fromParams)
 {
 	php_crypto_pkey_fn_from_params(INTERNAL_FUNCTION_PARAM_PASSTHRU, &php_crypto_pkey_kind_domain);
 }
-/* }}} */
 
-/* {{{ proto static DomainParameters Crypto\DomainParameters::generate(string $algorithm,
-			array $params = [], string $properties = null)
-	Generates domain parameters */
+/* Generates domain parameters */
 PHP_METHOD(Crypto_DomainParameters, generate)
 {
 	php_crypto_pkey_fn_generate(INTERNAL_FUNCTION_PARAM_PASSTHRU, &php_crypto_pkey_kind_domain);
 }
-/* }}} */
 
-/* {{{ proto private Crypto\DomainParameters::__construct()
-	The objects are created only by static methods */
+/* The objects are created only by static methods */
 PHP_METHOD(Crypto_DomainParameters, __construct)
 {
 }
-/* }}} */
 
-/* {{{ proto string Crypto\DomainParameters::getAlgorithmName()
-	Returns name of the key algorithm */
+/* Returns name of the key algorithm */
 PHP_METHOD(Crypto_DomainParameters, getAlgorithmName)
 {
 	php_crypto_pkey_fn_get_algorithm_name(INTERNAL_FUNCTION_PARAM_PASSTHRU);
 }
-/* }}} */
 
-/* {{{ proto mixed Crypto\DomainParameters::getParam(string $name)
-	Returns value of the parameter or null if it is not set */
+/* Returns value of the parameter or null if it is not set */
 PHP_METHOD(Crypto_DomainParameters, getParam)
 {
 	php_crypto_pkey_fn_get_param(INTERNAL_FUNCTION_PARAM_PASSTHRU);
 }
-/* }}} */
 
-/* {{{ proto array Crypto\DomainParameters::getParams()
-	Returns all parameters */
+/* Returns all parameters */
 PHP_METHOD(Crypto_DomainParameters, getParams)
 {
 	php_crypto_pkey_fn_get_params(INTERNAL_FUNCTION_PARAM_PASSTHRU);
 }
-/* }}} */
 
-/* {{{ proto bool Crypto\DomainParameters::check()
-	Checks whether the parameters are valid */
+/* Checks whether the parameters are valid */
 PHP_METHOD(Crypto_DomainParameters, check)
 {
 	php_crypto_pkey_fn_check(INTERNAL_FUNCTION_PARAM_PASSTHRU);
 }
-/* }}} */
 
-/* {{{ proto bool Crypto\DomainParameters::equals(DomainParameters $parameters)
-	Checks whether the parameters are equal */
+/* Checks whether the parameters are equal */
 PHP_METHOD(Crypto_DomainParameters, equals)
 {
 	php_crypto_pkey_fn_equals(INTERNAL_FUNCTION_PARAM_PASSTHRU, php_crypto_domain_parameters_ce);
 }
-/* }}} */
 
-/* {{{ proto PrivateKey Crypto\DomainParameters::generateKey()
-	Generates private key using the parameters */
+/* Generates private key using the parameters */
 PHP_METHOD(Crypto_DomainParameters, generateKey)
 {
 	EVP_PKEY_CTX *ctx;
@@ -2136,20 +1939,15 @@ PHP_METHOD(Crypto_DomainParameters, generateKey)
 			EVP_PKEY_get0_type_name(pkey), NULL);
 	EVP_PKEY_CTX_free(ctx);
 }
-/* }}} */
 
-/* {{{ proto string Crypto\DomainParameters::toPEM()
-	Returns domain parameters in PEM format */
+/* Returns domain parameters in PEM format */
 PHP_METHOD(Crypto_DomainParameters, toPEM)
 {
 	php_crypto_pkey_fn_export(INTERNAL_FUNCTION_PARAM_PASSTHRU, true);
 }
-/* }}} */
 
-/* {{{ proto string Crypto\DomainParameters::toDER()
-	Returns domain parameters in DER format */
+/* Returns domain parameters in DER format */
 PHP_METHOD(Crypto_DomainParameters, toDER)
 {
 	php_crypto_pkey_fn_export(INTERNAL_FUNCTION_PARAM_PASSTHRU, false);
 }
-/* }}} */

@@ -79,7 +79,6 @@ PHP_CRYPTO_API zend_class_entry *php_crypto_kdf_ce;
 /* object handler */
 static zend_object_handlers php_crypto_kdf_object_handlers;
 
-/* {{{ php_crypto_kdf_reset */
 static void php_crypto_kdf_reset(php_crypto_kdf_object *intern)
 {
 	EVP_KDF_free(intern->kdf);
@@ -89,9 +88,7 @@ static void php_crypto_kdf_reset(php_crypto_kdf_object *intern)
 		intern->params = NULL;
 	}
 }
-/* }}} */
 
-/* {{{ php_crypto_kdf_object_free */
 static void php_crypto_kdf_object_free(zend_object *object)
 {
 	php_crypto_kdf_object *intern = php_crypto_kdf_from_obj(object);
@@ -99,9 +96,7 @@ static void php_crypto_kdf_object_free(zend_object *object)
 	php_crypto_kdf_reset(intern);
 	zend_object_std_dtor(&intern->std);
 }
-/* }}} */
 
-/* {{{ php_crypto_kdf_object_create */
 static zend_object *php_crypto_kdf_object_create(zend_class_entry *class_type)
 {
 	php_crypto_kdf_object *intern = zend_object_alloc(sizeof(*intern), class_type);
@@ -112,9 +107,7 @@ static zend_object *php_crypto_kdf_object_create(zend_class_entry *class_type)
 
 	return &intern->std;
 }
-/* }}} */
 
-/* {{{ php_crypto_kdf_object_clone */
 static zend_object *php_crypto_kdf_object_clone(php_crypto_handler_object *handler_object)
 {
 	zend_object *old_object = PHP_CRYPTO_HANDLER_OBJ(handler_object);
@@ -131,9 +124,7 @@ static zend_object *php_crypto_kdf_object_clone(php_crypto_handler_object *handl
 
 	return new_object;
 }
-/* }}} */
 
-/* {{{ PHP_MINIT_FUNCTION */
 PHP_MINIT_FUNCTION(crypto_kdf)
 {
 	/* KDF class */
@@ -151,11 +142,9 @@ PHP_MINIT_FUNCTION(crypto_kdf)
 
 	return SUCCESS;
 }
-/* }}} */
 
 /* METHODS */
 
-/* {{{ php_crypto_kdf_add_names */
 static void php_crypto_kdf_add_names(EVP_KDF *kdf, void *arg)
 {
 	if (((php_crypto_names *) arg)->aliases) {
@@ -164,27 +153,20 @@ static void php_crypto_kdf_add_names(EVP_KDF *kdf, void *arg)
 		php_crypto_names_add(EVP_KDF_get0_name(kdf), arg);
 	}
 }
-/* }}} */
 
-/* {{{ php_crypto_kdf_do_all_provided */
 static void php_crypto_kdf_do_all_provided(php_crypto_names *names)
 {
 	EVP_KDF_do_all_provided(NULL, php_crypto_kdf_add_names, names);
 }
-/* }}} */
 
-/* {{{ proto static array Crypto\KDF::getAlgorithms(bool $aliases = false,
-			string $prefix = null)
-	Returns KDF algorithms */
+/* Returns KDF algorithms */
 PHP_METHOD(Crypto_KDF, getAlgorithms)
 {
 	php_crypto_fn_get_provided_names(INTERNAL_FUNCTION_PARAM_PASSTHRU,
 			php_crypto_kdf_do_all_provided);
 }
-/* }}} */
 
-/* {{{ proto static bool Crypto\KDF::hasAlgorithm(string $algorithm)
-	Finds out whether algorithm exists */
+/* Finds out whether algorithm exists */
 PHP_METHOD(Crypto_KDF, hasAlgorithm)
 {
 	char *algorithm;
@@ -203,19 +185,15 @@ PHP_METHOD(Crypto_KDF, hasAlgorithm)
 	RETVAL_BOOL(kdf != NULL);
 	EVP_KDF_free(kdf);
 }
-/* }}} */
 
-/* {{{ php_crypto_kdf_params_create */
 static OSSL_PARAM *php_crypto_kdf_params_create(EVP_KDF *kdf, HashTable *values)
 {
 	return php_crypto_params_create(EVP_KDF_settable_ctx_params(kdf),
 			php_crypto_kdf_excluded_params, values,
 			PHP_CRYPTO_ERROR_INFO_NAME(KDF), PHP_CRYPTO_EXCEPTION_CE(KDF));
 }
-/* }}} */
 
-/* {{{ php_crypto_kdf_merge_params
-	Adds values to the target. The references are not kept so the values cannot be changed later. */
+/* Adds values to the target. The references are not kept so the values cannot be changed later. */
 static void php_crypto_kdf_merge_params(HashTable *target, HashTable *source)
 {
 	zend_string *key;
@@ -227,10 +205,8 @@ static void php_crypto_kdf_merge_params(HashTable *target, HashTable *source)
 		zend_hash_update(target, key, value);
 	} ZEND_HASH_FOREACH_END();
 }
-/* }}} */
 
-/* {{{ proto Crypto\KDF::__construct(string $algorithm, array $params = [])
-	KDF constructor */
+/* KDF constructor */
 PHP_METHOD(Crypto_KDF, __construct)
 {
 	php_crypto_kdf_object *intern;
@@ -285,10 +261,8 @@ PHP_METHOD(Crypto_KDF, __construct)
 			"algorithm", sizeof("algorithm")-1, algorithm_uc, algorithm_len);
 	efree(algorithm_uc);
 }
-/* }}} */
 
-/* {{{ proto string Crypto\KDF::getAlgorithmName()
-	Returns KDF algorithm string */
+/* Returns KDF algorithm string */
 PHP_METHOD(Crypto_KDF, getAlgorithmName)
 {
 	zval *algorithm;
@@ -302,10 +276,8 @@ PHP_METHOD(Crypto_KDF, getAlgorithmName)
 			"algorithm", sizeof("algorithm")-1, 1, &rv);
 	RETURN_ZVAL(algorithm, 1, 0);
 }
-/* }}} */
 
-/* {{{ proto string Crypto\KDF::derive(int $length, array $params = [])
-	Derives key of the requested length */
+/* Derives key of the requested length */
 PHP_METHOD(Crypto_KDF, derive)
 {
 	php_crypto_kdf_object *intern;
@@ -367,4 +339,3 @@ PHP_METHOD(Crypto_KDF, derive)
 		zend_array_destroy(all_values);
 	}
 }
-/* }}} */

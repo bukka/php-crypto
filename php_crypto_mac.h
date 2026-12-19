@@ -53,12 +53,3 @@ extern PHP_CRYPTO_API zend_class_entry *php_crypto_mac_ce;
 PHP_MINIT_FUNCTION(crypto_mac);
 
 #endif	/* PHP_CRYPTO_MAC_H */
-
-/*
- * Local variables:
- * tab-width: 4
- * c-basic-offset: 4
- * End:
- * vim600: noet sw=4 ts=4 fdm=marker
- * vim<600: noet sw=4 ts=4
- */

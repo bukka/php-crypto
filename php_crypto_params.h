@@ -68,12 +68,3 @@ PHP_CRYPTO_API void php_crypto_fn_get_provided_names(
 		INTERNAL_FUNCTION_PARAMETERS, php_crypto_do_all_provided_t do_all_provided);
 
 #endif	/* PHP_CRYPTO_PARAMS_H */
-
-/*
- * Local variables:
- * tab-width: 4
- * c-basic-offset: 4
- * End:
- * vim600: noet sw=4 ts=4 fdm=marker
- * vim<600: noet sw=4 ts=4
- */

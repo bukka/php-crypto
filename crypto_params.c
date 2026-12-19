@@ -32,7 +32,6 @@
 /* class entries */
 PHP_CRYPTO_API zend_class_entry *php_crypto_param_ce;
 
-/* {{{ PHP_MINIT_FUNCTION */
 PHP_MINIT_FUNCTION(crypto_params)
 {
 	php_crypto_param_ce = register_class_Crypto_Param();
@@ -40,25 +39,19 @@ PHP_MINIT_FUNCTION(crypto_params)
 
 	return SUCCESS;
 }
-/* }}} */
 
-/* {{{ proto private Crypto\Param::__construct()
-	The class contains only constants so it cannot be instantiated */
+/* The class contains only constants so it cannot be instantiated */
 PHP_METHOD(Crypto_Param, __construct)
 {
 }
-/* }}} */
 
-/* {{{ php_crypto_param_is_bignum
-	OpenSSL does not define size for integers of any length */
+/* OpenSSL does not define size for integers of any length */
 static bool php_crypto_param_is_bignum(const OSSL_PARAM *def)
 {
 	return def->data_type == OSSL_PARAM_UNSIGNED_INTEGER && def->data_size == 0;
 }
-/* }}} */
 
-/* {{{ php_crypto_param_copy_bignum
-	Converts bignum between big endian used in PHP and native endianness used in OpenSSL */
+/* Converts bignum between big endian used in PHP and native endianness used in OpenSSL */
 static void php_crypto_param_copy_bignum(char *dst, const char *src, size_t len)
 {
 #ifdef WORDS_BIGENDIAN
@@ -71,9 +64,7 @@ static void php_crypto_param_copy_bignum(char *dst, const char *src, size_t len)
 	}
 #endif
 }
-/* }}} */
 
-/* {{{ php_crypto_param_get_value */
 PHP_CRYPTO_API int php_crypto_param_get_value(
 		const OSSL_PARAM *def, const OSSL_PARAM *param, zval *value)
 {
@@ -106,11 +97,9 @@ PHP_CRYPTO_API int php_crypto_param_get_value(
 			return FAILURE;
 	}
 }
-/* }}} */
 
-/* {{{ php_crypto_params_find
-	Finds the parameter definition that can be used for the value. The same parameter can be
-	defined more times with different types (e.g. HKDF mode can be a string or an integer). */
+/* Finds the parameter definition that can be used for the value. The same parameter can be
+ * defined more times with different types (e.g. HKDF mode can be a string or an integer). */
 static const OSSL_PARAM *php_crypto_params_find(
 		const OSSL_PARAM *settable, const char *name, zval *value, bool *found)
 {
@@ -140,9 +129,7 @@ static const OSSL_PARAM *php_crypto_params_find(
 
 	return NULL;
 }
-/* }}} */
 
-/* {{{ php_crypto_params_is_excluded */
 static bool php_crypto_params_is_excluded(const char *const *excluded, const char *name)
 {
 	for (; excluded != NULL && *excluded != NULL; excluded++) {
@@ -153,11 +140,9 @@ static bool php_crypto_params_is_excluded(const char *const *excluded, const cha
 
 	return false;
 }
-/* }}} */
 
-/* {{{ php_crypto_params_error_not_supported
-	Emits error with the name and the list of supported parameters. The list is used only if
-	it is in the message of the error info. */
+/* Emits error with the name and the list of supported parameters. The list is used only if
+ * it is in the message of the error info. */
 PHP_CRYPTO_API void php_crypto_params_error_not_supported(
 		const OSSL_PARAM *settable, const char *const *excluded, const char *name,
 		const php_crypto_error_info *info, zend_class_entry *exc_ce)
@@ -184,9 +169,7 @@ PHP_CRYPTO_API void php_crypto_params_error_not_supported(
 			"PARAM_NOT_SUPPORTED", name, names.s ? ZSTR_VAL(names.s) : "none");
 	smart_str_free(&names);
 }
-/* }}} */
 
-/* {{{ php_crypto_params_create */
 PHP_CRYPTO_API OSSL_PARAM *php_crypto_params_create(
 		const OSSL_PARAM *settable, const char *const *excluded, HashTable *values,
 		const php_crypto_error_info *info, zend_class_entry *exc_ce)
@@ -280,9 +263,7 @@ failure:
 	efree(params);
 	return NULL;
 }
-/* }}} */
 
-/* {{{ php_crypto_names_add */
 PHP_CRYPTO_API void php_crypto_names_add(const char *name, void *arg)
 {
 	php_crypto_names *names = (php_crypto_names *) arg;
@@ -295,9 +276,7 @@ PHP_CRYPTO_API void php_crypto_names_add(const char *name, void *arg)
 		zend_hash_str_update(&names->table, name, strlen(name), &value);
 	}
 }
-/* }}} */
 
-/* {{{ php_crypto_names_compare */
 #if PHP_VERSION_ID < 80000
 static int php_crypto_names_compare(const void *a, const void *b)
 {
@@ -309,9 +288,7 @@ static int php_crypto_names_compare(Bucket *a, Bucket *b)
 	return strcmp(Z_STRVAL(a->val), Z_STRVAL(b->val));
 }
 #endif
-/* }}} */
 
-/* {{{ php_crypto_fn_get_provided_names */
 PHP_CRYPTO_API void php_crypto_fn_get_provided_names(
 		INTERNAL_FUNCTION_PARAMETERS, php_crypto_do_all_provided_t do_all_provided)
 {
@@ -334,4 +311,3 @@ PHP_CRYPTO_API void php_crypto_fn_get_provided_names(
 	} ZEND_HASH_FOREACH_END();
 	zend_hash_destroy(&names.table);
 }
-/* }}} */

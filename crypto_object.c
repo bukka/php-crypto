@@ -28,7 +28,6 @@ typedef struct {
 	zval *return_value;
 } php_crypto_object_do_all_param;
 
-/* {{{ php_crypto_object_do_all */
 static void php_crypto_object_do_all(const OBJ_NAME *name, void *arg)
 {
 	php_crypto_object_do_all_param *pp = (php_crypto_object_do_all_param *) arg;
@@ -37,9 +36,7 @@ static void php_crypto_object_do_all(const OBJ_NAME *name, void *arg)
 		add_next_index_string(pp->return_value, name->name);
 	}
 }
-/* }}} */
 
-/* {{{ php_crypto_object_fn_get_names */
 PHP_CRYPTO_API void php_crypto_object_fn_get_names(INTERNAL_FUNCTION_PARAMETERS, int type)
 {
 	php_crypto_object_do_all_param param = { 0, NULL, 0, return_value };
@@ -51,4 +48,3 @@ PHP_CRYPTO_API void php_crypto_object_fn_get_names(INTERNAL_FUNCTION_PARAMETERS,
 	array_init(return_value);
 	OBJ_NAME_do_all_sorted(type, php_crypto_object_do_all, &param);
 }
-/* }}} */

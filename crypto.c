@@ -45,8 +45,6 @@
 
 ZEND_DECLARE_MODULE_GLOBALS(crypto)
 
-/* {{{ crypto_module_entry
- */
 zend_module_entry crypto_module_entry = {
 	STANDARD_MODULE_HEADER,
 	"crypto",
@@ -63,7 +61,6 @@ zend_module_entry crypto_module_entry = {
 	NULL,
 	STANDARD_MODULE_PROPERTIES_EX
 };
-/* }}} */
 
 #ifdef COMPILE_DL_CRYPTO
 #ifdef ZTS
@@ -78,8 +75,6 @@ PHP_CRYPTO_EXCEPTION_DEFINE(Crypto)
 /* OpenSSL error */
 PHP_CRYPTO_API zend_class_entry *php_crypto_openssl_error_ce;
 
-/* {{{ PHP_MINIT_FUNCTION
- */
 PHP_MINIT_FUNCTION(crypto)
 {
 	/* Register OpenSSL error */
@@ -102,10 +97,7 @@ PHP_MINIT_FUNCTION(crypto)
 
 	return PHP_MINIT(crypto_pkey)(INIT_FUNC_ARGS_PASSTHRU);
 }
-/* }}} */
 
-/* {{{ PHP_GINIT_FUNCTION
-*/
 PHP_GINIT_FUNCTION(crypto)
 {
 #if defined(ZTS) && defined(COMPILE_DL_CRYPTO)
@@ -114,10 +106,7 @@ PHP_GINIT_FUNCTION(crypto)
 	crypto_globals->error_action = PHP_CRYPTO_ERROR_ACTION_EXCEPTION;
 	crypto_globals->stream_context = NULL;
 }
-/* }}} */
 
-/* {{{ PHP_RINIT_FUNCTION
- */
 PHP_RINIT_FUNCTION(crypto)
 {
 #if defined(ZTS) && defined(COMPILE_DL_CRYPTO)
@@ -129,10 +118,7 @@ PHP_RINIT_FUNCTION(crypto)
 
 	return SUCCESS;
 }
-/* }}} */
 
-/* {{{ PHP_MSHUTDOWN_FUNCTION
- */
 PHP_MSHUTDOWN_FUNCTION(crypto)
 {
 	PHP_MSHUTDOWN(crypto_pkey)(SHUTDOWN_FUNC_ARGS_PASSTHRU);
@@ -140,10 +126,7 @@ PHP_MSHUTDOWN_FUNCTION(crypto)
 
 	return SUCCESS;
 }
-/* }}} */
 
-/* {{{ PHP_MINFO_FUNCTION
- */
 PHP_MINFO_FUNCTION(crypto)
 {
 	php_info_print_table_start();
@@ -153,9 +136,7 @@ PHP_MINFO_FUNCTION(crypto)
 	php_info_print_table_row(2, "OpenSSL Header Version", OPENSSL_VERSION_TEXT);
 	php_info_print_table_end();
 }
-/* }}} */
 
-/* {{{ php_crypto_str_size_to_int */
 PHP_CRYPTO_API int php_crypto_str_size_to_int(
 		size_t size_len, int *int_len)
 {
@@ -165,9 +146,7 @@ PHP_CRYPTO_API int php_crypto_str_size_to_int(
 	*int_len = (int) size_len;
 	return SUCCESS;
 }
-/* }}} */
 
-/* {{{ php_crypto_long_to_int */
 PHP_CRYPTO_API int php_crypto_long_to_int(
 		zend_long plv, int *lv)
 {
@@ -177,16 +156,12 @@ PHP_CRYPTO_API int php_crypto_long_to_int(
 	*lv = (int) plv;
 	return SUCCESS;
 }
-/* }}} */
 
-/* {{{ php_crypto_clear_openssl_errors */
 PHP_CRYPTO_API void php_crypto_clear_openssl_errors(void)
 {
 	ERR_clear_error();
 }
-/* }}} */
 
-/* {{{ php_crypto_openssl_error_reason */
 PHP_CRYPTO_API const char *php_crypto_openssl_error_reason(unsigned long code)
 {
 	const char *reason;
@@ -199,9 +174,7 @@ PHP_CRYPTO_API const char *php_crypto_openssl_error_reason(unsigned long code)
 
 	return reason ? reason : "unknown error";
 }
-/* }}} */
 
-/* {{{ php_crypto_openssl_error_message */
 PHP_CRYPTO_API zend_string *php_crypto_openssl_error_message(const char *message)
 {
 	unsigned long code = ERR_peek_error();
@@ -213,9 +186,7 @@ PHP_CRYPTO_API zend_string *php_crypto_openssl_error_message(const char *message
 
 	return result;
 }
-/* }}} */
 
-/* {{{ php_crypto_fetch_openssl_errors */
 PHP_CRYPTO_API void php_crypto_fetch_openssl_errors(zval *errors)
 {
 	unsigned long code;
@@ -253,10 +224,8 @@ PHP_CRYPTO_API void php_crypto_fetch_openssl_errors(zval *errors)
 		add_next_index_zval(errors, &error);
 	}
 }
-/* }}} */
 
-/* {{{ proto array Crypto\CryptoException::getOpenSSLErrors()
-	Returns OpenSSL errors that were emitted when the exception was thrown */
+/* Returns OpenSSL errors that were emitted when the exception was thrown */
 PHP_METHOD(Crypto_CryptoException, getOpenSSLErrors)
 {
 	zval *errors;
@@ -273,9 +242,7 @@ PHP_METHOD(Crypto_CryptoException, getOpenSSLErrors)
 	}
 	RETURN_ZVAL(errors, 1, 0);
 }
-/* }}} */
 
-/* {{{ php_crypto_throw */
 static void php_crypto_throw(zend_class_entry *exc_ce, const char *message, long code)
 {
 	zval errors, exception;
@@ -288,9 +255,7 @@ static void php_crypto_throw(zend_class_entry *exc_ce, const char *message, long
 	}
 	zval_ptr_dtor(&errors);
 }
-/* }}} */
 
-/* {{{ php_crypto_verror */
 PHP_CRYPTO_API void php_crypto_verror(const php_crypto_error_info *info, zend_class_entry *exc_ce,
 		php_crypto_error_action action, int ignore_args, const char *name, va_list args)
 {
@@ -338,9 +303,7 @@ PHP_CRYPTO_API void php_crypto_verror(const php_crypto_error_info *info, zend_cl
 		efree(message);
 	}
 }
-/* }}} */
 
-/* {{{ php_crypto_error_ex */
 PHP_CRYPTO_API void php_crypto_error_ex(const php_crypto_error_info *info, zend_class_entry *exc_ce,
 		php_crypto_error_action action, int ignore_args, const char *name, ...)
 {
@@ -349,21 +312,9 @@ PHP_CRYPTO_API void php_crypto_error_ex(const php_crypto_error_info *info, zend_
 	php_crypto_verror(info, exc_ce, action, ignore_args, name, args);
 	va_end(args);
 }
-/* }}} */
 
-/* {{{ php_crypto_error */
 PHP_CRYPTO_API void php_crypto_error(const php_crypto_error_info *info, zend_class_entry *exc_ce,
 		php_crypto_error_action action, int ignore_args, const char *name)
 {
 	php_crypto_error_ex(info, exc_ce, action, 1, name);
 }
-/* }}} */
-
-/*
- * Local variables:
- * tab-width: 4
- * c-basic-offset: 4
- * End:
- * vim600: noet sw=4 ts=4 fdm=marker
- * vim<600: noet sw=4 ts=4
- */

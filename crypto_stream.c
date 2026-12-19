@@ -160,9 +160,8 @@ typedef struct {
 	php_error_docref(NULL, E_WARNING, "%s", _message)
 #endif
 
-/* {{{ php_crypto_stream_is_auth_error
-	Checks whether the failed authentication is the only possible reason of the cipher failure.
-	OpenSSL 4.1 and higher reports it as a bad decrypt and there is no error in older versions. */
+/* Checks whether the failed authentication is the only possible reason of the cipher failure.
+ * OpenSSL 4.1 and higher reports it as a bad decrypt and there is no error in older versions. */
 static bool php_crypto_stream_is_auth_error(void)
 {
 	unsigned long code = ERR_peek_error();
@@ -175,7 +174,6 @@ static bool php_crypto_stream_is_auth_error(void)
 
 	return true;
 }
-/* }}} */
 
 /* The failed authentication is used as a reason if there is no other OpenSSL error */
 #define PHP_CRYPTO_STREAM_OPERATION_ERROR(_stream, _code, _message, _auth_failed) do { \
@@ -186,8 +184,7 @@ static bool php_crypto_stream_is_auth_error(void)
 	zend_string_release(_full_message); \
 } while (0)
 
-/* {{{ php_crypto_stream_check_ciphers
-	Checks whether any cipher in the stream failed */
+/* Checks whether any cipher in the stream failed */
 static bool php_crypto_stream_check_ciphers(BIO *bio, bool *auth_failed)
 {
 	bool ok = true;
@@ -209,9 +206,7 @@ static bool php_crypto_stream_check_ciphers(BIO *bio, bool *auth_failed)
 
 	return ok;
 }
-/* }}} */
 
-/* {{{ php_crypto_stream_write */
 static ssize_t php_crypto_stream_write(php_stream *stream,
 		const char *buf, size_t count)
 {
@@ -231,9 +226,7 @@ static ssize_t php_crypto_stream_write(php_stream *stream,
 
 	return bytes_written;
 }
-/* }}} */
 
-/* {{{ php_crypto_stream_auth_get_first_bio */
 static int php_crypto_stream_auth_get_first_bio(
 		BIO *bio, BIO **p_auth_bio, EVP_CIPHER_CTX **p_cipher_ctx)
 {
@@ -254,9 +247,7 @@ static int php_crypto_stream_auth_get_first_bio(
 
 	return FAILURE;
 }
-/* }}} */
 
-/* {{{ php_crypto_stream_set_meta */
 static void php_crypto_stream_set_meta(php_stream *stream,
 		const char *key, const char *value)
 {
@@ -283,9 +274,7 @@ static void php_crypto_stream_set_meta(php_stream *stream,
 
 	add_next_index_str(&stream->wrapperdata, header);
 }
-/* }}} */
 
-/* {{{ php_crypto_stream_auth_save_tag */
 static void php_crypto_stream_auth_save_tag(php_stream *stream,
 		EVP_CIPHER_CTX *cipher_ctx)
 {
@@ -303,9 +292,7 @@ static void php_crypto_stream_auth_save_tag(php_stream *stream,
 		PHP_CRYPTO_G(stream_context) = NULL;
 	}
 }
-/* }}} */
 
-/* {{{ php_crypto_stream_auth_save_result */
 static void php_crypto_stream_auth_save_result(php_stream *stream, int ok)
 {
 	php_crypto_stream_set_meta(
@@ -313,10 +300,8 @@ static void php_crypto_stream_auth_save_result(php_stream *stream, int ok)
 			PHP_CRYPTO_STREAM_META_AUTH_RESULT,
 			ok ? "success" : "failure");
 }
-/* }}} */
 
-/* {{{ php_crypto_stream_auth_save
-	Saves the tag (encryption) or the authentication result (decryption) after the cipher is finalized */
+/* Saves the tag (encryption) or the authentication result (decryption) after the cipher is finalized */
 static void php_crypto_stream_auth_save(php_stream *stream, bool ok)
 {
 	php_crypto_stream_data *data = (php_crypto_stream_data *) stream->abstract;
@@ -334,9 +319,7 @@ static void php_crypto_stream_auth_save(php_stream *stream, bool ok)
 		php_crypto_stream_auth_save_tag(stream, cipher_ctx);
 	}
 }
-/* }}} */
 
-/* {{{ php_crypto_stream_read */
 static ssize_t php_crypto_stream_read(php_stream *stream, char *buf, size_t count)
 {
 	php_crypto_stream_data *data = (php_crypto_stream_data *) stream->abstract;
@@ -375,9 +358,7 @@ static ssize_t php_crypto_stream_read(php_stream *stream, char *buf, size_t coun
 	}
 	return failed ? -1 : 0;
 }
-/* }}} */
 
-/* {{{ php_crypto_stream_close */
 static int php_crypto_stream_close(php_stream *stream, int close_handle)
 {
 	php_crypto_stream_data *data = (php_crypto_stream_data *) stream->abstract;
@@ -385,9 +366,7 @@ static int php_crypto_stream_close(php_stream *stream, int close_handle)
 	efree(data);
 	return 0;
 }
-/* }}} */
 
-/* {{{ php_crypto_stream_flush */
 static int php_crypto_stream_flush(php_stream *stream)
 {
 	php_crypto_stream_data *data = (php_crypto_stream_data *) stream->abstract;
@@ -413,9 +392,7 @@ static int php_crypto_stream_flush(php_stream *stream)
 
 	return failed ? -1 : 0;
 }
-/* }}} */
 
-/* {{{ php_crypto_stream_seek */
 static int php_crypto_stream_seek(php_stream *stream,
 		zend_off_t offset, int whence, zend_off_t *newoffset)
 {
@@ -443,7 +420,6 @@ static int php_crypto_stream_seek(php_stream *stream,
 	php_crypto_clear_openssl_errors();
 	return ret;
 }
-/* }}} */
 
 /* crypto stream options */
 php_stream_ops  php_crypto_stream_ops = {
@@ -456,7 +432,6 @@ php_stream_ops  php_crypto_stream_ops = {
 	NULL  /* set_option */
 };
 
-/* {{{ php_crypto_stream_init_cipher */
 static int php_crypto_stream_init_cipher(php_crypto_stream_data *data,
 		HashTable *cipher_options, const EVP_CIPHER *cipher, int enc)
 {
@@ -587,9 +562,7 @@ static int php_crypto_stream_init_cipher(php_crypto_stream_data *data,
 
 	return SUCCESS;
 }
-/* }}} */
 
-/* {{{ php_crypto_stream_set_cipher */
 static int php_crypto_stream_set_cipher(php_crypto_stream_data *data,
 		zval *pz_cipher)
 {
@@ -639,9 +612,7 @@ static int php_crypto_stream_set_cipher(php_crypto_stream_data *data,
 
 	return result;
 }
-/* }}} */
 
-/* {{{ php_crypto_stream_set_filters */
 static int php_crypto_stream_set_filters(php_crypto_stream_data *data, zval *pz_filters)
 {
 	zval *pz_filter, *pz_type;
@@ -677,9 +648,7 @@ static int php_crypto_stream_set_filters(php_crypto_stream_data *data, zval *pz_
 
 	return SUCCESS;
 }
-/* }}} */
 
-/* {{{ php_crypto_stream_opener */
 static php_stream *php_crypto_stream_opener(php_stream_wrapper *wrapper,
 		const char *path, const char *mode, int options,
 		zend_string **opened_path, php_stream_context *context STREAMS_DC)
@@ -764,7 +733,6 @@ opener_error_on_bio_init:
 	efree(realpath);
 	return NULL;
 }
-/* }}} */
 
 /* crypto stream wrapper options */
 static php_stream_wrapper_ops php_crypto_stream_wrapper_ops = {
@@ -787,7 +755,6 @@ static php_stream_wrapper php_crypto_stream_wrapper = {
 	0
 };
 
-/* {{{ php_crypto_stream_emit_error */
 void php_crypto_stream_emit_error(const php_crypto_error_info *ei, const char *message)
 {
 #if PHP_VERSION_ID >= 80600
@@ -800,9 +767,7 @@ void php_crypto_stream_emit_error(const php_crypto_error_info *ei, const char *m
 	php_error_docref(NULL, ei->level, "%s", message);
 #endif
 }
-/* }}} */
 
-/* {{{ PHP_MINIT_FUNCTION */
 PHP_MINIT_FUNCTION(crypto_stream)
 {
 	php_register_url_stream_wrapper(PHP_CRYPTO_STREAM_FILE_WRAPPER_NAME,
@@ -810,13 +775,10 @@ PHP_MINIT_FUNCTION(crypto_stream)
 
 	return SUCCESS;
 }
-/* }}} */
 
-/* {{{ PHP_MSHUTDOWN_FUNCTION */
 PHP_MSHUTDOWN_FUNCTION(crypto_stream)
 {
 	php_unregister_url_stream_wrapper(PHP_CRYPTO_STREAM_FILE_WRAPPER_NAME);
 
 	return SUCCESS;
 }
-/* }}} */

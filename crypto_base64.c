@@ -65,7 +65,6 @@ PHP_CRYPTO_API zend_class_entry *php_crypto_base64_ce;
 /* object handler */
 static zend_object_handlers php_crypto_base64_object_handlers;
 
-/* {{{ php_crypto_base64_object_free */
 static void php_crypto_base64_object_free(zend_object *object)
 {
 	php_crypto_base64_object *intern = php_crypto_base64_from_obj(object);
@@ -74,9 +73,7 @@ static void php_crypto_base64_object_free(zend_object *object)
 
 	zend_object_std_dtor(&intern->std);
 }
-/* }}} */
 
-/* {{{ php_crypto_base64_object_create */
 static zend_object *php_crypto_base64_object_create(zend_class_entry *class_type)
 {
 	php_crypto_base64_object *intern = zend_object_alloc(sizeof(*intern), class_type);
@@ -90,9 +87,7 @@ static zend_object *php_crypto_base64_object_create(zend_class_entry *class_type
 
 	return &intern->std;
 }
-/* }}} */
 
-/* {{{ php_crypto_base64_object_clone */
 static zend_object *php_crypto_base64_object_clone(php_crypto_handler_object *handler_object)
 {
 	zend_object *old_object = PHP_CRYPTO_HANDLER_OBJ(handler_object);
@@ -107,13 +102,11 @@ static zend_object *php_crypto_base64_object_clone(php_crypto_handler_object *ha
 
 	return new_object;
 }
-/* }}} */
 
 #define PHP_CRYPTO_DECLARE_BASE64_E_CONST(aconst) \
 	zend_declare_class_constant_long(php_crypto_base64_exception_ce, \
 		#aconst, sizeof(#aconst)-1, PHP_CRYPTO_BASE64_E(aconst))
 
-/* {{{ PHP_MINIT_FUNCTION */
 PHP_MINIT_FUNCTION(crypto_base64)
 {
 	/* Base64 class */
@@ -131,16 +124,12 @@ PHP_MINIT_FUNCTION(crypto_base64)
 
 	return SUCCESS;
 }
-/* }}} */
 
-/* {{{ php_crypto_base64_encode_init */
 static inline void php_crypto_base64_encode_init(EVP_ENCODE_CTX *ctx)
 {
 	EVP_EncodeInit(ctx);
 }
-/* }}} */
 
-/* {{{ php_crypto_base64_encode_update */
 static inline int php_crypto_base64_encode_update(
 		EVP_ENCODE_CTX *ctx, char *out, int *outl,
 		const char *in, size_t in_len)
@@ -159,24 +148,18 @@ static inline int php_crypto_base64_encode_update(
 
 	return SUCCESS;
 }
-/* }}} */
 
-/* {{{ php_crypto_base64_encode_finish */
 static inline void php_crypto_base64_encode_finish(
 		EVP_ENCODE_CTX *ctx, char *out, int *outl)
 {
 	EVP_EncodeFinal(ctx, (unsigned char *) out, outl);
 }
-/* }}} */
 
-/* {{{ php_crypto_base64_decode_init */
 static inline void php_crypto_base64_decode_init(EVP_ENCODE_CTX *ctx)
 {
 	EVP_DecodeInit(ctx);
 }
-/* }}} */
 
-/* {{{ php_crypto_base64_decode_update */
 static inline int php_crypto_base64_decode_update(
 		EVP_ENCODE_CTX *ctx, char *out, int *outl,
 		const char *in, size_t in_len)
@@ -199,9 +182,7 @@ static inline int php_crypto_base64_decode_update(
 
 	return SUCCESS;
 }
-/* }}} */
 
-/* {{{ php_crypto_base64_decode_finish */
 static inline int php_crypto_base64_decode_finish(EVP_ENCODE_CTX *ctx,
 		char *out, int *outl)
 {
@@ -212,10 +193,8 @@ static inline int php_crypto_base64_decode_finish(EVP_ENCODE_CTX *ctx,
 
 	return SUCCESS;
 }
-/* }}} */
 
-/* {{{ proto string Crypto\Base64::encode(string $data)
-	Encodes string $data to base64 encoding */
+/* Encodes string $data to base64 encoding */
 PHP_METHOD(Crypto_Base64, encode)
 {
 	char *in;
@@ -249,8 +228,7 @@ PHP_METHOD(Crypto_Base64, encode)
 	RETURN_STR(out);
 }
 
-/* {{{ proto string Crypto\Base64::decode(string $data)
-	Decodes base64 string $data to raw encoding */
+/* Decodes base64 string $data to raw encoding */
 PHP_METHOD(Crypto_Base64, decode)
 {
 	char *in;
@@ -285,8 +263,7 @@ PHP_METHOD(Crypto_Base64, decode)
 	RETURN_STR(out);
 }
 
-/* {{{ proto Crypto\Base64::__construct()
-   Base64 constructor */
+/* Base64 constructor */
 PHP_METHOD(Crypto_Base64, __construct)
 {
 	if (zend_parse_parameters_none() == FAILURE) {
@@ -294,9 +271,8 @@ PHP_METHOD(Crypto_Base64, __construct)
 	}
 }
 
-/* {{{ proto Crypto\Base64::encode(string $data)
-	Encodes block of characters from $data and saves the reminder of
-	the last block to the encoding context */
+/* Encodes block of characters from $data and saves the reminder of
+ * the last block to the encoding context */
 PHP_METHOD(Crypto_Base64, encodeUpdate)
 {
 	char *in;
@@ -335,8 +311,7 @@ PHP_METHOD(Crypto_Base64, encodeUpdate)
 	RETURN_STR(out);
 }
 
-/* {{{ proto Crypto\Base64::encodeFinish()
-	Encodes characters that left in the encoding context */
+/* Encodes characters that left in the encoding context */
 PHP_METHOD(Crypto_Base64, encodeFinish)
 {
 	char out[PHP_CRYPTO_BASE64_ENCODING_SIZE_MIN+1];
@@ -363,9 +338,8 @@ PHP_METHOD(Crypto_Base64, encodeFinish)
 	RETURN_STRINGL(out, out_len);
 }
 
-/* {{{ proto Crypto\Base64::decode(string $data)
-	Decodes block of characters from $data and saves the reminder
-	of the last block to the encoding context */
+/* Decodes block of characters from $data and saves the reminder
+ * of the last block to the encoding context */
 PHP_METHOD(Crypto_Base64, decodeUpdate)
 {
 	char *in;
@@ -404,8 +378,7 @@ PHP_METHOD(Crypto_Base64, decodeUpdate)
 	RETURN_STR(out);
 }
 
-/* {{{ proto Crypto\Base64::decodeFinish()
-	Decodes characters that left in the encoding context */
+/* Decodes characters that left in the encoding context */
 PHP_METHOD(Crypto_Base64, decodeFinish)
 {
 	char buff[PHP_CRYPTO_BASE64_DECODING_SIZE_MIN];
