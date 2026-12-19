@@ -23,6 +23,7 @@
 #include <openssl/bio.h>
 #include <openssl/err.h>
 #include <openssl/evp.h>
+#include <openssl/proverr.h>
 
 PHP_CRYPTO_ERROR_INFO_BEGIN(Stream)
 PHP_CRYPTO_ERROR_INFO_ENTRY(
@@ -155,10 +156,28 @@ typedef struct {
 	php_error_docref(NULL, E_WARNING, "%s", _message)
 #endif
 
-/* The failed authentication is used as a reason if there is no OpenSSL error */
+/* {{{ php_crypto_stream_is_auth_error
+	Checks whether the failed authentication is the only possible reason of the cipher failure.
+	OpenSSL 4.1 and higher reports it as a bad decrypt and there is no error in older versions. */
+static bool php_crypto_stream_is_auth_error(void)
+{
+	unsigned long code = ERR_peek_error();
+
+	if (code != 0
+			&& (ERR_GET_LIB(code) != ERR_LIB_PROV || ERR_GET_REASON(code) != PROV_R_BAD_DECRYPT)) {
+		return false;
+	}
+	php_crypto_clear_openssl_errors();
+
+	return true;
+}
+/* }}} */
+
+/* The failed authentication is used as a reason if there is no other OpenSSL error */
 #define PHP_CRYPTO_STREAM_OPERATION_ERROR(_stream, _code, _message, _auth_failed) do { \
 	zend_string *_full_message = php_crypto_openssl_error_message( \
-			(_auth_failed) && ERR_peek_error() == 0 ? _message " (authentication failed)" : _message); \
+			(_auth_failed) && php_crypto_stream_is_auth_error() ? \
+				_message " (authentication failed)" : _message); \
 	PHP_CRYPTO_STREAM_EMIT_ERROR(_stream, _code, ZSTR_VAL(_full_message)); \
 	zend_string_release(_full_message); \
 } while (0)
