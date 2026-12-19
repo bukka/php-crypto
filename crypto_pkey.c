@@ -14,7 +14,6 @@
   +----------------------------------------------------------------------+
 */
 
-
 #include "php.h"
 #include "php_crypto.h"
 #include "php_crypto_params.h"
@@ -38,6 +37,7 @@
 #endif
 
 PHP_CRYPTO_EXCEPTION_DEFINE(PKey)
+/* clang-format off */
 PHP_CRYPTO_ERROR_INFO_BEGIN(PKey)
 PHP_CRYPTO_ERROR_INFO_ENTRY(
 	PKEY_ALGORITHM_NOT_FOUND,
@@ -152,6 +152,7 @@ PHP_CRYPTO_ERROR_INFO_ENTRY(
 	"Decryption failed (invalid parameters, data or key)"
 )
 PHP_CRYPTO_ERROR_INFO_END()
+/* clang-format on */
 
 /* class entries */
 PHP_CRYPTO_API zend_class_entry *php_crypto_pkey_ce;
@@ -179,18 +180,27 @@ typedef struct {
 } php_crypto_pkey_kind;
 
 static const php_crypto_pkey_kind php_crypto_pkey_kind_private = {
-	&php_crypto_private_key_ce, "private key",
-	EVP_PKEY_KEYPAIR, OSSL_STORE_INFO_PKEY, "PrivateKeyInfo"
+	&php_crypto_private_key_ce,
+	"private key",
+	EVP_PKEY_KEYPAIR,
+	OSSL_STORE_INFO_PKEY,
+	"PrivateKeyInfo",
 };
 
 static const php_crypto_pkey_kind php_crypto_pkey_kind_public = {
-	&php_crypto_public_key_ce, "public key",
-	EVP_PKEY_PUBLIC_KEY, OSSL_STORE_INFO_PUBKEY, "SubjectPublicKeyInfo"
+	&php_crypto_public_key_ce,
+	"public key",
+	EVP_PKEY_PUBLIC_KEY,
+	OSSL_STORE_INFO_PUBKEY,
+	"SubjectPublicKeyInfo",
 };
 
 static const php_crypto_pkey_kind php_crypto_pkey_kind_domain = {
-	&php_crypto_domain_parameters_ce, "domain parameters",
-	EVP_PKEY_KEY_PARAMETERS, OSSL_STORE_INFO_PARAMS, "type-specific"
+	&php_crypto_domain_parameters_ce,
+	"domain parameters",
+	EVP_PKEY_KEY_PARAMETERS,
+	OSSL_STORE_INFO_PARAMS,
+	"type-specific",
 };
 
 #define PHP_CRYPTO_PKEY_STRUCTURE_ENCRYPTED "EncryptedPrivateKeyInfo"
@@ -199,13 +209,13 @@ static const php_crypto_pkey_kind php_crypto_pkey_kind_domain = {
 /* Options for export */
 static const OSSL_PARAM php_crypto_pkey_export_options[] = {
 	OSSL_PARAM_utf8_string("structure", NULL, 0),
-	OSSL_PARAM_END
+	OSSL_PARAM_END,
 };
 
 static const OSSL_PARAM php_crypto_pkey_export_private_options[] = {
 	OSSL_PARAM_utf8_string("structure", NULL, 0),
 	OSSL_PARAM_utf8_string("cipher", NULL, 0),
-	OSSL_PARAM_END
+	OSSL_PARAM_END,
 };
 
 static void php_crypto_pkey_object_free(zend_object *object)
@@ -354,7 +364,8 @@ PHP_MINIT_FUNCTION(crypto_pkey)
 	php_crypto_domain_parameters_ce = register_class_Crypto_DomainParameters();
 	php_crypto_pkey_class_init(php_crypto_domain_parameters_ce);
 
-	memcpy(&php_crypto_pkey_object_handlers, zend_get_std_object_handlers(), sizeof(zend_object_handlers));
+	memcpy(&php_crypto_pkey_object_handlers, zend_get_std_object_handlers(),
+			sizeof(zend_object_handlers));
 	php_crypto_pkey_object_handlers.offset = offsetof(php_crypto_pkey_object, std);
 	php_crypto_pkey_object_handlers.free_obj = php_crypto_pkey_object_free;
 	php_crypto_pkey_object_handlers.clone_obj = php_crypto_pkey_object_clone;
@@ -365,11 +376,12 @@ PHP_MINIT_FUNCTION(crypto_pkey)
 #endif
 
 	/* PKeyException registration */
-	PHP_CRYPTO_EXCEPTION_CE(PKey) = register_class_Crypto_PKeyException(PHP_CRYPTO_EXCEPTION_CE(Crypto));
+	PHP_CRYPTO_EXCEPTION_CE(PKey)
+			= register_class_Crypto_PKeyException(PHP_CRYPTO_EXCEPTION_CE(Crypto));
 	PHP_CRYPTO_ERROR_INFO_REGISTER(PKey);
 
-	php_crypto_pkey_ui_method =
-			UI_UTIL_wrap_read_pem_callback(php_crypto_pkey_passphrase_callback, 0);
+	php_crypto_pkey_ui_method
+			= UI_UTIL_wrap_read_pem_callback(php_crypto_pkey_passphrase_callback, 0);
 
 	return php_crypto_pkey_ui_method ? SUCCESS : FAILURE;
 }
@@ -479,8 +491,8 @@ static BIO *php_crypto_pkey_read_file(const php_crypto_pkey_kind *kind, const ch
 }
 
 /* Returns the first object of the requested type. */
-static EVP_PKEY *php_crypto_pkey_store_get(OSSL_STORE_CTX *ctx,
-		const php_crypto_pkey_kind *kind, php_crypto_pkey_passphrase *passphrase, bool *undecrypted)
+static EVP_PKEY *php_crypto_pkey_store_get(OSSL_STORE_CTX *ctx, const php_crypto_pkey_kind *kind,
+		php_crypto_pkey_passphrase *passphrase, bool *undecrypted)
 {
 	EVP_PKEY *pkey = NULL;
 
@@ -523,8 +535,8 @@ static EVP_PKEY *php_crypto_pkey_store_get(OSSL_STORE_CTX *ctx,
 }
 
 /* Loads key from bio or uri if the bio is NULL. */
-static EVP_PKEY *php_crypto_pkey_load(const php_crypto_pkey_kind *kind,
-		BIO *bio, const char *uri, zval *passphrase_source, const char *properties)
+static EVP_PKEY *php_crypto_pkey_load(const php_crypto_pkey_kind *kind, BIO *bio, const char *uri,
+		zval *passphrase_source, const char *properties)
 {
 	php_crypto_pkey_passphrase passphrase = { passphrase_source, NULL, false };
 	OSSL_STORE_CTX *ctx;
@@ -532,11 +544,11 @@ static EVP_PKEY *php_crypto_pkey_load(const php_crypto_pkey_kind *kind,
 	bool undecrypted = false;
 
 	if (bio) {
-		ctx = OSSL_STORE_attach(bio, "file", NULL, properties,
-				php_crypto_pkey_ui_method, &passphrase, NULL, NULL, NULL);
+		ctx = OSSL_STORE_attach(bio, "file", NULL, properties, php_crypto_pkey_ui_method,
+				&passphrase, NULL, NULL, NULL);
 	} else {
-		ctx = OSSL_STORE_open_ex(uri, NULL, properties,
-				php_crypto_pkey_ui_method, &passphrase, NULL, NULL, NULL);
+		ctx = OSSL_STORE_open_ex(
+				uri, NULL, properties, php_crypto_pkey_ui_method, &passphrase, NULL, NULL, NULL);
 	}
 	if (!ctx) {
 		if (!EG(exception)) {
@@ -580,17 +592,18 @@ static void php_crypto_pkey_fn_load(
 	EVP_PKEY *pkey;
 
 	if (kind == &php_crypto_pkey_kind_private) {
-		if (zend_parse_parameters(ZEND_NUM_ARGS(), is_uri ? "p|z!s!" : "s|z!s!",
-				&data, &data_len, &passphrase, &properties, &properties_len) == FAILURE) {
+		if (zend_parse_parameters(ZEND_NUM_ARGS(), is_uri ? "p|z!s!" : "s|z!s!", &data, &data_len,
+					&passphrase, &properties, &properties_len)
+				== FAILURE) {
 			return;
 		}
-	} else if (zend_parse_parameters(ZEND_NUM_ARGS(), is_uri ? "p|s!" : "s|s!",
-			&data, &data_len, &properties, &properties_len) == FAILURE) {
+	} else if (zend_parse_parameters(ZEND_NUM_ARGS(), is_uri ? "p|s!" : "s|s!", &data, &data_len,
+					   &properties, &properties_len)
+			== FAILURE) {
 		return;
 	}
 	/* a string is always the passphrase even if it is a name of some function */
-	if (passphrase && Z_TYPE_P(passphrase) != IS_STRING
-			&& !zend_is_callable(passphrase, 0, NULL)) {
+	if (passphrase && Z_TYPE_P(passphrase) != IS_STRING && !zend_is_callable(passphrase, 0, NULL)) {
 		php_crypto_clear_openssl_errors();
 		php_crypto_error_ex(PHP_CRYPTO_ERROR_ARGS(PKey, PASSPHRASE_INVALID), PEM_BUFSIZE);
 		return;
@@ -749,8 +762,9 @@ static void php_crypto_pkey_fn_from_params(
 	EVP_PKEY_CTX *ctx;
 	EVP_PKEY *pkey = NULL;
 
-	if (zend_parse_parameters(ZEND_NUM_ARGS(), "sh|s!",
-			&algorithm, &algorithm_len, &values, &properties, &properties_len) == FAILURE) {
+	if (zend_parse_parameters(ZEND_NUM_ARGS(), "sh|s!", &algorithm, &algorithm_len, &values,
+				&properties, &properties_len)
+			== FAILURE) {
 		return;
 	}
 	php_crypto_clear_openssl_errors();
@@ -768,8 +782,8 @@ static void php_crypto_pkey_fn_from_params(
 		return;
 	}
 
-	params = php_crypto_params_create(settable, NULL, values,
-			PHP_CRYPTO_ERROR_INFO_NAME(PKey), PHP_CRYPTO_EXCEPTION_CE(PKey));
+	params = php_crypto_params_create(settable, NULL, values, PHP_CRYPTO_ERROR_INFO_NAME(PKey),
+			PHP_CRYPTO_EXCEPTION_CE(PKey));
 	if (params) {
 		if (EVP_PKEY_fromdata(ctx, &pkey, kind->selection, params) <= 0) {
 			php_crypto_error_ex(PHP_CRYPTO_ERROR_ARGS(PKey, IMPORT_FAILED), kind->name);
@@ -926,14 +940,17 @@ static void php_crypto_pkey_fn_get_param(INTERNAL_FUNCTION_PARAMETERS)
 		return;
 	}
 
-	if (strlen(ZSTR_VAL(name)) == ZSTR_LEN(name) && php_crypto_pkey_get_exported_param(pkey,
-			php_crypto_pkey_get_kind(ZEND_THIS)->selection, ZSTR_VAL(name), &value) == SUCCESS) {
+	if (strlen(ZSTR_VAL(name)) == ZSTR_LEN(name)
+			&& php_crypto_pkey_get_exported_param(
+					   pkey, php_crypto_pkey_get_kind(ZEND_THIS)->selection, ZSTR_VAL(name), &value)
+					== SUCCESS) {
 		RETURN_ZVAL(&value, 0, 0);
 	}
 
 	gettable = EVP_PKEY_gettable_params(pkey);
-	def = gettable && strlen(ZSTR_VAL(name)) == ZSTR_LEN(name) ?
-			OSSL_PARAM_locate_const(gettable, ZSTR_VAL(name)) : NULL;
+	def = gettable && strlen(ZSTR_VAL(name)) == ZSTR_LEN(name)
+			? OSSL_PARAM_locate_const(gettable, ZSTR_VAL(name))
+			: NULL;
 	if (!def) {
 		php_crypto_params_error_not_supported(gettable, NULL, ZSTR_VAL(name),
 				PHP_CRYPTO_ERROR_INFO_NAME(PKey), PHP_CRYPTO_EXCEPTION_CE(PKey));
@@ -983,8 +1000,8 @@ static void php_crypto_pkey_ctx_generate(zval *return_value, EVP_PKEY_CTX *ctx,
 		const php_crypto_pkey_kind *kind, const char *algorithm, HashTable *values)
 {
 	EVP_PKEY *pkey = NULL;
-	int rc = kind == &php_crypto_pkey_kind_private ?
-			EVP_PKEY_keygen_init(ctx) : EVP_PKEY_paramgen_init(ctx);
+	int rc = kind == &php_crypto_pkey_kind_private ? EVP_PKEY_keygen_init(ctx)
+												   : EVP_PKEY_paramgen_init(ctx);
 
 	if (rc <= 0) {
 		php_crypto_error_ex(PHP_CRYPTO_ERROR_ARGS(PKey, OPERATION_NOT_SUPPORTED), algorithm);
@@ -1015,8 +1032,9 @@ static void php_crypto_pkey_fn_generate(
 	HashTable *values = NULL;
 	EVP_PKEY_CTX *ctx;
 
-	if (zend_parse_parameters(ZEND_NUM_ARGS(), "s|hs!",
-			&algorithm, &algorithm_len, &values, &properties, &properties_len) == FAILURE) {
+	if (zend_parse_parameters(ZEND_NUM_ARGS(), "s|hs!", &algorithm, &algorithm_len, &values,
+				&properties, &properties_len)
+			== FAILURE) {
 		return;
 	}
 	php_crypto_clear_openssl_errors();
@@ -1038,8 +1056,10 @@ static bool php_crypto_pkey_export_encrypted_check(
 		return true;
 	}
 
-	return pem && zend_memnstr((const char *) data, "ENCRYPTED", sizeof("ENCRYPTED") - 1,
-			(const char *) data + data_len) != NULL;
+	return pem
+			&& zend_memnstr((const char *) data, "ENCRYPTED", sizeof("ENCRYPTED") - 1,
+					   (const char *) data + data_len)
+			!= NULL;
 }
 
 /* Implementation of toPEM and toDER for all classes. */
@@ -1058,12 +1078,13 @@ static void php_crypto_pkey_fn_export(INTERNAL_FUNCTION_PARAMETERS, bool pem)
 	EVP_PKEY *pkey;
 
 	if (is_private) {
-		if (zend_parse_parameters(ZEND_NUM_ARGS(), "|s!h",
-				&passphrase, &passphrase_len, &values) == FAILURE) {
+		if (zend_parse_parameters(ZEND_NUM_ARGS(), "|s!h", &passphrase, &passphrase_len, &values)
+				== FAILURE) {
 			return;
 		}
-	} else if (zend_parse_parameters(ZEND_NUM_ARGS(),
-			kind == &php_crypto_pkey_kind_public ? "|h" : "", &values) == FAILURE) {
+	} else if (zend_parse_parameters(
+					   ZEND_NUM_ARGS(), kind == &php_crypto_pkey_kind_public ? "|h" : "", &values)
+			== FAILURE) {
 		return;
 	}
 	if (!(pkey = php_crypto_pkey_get(ZEND_THIS))) {
@@ -1071,8 +1092,8 @@ static void php_crypto_pkey_fn_export(INTERNAL_FUNCTION_PARAMETERS, bool pem)
 	}
 
 	if (values) {
-		options = php_crypto_params_create(
-				is_private ? php_crypto_pkey_export_private_options : php_crypto_pkey_export_options,
+		options = php_crypto_params_create(is_private ? php_crypto_pkey_export_private_options
+													  : php_crypto_pkey_export_options,
 				NULL, values, PHP_CRYPTO_ERROR_INFO_NAME(PKey), PHP_CRYPTO_EXCEPTION_CE(PKey));
 		if (!options) {
 			return;
@@ -1092,8 +1113,9 @@ static void php_crypto_pkey_fn_export(INTERNAL_FUNCTION_PARAMETERS, bool pem)
 		if (!OPENSSL_strcasecmp(structure, kind->structure)) {
 			structure = PHP_CRYPTO_PKEY_STRUCTURE_ENCRYPTED;
 		}
-	} else if (cipher || (is_private
-			&& !OPENSSL_strcasecmp(structure, PHP_CRYPTO_PKEY_STRUCTURE_ENCRYPTED))) {
+	} else if (cipher
+			|| (is_private
+					&& !OPENSSL_strcasecmp(structure, PHP_CRYPTO_PKEY_STRUCTURE_ENCRYPTED))) {
 		php_crypto_error(PHP_CRYPTO_ERROR_ARGS(PKey, PASSPHRASE_REQUIRED));
 		goto done;
 	}
@@ -1101,9 +1123,10 @@ static void php_crypto_pkey_fn_export(INTERNAL_FUNCTION_PARAMETERS, bool pem)
 	ctx = OSSL_ENCODER_CTX_new_for_pkey(
 			pkey, kind->selection, pem ? "PEM" : "DER", structure, NULL);
 	if (!ctx || OSSL_ENCODER_CTX_get_num_encoders(ctx) == 0
-			|| (passphrase && (!OSSL_ENCODER_CTX_set_cipher(ctx, cipher, NULL)
-				|| !OSSL_ENCODER_CTX_set_passphrase(
-						ctx, (const unsigned char *) passphrase, passphrase_len)))
+			|| (passphrase
+					&& (!OSSL_ENCODER_CTX_set_cipher(ctx, cipher, NULL)
+							|| !OSSL_ENCODER_CTX_set_passphrase(
+									ctx, (const unsigned char *) passphrase, passphrase_len)))
 			|| !OSSL_ENCODER_to_data(ctx, &data, &data_len)) {
 		php_crypto_error_ex(PHP_CRYPTO_ERROR_ARGS(PKey, EXPORT_FAILED), kind->name);
 		goto done;
@@ -1205,8 +1228,8 @@ static int php_crypto_pkey_ctx_encapsulate(
 	size_t ciphertext_len = 0, secret_len = 0, max_ciphertext_len, max_secret_len;
 
 	if (EVP_PKEY_encapsulate(ctx, NULL, &ciphertext_len, NULL, &secret_len) <= 0
-			|| ciphertext_len == 0 || ciphertext_len > INT_MAX
-			|| secret_len == 0 || secret_len > INT_MAX) {
+			|| ciphertext_len == 0 || ciphertext_len > INT_MAX || secret_len == 0
+			|| secret_len > INT_MAX) {
 		return FAILURE;
 	}
 
@@ -1215,9 +1238,10 @@ static int php_crypto_pkey_ctx_encapsulate(
 	*ciphertext = zend_string_alloc(max_ciphertext_len, 0);
 	*secret = zend_string_alloc(max_secret_len, 0);
 	if (EVP_PKEY_encapsulate(ctx, (unsigned char *) ZSTR_VAL(*ciphertext), &ciphertext_len,
-				(unsigned char *) ZSTR_VAL(*secret), &secret_len) <= 0
-			|| ciphertext_len == 0 || ciphertext_len > max_ciphertext_len
-			|| secret_len == 0 || secret_len > max_secret_len) {
+				(unsigned char *) ZSTR_VAL(*secret), &secret_len)
+					<= 0
+			|| ciphertext_len == 0 || ciphertext_len > max_ciphertext_len || secret_len == 0
+			|| secret_len > max_secret_len) {
 		zend_string_release(*ciphertext);
 		zend_string_release(*secret);
 		return FAILURE;
@@ -1236,15 +1260,17 @@ static zend_string *php_crypto_pkey_ctx_decapsulate(
 	zend_string *secret;
 	size_t max_len = 0, len;
 
-	if (EVP_PKEY_decapsulate(ctx, NULL, &max_len, ciphertext, ciphertext_len) <= 0
-			|| max_len == 0 || max_len > INT_MAX) {
+	if (EVP_PKEY_decapsulate(ctx, NULL, &max_len, ciphertext, ciphertext_len) <= 0 || max_len == 0
+			|| max_len > INT_MAX) {
 		return NULL;
 	}
 
 	len = max_len;
 	secret = zend_string_alloc(max_len, 0);
-	if (EVP_PKEY_decapsulate(ctx, (unsigned char *) ZSTR_VAL(secret), &len,
-			ciphertext, ciphertext_len) <= 0 || len == 0 || len > max_len) {
+	if (EVP_PKEY_decapsulate(
+				ctx, (unsigned char *) ZSTR_VAL(secret), &len, ciphertext, ciphertext_len)
+					<= 0
+			|| len == 0 || len > max_len) {
 		zend_string_release(secret);
 		return NULL;
 	}
@@ -1258,8 +1284,8 @@ static zend_string *php_crypto_pkey_ctx_decapsulate(
 static zend_string *php_crypto_pkey_ctx_crypt(
 		EVP_PKEY_CTX *ctx, const unsigned char *data, size_t data_len, bool encrypt)
 {
-	int (*crypt)(EVP_PKEY_CTX *, unsigned char *, size_t *, const unsigned char *, size_t) =
-			encrypt ? EVP_PKEY_encrypt : EVP_PKEY_decrypt;
+	int (*crypt)(EVP_PKEY_CTX *, unsigned char *, size_t *, const unsigned char *, size_t)
+			= encrypt ? EVP_PKEY_encrypt : EVP_PKEY_decrypt;
 	zend_string *result;
 	size_t max_len = 0, len;
 
@@ -1307,7 +1333,8 @@ static void php_crypto_pkey_fn_crypt(INTERNAL_FUNCTION_PARAMETERS, bool encrypt)
 		php_crypto_error_ex(PHP_CRYPTO_ERROR_ARGS(PKey, OPERATION_NOT_SUPPORTED),
 				EVP_PKEY_get0_type_name(pkey));
 	} else if (php_crypto_pkey_ctx_set_params(
-			ctx, values, encrypt ? "ENCRYPT_FAILED" : "DECRYPT_FAILED", NULL) == SUCCESS) {
+					   ctx, values, encrypt ? "ENCRYPT_FAILED" : "DECRYPT_FAILED", NULL)
+			== SUCCESS) {
 		result = php_crypto_pkey_ctx_crypt(ctx, (const unsigned char *) data, data_len, encrypt);
 		if (result) {
 			php_crypto_clear_openssl_errors();
@@ -1322,12 +1349,11 @@ static void php_crypto_pkey_fn_crypt(INTERNAL_FUNCTION_PARAMETERS, bool encrypt)
 }
 
 /* Initializes context for signing or verifying. */
-static int php_crypto_pkey_signature_init(EVP_MD_CTX *ctx, EVP_PKEY_CTX **pkey_ctx,
-		EVP_PKEY *pkey, const char *digest, bool verify)
+static int php_crypto_pkey_signature_init(
+		EVP_MD_CTX *ctx, EVP_PKEY_CTX **pkey_ctx, EVP_PKEY *pkey, const char *digest, bool verify)
 {
-	return verify ?
-			EVP_DigestVerifyInit_ex(ctx, pkey_ctx, digest, NULL, NULL, pkey, NULL) :
-			EVP_DigestSignInit_ex(ctx, pkey_ctx, digest, NULL, NULL, pkey, NULL);
+	return verify ? EVP_DigestVerifyInit_ex(ctx, pkey_ctx, digest, NULL, NULL, pkey, NULL)
+				  : EVP_DigestSignInit_ex(ctx, pkey_ctx, digest, NULL, NULL, pkey, NULL);
 }
 
 /* Emits error for failed initialization. OpenSSL does not differentiate between not supported
@@ -1347,8 +1373,8 @@ static void php_crypto_pkey_signature_error(EVP_PKEY *pkey, const char *digest, 
 	}
 
 	if (supported) {
-		php_crypto_error_ex(PHP_CRYPTO_ERROR_ARGS(PKey, DIGEST_NOT_SUPPORTED),
-				digest, EVP_PKEY_get0_type_name(pkey));
+		php_crypto_error_ex(PHP_CRYPTO_ERROR_ARGS(PKey, DIGEST_NOT_SUPPORTED), digest,
+				EVP_PKEY_get0_type_name(pkey));
 	} else {
 		php_crypto_error_ex(PHP_CRYPTO_ERROR_ARGS(PKey, OPERATION_NOT_SUPPORTED),
 				EVP_PKEY_get0_type_name(pkey));
@@ -1368,7 +1394,8 @@ static EVP_MD_CTX *php_crypto_pkey_signature_ctx_create(
 			|| php_crypto_pkey_signature_init(ctx, &pkey_ctx, pkey, digest, verify) <= 0) {
 		php_crypto_pkey_signature_error(pkey, digest, verify);
 	} else if (php_crypto_pkey_ctx_set_params(
-			pkey_ctx, values, verify ? "VERIFY_FAILED" : "SIGN_FAILED", NULL) == SUCCESS) {
+					   pkey_ctx, values, verify ? "VERIFY_FAILED" : "SIGN_FAILED", NULL)
+			== SUCCESS) {
 		return ctx;
 	}
 	EVP_MD_CTX_free(ctx);
@@ -1382,8 +1409,8 @@ static zend_string *php_crypto_pkey_signature_ctx_sign(
 	zend_string *signature;
 	size_t max_len = 0, len;
 
-	if (EVP_DigestSign(ctx, NULL, &max_len, data, data_len) <= 0
-			|| max_len == 0 || max_len > INT_MAX) {
+	if (EVP_DigestSign(ctx, NULL, &max_len, data, data_len) <= 0 || max_len == 0
+			|| max_len > INT_MAX) {
 		return NULL;
 	}
 
@@ -1458,8 +1485,8 @@ static void php_crypto_pkey_fn_equals(INTERNAL_FUNCTION_PARAMETERS, zend_class_e
 		return;
 	}
 
-	rc = ce == php_crypto_domain_parameters_ce ?
-			EVP_PKEY_parameters_eq(pkey, other_pkey) : EVP_PKEY_eq(pkey, other_pkey);
+	rc = ce == php_crypto_domain_parameters_ce ? EVP_PKEY_parameters_eq(pkey, other_pkey)
+											   : EVP_PKEY_eq(pkey, other_pkey);
 	php_crypto_clear_openssl_errors();
 
 	/* it is negative if the keys have different types */
@@ -1485,8 +1512,8 @@ static void php_crypto_pkey_do_all_provided(php_crypto_names *names)
 /* Returns key algorithms */
 PHP_METHOD(Crypto_PKey, getAlgorithms)
 {
-	php_crypto_fn_get_provided_names(INTERNAL_FUNCTION_PARAM_PASSTHRU,
-			php_crypto_pkey_do_all_provided);
+	php_crypto_fn_get_provided_names(
+			INTERNAL_FUNCTION_PARAM_PASSTHRU, php_crypto_pkey_do_all_provided);
 }
 
 /* Finds out whether algorithm exists */
@@ -1496,8 +1523,7 @@ PHP_METHOD(Crypto_PKey, hasAlgorithm)
 	size_t algorithm_len;
 	EVP_KEYMGMT *keymgmt;
 
-	if (zend_parse_parameters(ZEND_NUM_ARGS(), "s",
-			&algorithm, &algorithm_len) == FAILURE) {
+	if (zend_parse_parameters(ZEND_NUM_ARGS(), "s", &algorithm, &algorithm_len) == FAILURE) {
 		return;
 	}
 
@@ -1641,8 +1667,8 @@ PHP_METHOD(Crypto_PrivateKey, derive)
 	EVP_PKEY_CTX *ctx;
 	zend_string *secret;
 
-	if (zend_parse_parameters(ZEND_NUM_ARGS(), "O|h",
-			&peer, php_crypto_public_key_ce, &values) == FAILURE
+	if (zend_parse_parameters(ZEND_NUM_ARGS(), "O|h", &peer, php_crypto_public_key_ce, &values)
+					== FAILURE
 			|| !(pkey = php_crypto_pkey_get(ZEND_THIS))
 			|| !(peer_pkey = php_crypto_pkey_get(peer))) {
 		return;
@@ -1652,8 +1678,7 @@ PHP_METHOD(Crypto_PrivateKey, derive)
 	if (!ctx || EVP_PKEY_derive_init(ctx) <= 0) {
 		php_crypto_error_ex(PHP_CRYPTO_ERROR_ARGS(PKey, OPERATION_NOT_SUPPORTED),
 				EVP_PKEY_get0_type_name(pkey));
-	} else if (php_crypto_pkey_ctx_set_params(
-			ctx, values, "DERIVE_FAILED", NULL) == SUCCESS) {
+	} else if (php_crypto_pkey_ctx_set_params(ctx, values, "DERIVE_FAILED", NULL) == SUCCESS) {
 		/* the type has to be checked here because OpenSSL requires that the types are the same */
 		if (!EVP_PKEY_is_a(peer_pkey, EVP_PKEY_get0_type_name(pkey))
 				|| EVP_PKEY_derive_set_peer(ctx, peer_pkey) <= 0) {
@@ -1676,8 +1701,8 @@ PHP_METHOD(Crypto_PrivateKey, decapsulate)
 	EVP_PKEY_CTX *ctx;
 	zend_string *secret;
 
-	if (zend_parse_parameters(ZEND_NUM_ARGS(), "s|h",
-			&ciphertext, &ciphertext_len, &values) == FAILURE
+	if (zend_parse_parameters(ZEND_NUM_ARGS(), "s|h", &ciphertext, &ciphertext_len, &values)
+					== FAILURE
 			|| !(pkey = php_crypto_pkey_get(ZEND_THIS))) {
 		return;
 	}
@@ -1715,8 +1740,9 @@ PHP_METHOD(Crypto_PrivateKey, sign)
 	EVP_MD_CTX *ctx;
 	zend_string *signature;
 
-	if (zend_parse_parameters(ZEND_NUM_ARGS(), "s|s!h",
-			&data, &data_len, &digest, &digest_len, &values) == FAILURE
+	if (zend_parse_parameters(
+				ZEND_NUM_ARGS(), "s|s!h", &data, &data_len, &digest, &digest_len, &values)
+					== FAILURE
 			|| !(pkey = php_crypto_pkey_get(ZEND_THIS))) {
 		return;
 	}
@@ -1818,9 +1844,9 @@ PHP_METHOD(Crypto_PublicKey, verify)
 	EVP_MD_CTX *ctx;
 	int rc;
 
-	if (zend_parse_parameters(ZEND_NUM_ARGS(), "ss|s!h",
-			&data, &data_len, &signature, &signature_len,
-			&digest, &digest_len, &values) == FAILURE
+	if (zend_parse_parameters(ZEND_NUM_ARGS(), "ss|s!h", &data, &data_len, &signature,
+				&signature_len, &digest, &digest_len, &values)
+					== FAILURE
 			|| !(pkey = php_crypto_pkey_get(ZEND_THIS))) {
 		return;
 	}
@@ -1931,12 +1957,12 @@ PHP_METHOD(Crypto_DomainParameters, generateKey)
 
 	ctx = EVP_PKEY_CTX_new_from_pkey(NULL, pkey, NULL);
 	if (!ctx) {
-		php_crypto_error_ex(PHP_CRYPTO_ERROR_ARGS(PKey, GENERATE_FAILED),
-				EVP_PKEY_get0_type_name(pkey));
+		php_crypto_error_ex(
+				PHP_CRYPTO_ERROR_ARGS(PKey, GENERATE_FAILED), EVP_PKEY_get0_type_name(pkey));
 		return;
 	}
-	php_crypto_pkey_ctx_generate(return_value, ctx, &php_crypto_pkey_kind_private,
-			EVP_PKEY_get0_type_name(pkey), NULL);
+	php_crypto_pkey_ctx_generate(
+			return_value, ctx, &php_crypto_pkey_kind_private, EVP_PKEY_get0_type_name(pkey), NULL);
 	EVP_PKEY_CTX_free(ctx);
 }
 

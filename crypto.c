@@ -59,7 +59,7 @@ zend_module_entry crypto_module_entry = {
 	PHP_GINIT(crypto),
 	NULL,
 	NULL,
-	STANDARD_MODULE_PROPERTIES_EX
+	STANDARD_MODULE_PROPERTIES_EX,
 };
 
 #ifdef COMPILE_DL_CRYPTO
@@ -137,8 +137,7 @@ PHP_MINFO_FUNCTION(crypto)
 	php_info_print_table_end();
 }
 
-PHP_CRYPTO_API int php_crypto_str_size_to_int(
-		size_t size_len, int *int_len)
+PHP_CRYPTO_API int php_crypto_str_size_to_int(size_t size_len, int *int_len)
 {
 	if (size_len > INT_MAX) {
 		return FAILURE;
@@ -147,8 +146,7 @@ PHP_CRYPTO_API int php_crypto_str_size_to_int(
 	return SUCCESS;
 }
 
-PHP_CRYPTO_API int php_crypto_long_to_int(
-		zend_long plv, int *lv)
+PHP_CRYPTO_API int php_crypto_long_to_int(zend_long plv, int *lv)
 {
 	if (plv > INT_MAX || plv < INT_MIN) {
 		return FAILURE;
@@ -178,9 +176,9 @@ PHP_CRYPTO_API const char *php_crypto_openssl_error_reason(unsigned long code)
 PHP_CRYPTO_API zend_string *php_crypto_openssl_error_message(const char *message)
 {
 	unsigned long code = ERR_peek_error();
-	zend_string *result = code ?
-			strpprintf(0, "%s (%s)", message, php_crypto_openssl_error_reason(code)) :
-			zend_string_init(message, strlen(message), 0);
+	zend_string *result = code
+			? strpprintf(0, "%s (%s)", message, php_crypto_openssl_error_reason(code))
+			: zend_string_init(message, strlen(message), 0);
 
 	php_crypto_clear_openssl_errors();
 
@@ -203,11 +201,11 @@ PHP_CRYPTO_API void php_crypto_fetch_openssl_errors(zval *errors)
 
 		object_init_ex(&error, php_crypto_openssl_error_ce);
 #define PHP_CRYPTO_OPENSSL_ERROR_SET_STRING(name, value) \
-		zend_update_property_string(php_crypto_openssl_error_ce, \
-				PHP_CRYPTO_OBJ_FOR_PROP(&error), name, sizeof(name) - 1, value)
+	zend_update_property_string(php_crypto_openssl_error_ce, PHP_CRYPTO_OBJ_FOR_PROP(&error), \
+			name, sizeof(name) - 1, value)
 #define PHP_CRYPTO_OPENSSL_ERROR_SET_LONG(name, value) \
-		zend_update_property_long(php_crypto_openssl_error_ce, \
-				PHP_CRYPTO_OBJ_FOR_PROP(&error), name, sizeof(name) - 1, value)
+	zend_update_property_long(php_crypto_openssl_error_ce, PHP_CRYPTO_OBJ_FOR_PROP(&error), name, \
+			sizeof(name) - 1, value)
 
 		PHP_CRYPTO_OPENSSL_ERROR_SET_LONG("code", (zend_long) code);
 		PHP_CRYPTO_OPENSSL_ERROR_SET_STRING("message", message);
@@ -236,7 +234,7 @@ PHP_METHOD(Crypto_CryptoException, getOpenSSLErrors)
 	}
 
 	errors = zend_read_property(PHP_CRYPTO_EXCEPTION_CE(Crypto), PHP_CRYPTO_OBJ_FOR_PROP(ZEND_THIS),
-			"openSSLErrors", sizeof("openSSLErrors")-1, 0, &rv);
+			"openSSLErrors", sizeof("openSSLErrors") - 1, 0, &rv);
 	if (Z_TYPE_P(errors) != IS_ARRAY) {
 		RETURN_EMPTY_ARRAY();
 	}
@@ -251,7 +249,7 @@ static void php_crypto_throw(zend_class_entry *exc_ce, const char *message, long
 	ZVAL_OBJ(&exception, zend_throw_exception(exc_ce, message, code));
 	if (zend_hash_num_elements(Z_ARRVAL(errors)) > 0) {
 		zend_update_property(PHP_CRYPTO_EXCEPTION_CE(Crypto), PHP_CRYPTO_OBJ_FOR_PROP(&exception),
-				"openSSLErrors", sizeof("openSSLErrors")-1, &errors);
+				"openSSLErrors", sizeof("openSSLErrors") - 1, &errors);
 	}
 	zval_ptr_dtor(&errors);
 }

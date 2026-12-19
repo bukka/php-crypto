@@ -143,9 +143,9 @@ static bool php_crypto_params_is_excluded(const char *const *excluded, const cha
 
 /* Emits error with the name and the list of supported parameters. The list is used only if
  * it is in the message of the error info. */
-PHP_CRYPTO_API void php_crypto_params_error_not_supported(
-		const OSSL_PARAM *settable, const char *const *excluded, const char *name,
-		const php_crypto_error_info *info, zend_class_entry *exc_ce)
+PHP_CRYPTO_API void php_crypto_params_error_not_supported(const OSSL_PARAM *settable,
+		const char *const *excluded, const char *name, const php_crypto_error_info *info,
+		zend_class_entry *exc_ce)
 {
 	const OSSL_PARAM *param, *previous;
 	smart_str names = { 0 };
@@ -155,7 +155,10 @@ PHP_CRYPTO_API void php_crypto_params_error_not_supported(
 			continue;
 		}
 		/* the same parameter can be defined more times with different types */
-		for (previous = settable; strcmp(previous->key, param->key); previous++);
+		previous = settable;
+		while (strcmp(previous->key, param->key)) {
+			previous++;
+		}
 		if (previous != param) {
 			continue;
 		}
@@ -165,14 +168,14 @@ PHP_CRYPTO_API void php_crypto_params_error_not_supported(
 		smart_str_appends(&names, param->key);
 	}
 	smart_str_0(&names);
-	php_crypto_error_ex(info, exc_ce, PHP_CRYPTO_ERROR_ACTION_GLOBAL, 0,
-			"PARAM_NOT_SUPPORTED", name, names.s ? ZSTR_VAL(names.s) : "none");
+	php_crypto_error_ex(info, exc_ce, PHP_CRYPTO_ERROR_ACTION_GLOBAL, 0, "PARAM_NOT_SUPPORTED",
+			name, names.s ? ZSTR_VAL(names.s) : "none");
 	smart_str_free(&names);
 }
 
-PHP_CRYPTO_API OSSL_PARAM *php_crypto_params_create(
-		const OSSL_PARAM *settable, const char *const *excluded, HashTable *values,
-		const php_crypto_error_info *info, zend_class_entry *exc_ce)
+PHP_CRYPTO_API OSSL_PARAM *php_crypto_params_create(const OSSL_PARAM *settable,
+		const char *const *excluded, HashTable *values, const php_crypto_error_info *info,
+		zend_class_entry *exc_ce)
 {
 	uint32_t count = zend_hash_num_elements(values);
 	OSSL_PARAM *params, *param;
@@ -183,7 +186,8 @@ PHP_CRYPTO_API OSSL_PARAM *php_crypto_params_create(
 	zend_ulong index;
 	zval *value;
 
-	ZEND_HASH_FOREACH_STR_KEY_VAL(values, key, value) {
+	ZEND_HASH_FOREACH_STR_KEY_VAL(values, key, value)
+	{
 		const OSSL_PARAM *def;
 		bool found;
 
@@ -193,17 +197,18 @@ PHP_CRYPTO_API OSSL_PARAM *php_crypto_params_create(
 				&& php_crypto_param_is_bignum(def)) {
 			bignum_size = zend_safe_address_guarded(1, bignum_size, Z_STRLEN_P(value));
 		}
-	} ZEND_HASH_FOREACH_END();
+	}
+	ZEND_HASH_FOREACH_END();
 
 	/* the integers are stored after the parameters and they are followed by bignums */
 	params = safe_emalloc(count, sizeof(OSSL_PARAM) + sizeof(int64_t),
 			zend_safe_address_guarded(1, bignum_size, sizeof(OSSL_PARAM) + ZEND_MM_ALIGNMENT));
 	param = params;
-	number = (int64_t *) ((char *) params
-			+ ZEND_MM_ALIGNED_SIZE((count + 1) * sizeof(OSSL_PARAM)));
+	number = (int64_t *) ((char *) params + ZEND_MM_ALIGNED_SIZE((count + 1) * sizeof(OSSL_PARAM)));
 	bignum = (char *) (number + count);
 
-	ZEND_HASH_FOREACH_KEY_VAL(values, index, key, value) {
+	ZEND_HASH_FOREACH_KEY_VAL(values, index, key, value)
+	{
 		const OSSL_PARAM *def;
 		bool found;
 
@@ -219,8 +224,7 @@ PHP_CRYPTO_API OSSL_PARAM *php_crypto_params_create(
 		def = php_crypto_params_find(settable, ZSTR_VAL(key), value, &found);
 		if (!found || php_crypto_params_is_excluded(excluded, ZSTR_VAL(key))
 				|| strlen(ZSTR_VAL(key)) != ZSTR_LEN(key)) {
-			php_crypto_params_error_not_supported(
-					settable, excluded, ZSTR_VAL(key), info, exc_ce);
+			php_crypto_params_error_not_supported(settable, excluded, ZSTR_VAL(key), info, exc_ce);
 			goto failure;
 		}
 		if (def == NULL) {
@@ -254,7 +258,8 @@ PHP_CRYPTO_API OSSL_PARAM *php_crypto_params_create(
 			*number = zval_get_long(value);
 			*param++ = OSSL_PARAM_construct_int64(def->key, number++);
 		}
-	} ZEND_HASH_FOREACH_END();
+	}
+	ZEND_HASH_FOREACH_END();
 	*param = OSSL_PARAM_construct_end();
 
 	return params;
@@ -295,8 +300,9 @@ PHP_CRYPTO_API void php_crypto_fn_get_provided_names(
 	php_crypto_names names = { 0 };
 	zval *name;
 
-	if (zend_parse_parameters(ZEND_NUM_ARGS(), "|bs",
-			&names.aliases, &names.prefix, &names.prefix_len) == FAILURE) {
+	if (zend_parse_parameters(
+				ZEND_NUM_ARGS(), "|bs", &names.aliases, &names.prefix, &names.prefix_len)
+			== FAILURE) {
 		return;
 	}
 
@@ -305,9 +311,11 @@ PHP_CRYPTO_API void php_crypto_fn_get_provided_names(
 	zend_hash_sort(&names.table, php_crypto_names_compare, 1);
 
 	array_init_size(return_value, zend_hash_num_elements(&names.table));
-	ZEND_HASH_FOREACH_VAL(&names.table, name) {
+	ZEND_HASH_FOREACH_VAL(&names.table, name)
+	{
 		Z_ADDREF_P(name);
 		add_next_index_zval(return_value, name);
-	} ZEND_HASH_FOREACH_END();
+	}
+	ZEND_HASH_FOREACH_END();
 	zend_hash_destroy(&names.table);
 }

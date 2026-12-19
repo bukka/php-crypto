@@ -22,4 +22,4 @@
 
 PHP_CRYPTO_API void php_crypto_object_fn_get_names(INTERNAL_FUNCTION_PARAMETERS, int type);
 
-#endif	/* PHP_CRYPTO_OBJ_H */
+#endif /* PHP_CRYPTO_OBJ_H */

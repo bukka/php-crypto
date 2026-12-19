@@ -22,10 +22,7 @@
 
 #include <openssl/evp.h>
 
-typedef enum {
-	PHP_CRYPTO_HASH_STATUS_CLEAR,
-	PHP_CRYPTO_HASH_STATUS_HASH
-} php_crypto_hash_status;
+typedef enum { PHP_CRYPTO_HASH_STATUS_CLEAR, PHP_CRYPTO_HASH_STATUS_HASH } php_crypto_hash_status;
 
 typedef struct {
 	php_crypto_hash_status status;
@@ -58,5 +55,4 @@ PHP_MINIT_FUNCTION(crypto_hash);
 /* Hash functions */
 PHP_CRYPTO_API void php_crypto_hash_bin2hex(char *out, const unsigned char *in, unsigned in_len);
 
-
-#endif	/* PHP_CRYPTO_EVP_H */
+#endif /* PHP_CRYPTO_EVP_H */

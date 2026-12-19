@@ -33,4 +33,4 @@ extern PHP_CRYPTO_API zend_class_entry *php_crypto_rand_ce;
 /* Module init for Crypto Rand */
 PHP_MINIT_FUNCTION(crypto_rand);
 
-#endif	/* PHP_CRYPTO_RAND_H */
+#endif /* PHP_CRYPTO_RAND_H */

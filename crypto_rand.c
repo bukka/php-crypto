@@ -30,6 +30,7 @@
 #endif
 
 PHP_CRYPTO_EXCEPTION_DEFINE(Rand)
+/* clang-format off */
 PHP_CRYPTO_ERROR_INFO_BEGIN(Rand)
 PHP_CRYPTO_ERROR_INFO_ENTRY(
 	GENERATE_PREDICTABLE,
@@ -60,6 +61,7 @@ PHP_CRYPTO_ERROR_INFO_ENTRY(
 	"The file is not within the paths allowed by open_basedir"
 )
 PHP_CRYPTO_ERROR_INFO_END()
+/* clang-format on */
 
 /* class entry */
 PHP_CRYPTO_API zend_class_entry *php_crypto_rand_ce;
@@ -71,7 +73,8 @@ PHP_MINIT_FUNCTION(crypto_rand)
 	PHP_CRYPTO_CLASS_NOT_SERIALIZABLE(php_crypto_rand_ce);
 
 	/* RandException class */
-	PHP_CRYPTO_EXCEPTION_CE(Rand) = register_class_Crypto_RandException(PHP_CRYPTO_EXCEPTION_CE(Crypto));
+	PHP_CRYPTO_EXCEPTION_CE(Rand)
+			= register_class_Crypto_RandException(PHP_CRYPTO_EXCEPTION_CE(Crypto));
 	PHP_CRYPTO_ERROR_INFO_REGISTER(Rand);
 
 	return SUCCESS;
@@ -86,8 +89,8 @@ PHP_METHOD(Crypto_Rand, generate)
 	zval *zstrong_result = NULL;
 	bool must_be_strong = 1;
 
-	if (zend_parse_parameters(ZEND_NUM_ARGS(), "l|bz/",
-				&num_long, &must_be_strong, &zstrong_result) == FAILURE) {
+	if (zend_parse_parameters(ZEND_NUM_ARGS(), "l|bz/", &num_long, &must_be_strong, &zstrong_result)
+			== FAILURE) {
 		return;
 	}
 	php_crypto_clear_openssl_errors();
@@ -96,7 +99,6 @@ PHP_METHOD(Crypto_Rand, generate)
 		php_crypto_error(PHP_CRYPTO_ERROR_ARGS(Rand, REQUESTED_BYTES_NUMBER_TOO_HIGH));
 		RETURN_FALSE;
 	}
-
 
 	buf = zend_string_alloc(num, 0);
 
@@ -120,8 +122,7 @@ PHP_METHOD(Crypto_Rand, seed)
 	int buf_len;
 	double entropy;
 
-	if (zend_parse_parameters(ZEND_NUM_ARGS(), "s|d",
-				&buf, &buf_str_size, &entropy) == FAILURE) {
+	if (zend_parse_parameters(ZEND_NUM_ARGS(), "s|d", &buf, &buf_str_size, &entropy) == FAILURE) {
 		return;
 	}
 	php_crypto_clear_openssl_errors();
@@ -158,8 +159,8 @@ PHP_METHOD(Crypto_Rand, loadFile)
 	zend_long max_bytes_len = -1;
 	int max_bytes, bytes_read;
 
-	if (zend_parse_parameters(ZEND_NUM_ARGS(), "p|l",
-			&path, &path_len, &max_bytes_len) == FAILURE) {
+	if (zend_parse_parameters(ZEND_NUM_ARGS(), "p|l", &path, &path_len, &max_bytes_len)
+			== FAILURE) {
 		return;
 	}
 	php_crypto_clear_openssl_errors();
@@ -190,7 +191,6 @@ PHP_METHOD(Crypto_Rand, loadFile)
 	RETURN_LONG(bytes_read);
 }
 
-
 /* Writes a number of random bytes (currently 1024) to file $filename
  * which can be used to initialize the PRNG by calling
  * Crypto\Rand::loadFile() in a later session */
@@ -200,8 +200,7 @@ PHP_METHOD(Crypto_Rand, writeFile)
 	size_t path_len;
 	int bytes_written;
 
-	if (zend_parse_parameters(ZEND_NUM_ARGS(), "p",
-			&path, &path_len) == FAILURE) {
+	if (zend_parse_parameters(ZEND_NUM_ARGS(), "p", &path, &path_len) == FAILURE) {
 		return;
 	}
 	php_crypto_clear_openssl_errors();
@@ -220,9 +219,10 @@ PHP_METHOD(Crypto_Rand, writeFile)
 		unsigned long code = ERR_peek_last_error();
 
 		/* the result is the same if the file cannot be written and if the generating failed */
-		if (bytes_written == 0 || (ERR_GET_LIB(code) == ERR_LIB_RAND &&
-				(ERR_GET_REASON(code) == RAND_R_CANNOT_OPEN_FILE ||
-				 ERR_GET_REASON(code) == RAND_R_NOT_A_REGULAR_FILE))) {
+		if (bytes_written == 0
+				|| (ERR_GET_LIB(code) == ERR_LIB_RAND
+						&& (ERR_GET_REASON(code) == RAND_R_CANNOT_OPEN_FILE
+								|| ERR_GET_REASON(code) == RAND_R_NOT_A_REGULAR_FILE))) {
 			php_crypto_error(PHP_CRYPTO_ERROR_ARGS(Rand, FILE_WRITE_FAILED));
 		} else {
 			php_crypto_error(PHP_CRYPTO_ERROR_ARGS(Rand, FILE_WRITE_PREDICTABLE));

@@ -120,6 +120,18 @@ php build/gen_stub.php crypto_cipher.stub.php
 ```
 
 
+### Coding style
+
+The C code follows the coding style of the new code in PHP. It is formatted using
+`clang-format` (version 18 or newer) with the configuration in the `.clang-format` file.
+The generated `*_arginfo.h` files are ignored.
+```
+clang-format -i crypto*.c php_crypto*.h
+```
+The parts that are not formatted well (e.g. tables of errors) are excluded using
+the `clang-format off` and `clang-format on` comments.
+
+
 ## Examples
 
 The examples can be found in [the example directory](examples).

@@ -29,6 +29,7 @@
 #endif
 
 PHP_CRYPTO_EXCEPTION_DEFINE(Hash)
+/* clang-format off */
 PHP_CRYPTO_ERROR_INFO_BEGIN(Hash)
 PHP_CRYPTO_ERROR_INFO_ENTRY(
 	HASH_ALGORITHM_NOT_FOUND,
@@ -59,6 +60,7 @@ PHP_CRYPTO_ERROR_INFO_ENTRY(
 	"Input data length can't exceed max integer length"
 )
 PHP_CRYPTO_ERROR_INFO_END()
+/* clang-format on */
 
 /* class entries */
 PHP_CRYPTO_API zend_class_entry *php_crypto_hash_ce;
@@ -68,8 +70,8 @@ static zend_object_handlers php_crypto_hash_object_handlers;
 
 static inline zval *php_crypto_hash_get_algorithm_name(zval *object, zval *rv)
 {
-	return zend_read_property(php_crypto_hash_ce, PHP_CRYPTO_OBJ_FOR_PROP(object),
-			"algorithm", sizeof("algorithm")-1, 1, rv);
+	return zend_read_property(php_crypto_hash_ce, PHP_CRYPTO_OBJ_FOR_PROP(object), "algorithm",
+			sizeof("algorithm") - 1, 1, rv);
 }
 
 static void php_crypto_hash_object_free(zend_object *object)
@@ -123,13 +125,15 @@ PHP_MINIT_FUNCTION(crypto_hash)
 	php_crypto_hash_ce = register_class_Crypto_Hash();
 	PHP_CRYPTO_CLASS_NOT_SERIALIZABLE(php_crypto_hash_ce);
 	php_crypto_hash_ce->create_object = php_crypto_hash_object_create;
-	memcpy(&php_crypto_hash_object_handlers, zend_get_std_object_handlers(), sizeof(zend_object_handlers));
+	memcpy(&php_crypto_hash_object_handlers, zend_get_std_object_handlers(),
+			sizeof(zend_object_handlers));
 	php_crypto_hash_object_handlers.offset = offsetof(php_crypto_hash_object, std);
 	php_crypto_hash_object_handlers.free_obj = php_crypto_hash_object_free;
 	php_crypto_hash_object_handlers.clone_obj = php_crypto_hash_object_clone;
 
 	/* HashException registration */
-	PHP_CRYPTO_EXCEPTION_CE(Hash) = register_class_Crypto_HashException(PHP_CRYPTO_EXCEPTION_CE(Crypto));
+	PHP_CRYPTO_EXCEPTION_CE(Hash)
+			= register_class_Crypto_HashException(PHP_CRYPTO_EXCEPTION_CE(Crypto));
 	PHP_CRYPTO_ERROR_INFO_REGISTER(Hash);
 
 	return SUCCESS;
@@ -137,15 +141,15 @@ PHP_MINIT_FUNCTION(crypto_hash)
 
 /* METHODS */
 
-static inline void php_crypto_hash_set_algorithm_name(zval *object,
-		const char *algorithm, size_t algorithm_len)
+static inline void php_crypto_hash_set_algorithm_name(
+		zval *object, const char *algorithm, size_t algorithm_len)
 {
 	/* the supplied string belongs to the caller so only its copy can be changed */
 	zend_string *algorithm_uc = zend_string_init(algorithm, algorithm_len, 0);
 
 	php_crypto_str_toupper(ZSTR_VAL(algorithm_uc), ZSTR_LEN(algorithm_uc));
-	zend_update_property_str(php_crypto_hash_ce, PHP_CRYPTO_OBJ_FOR_PROP(object),
-			"algorithm", sizeof("algorithm")-1, algorithm_uc);
+	zend_update_property_str(php_crypto_hash_ce, PHP_CRYPTO_OBJ_FOR_PROP(object), "algorithm",
+			sizeof("algorithm") - 1, algorithm_uc);
 	zend_string_release(algorithm_uc);
 }
 
@@ -154,8 +158,8 @@ PHP_CRYPTO_API void php_crypto_hash_bin2hex(char *out, const unsigned char *in, 
 	static const char hexits[17] = "0123456789abcdef";
 	unsigned i;
 	for (i = 0; i < in_len; i++) {
-		out[i * 2]       = hexits[in[i] >> 4];
-		out[(i * 2) + 1] = hexits[in[i] &  0x0F];
+		out[i * 2] = hexits[in[i] >> 4];
+		out[(i * 2) + 1] = hexits[in[i] & 0x0F];
 	}
 	out[i * 2] = 0;
 }
@@ -171,12 +175,11 @@ static inline int php_crypto_hash_init(php_crypto_hash_object *intern)
 	return SUCCESS;
 }
 
-static inline int php_crypto_hash_update(php_crypto_hash_object *intern,
-		char *data, size_t data_len)
+static inline int php_crypto_hash_update(
+		php_crypto_hash_object *intern, char *data, size_t data_len)
 {
 	/* check if hash is initialized and if it's not, then try to initialize */
-	if (intern->status != PHP_CRYPTO_HASH_STATUS_HASH &&
-			php_crypto_hash_init(intern) == FAILURE) {
+	if (intern->status != PHP_CRYPTO_HASH_STATUS_HASH && php_crypto_hash_init(intern) == FAILURE) {
 		return FAILURE;
 	}
 
@@ -204,8 +207,7 @@ static inline void php_crypto_hash_digest(INTERNAL_FUNCTION_PARAMETERS, int enco
 	intern = Z_CRYPTO_HASH_P(ZEND_THIS);
 
 	/* check if hash is initialized and if it's not, then try to initialize */
-	if (intern->status != PHP_CRYPTO_HASH_STATUS_HASH &&
-			php_crypto_hash_init(intern) == FAILURE) {
+	if (intern->status != PHP_CRYPTO_HASH_STATUS_HASH && php_crypto_hash_init(intern) == FAILURE) {
 		RETURN_FALSE;
 	}
 
@@ -240,8 +242,7 @@ PHP_METHOD(Crypto_Hash, hasAlgorithm)
 	char *algorithm;
 	size_t algorithm_len;
 
-	if (zend_parse_parameters(ZEND_NUM_ARGS(), "s",
-			&algorithm, &algorithm_len) == FAILURE) {
+	if (zend_parse_parameters(ZEND_NUM_ARGS(), "s", &algorithm, &algorithm_len) == FAILURE) {
 		return;
 	}
 
@@ -262,8 +263,8 @@ PHP_METHOD(Crypto_Hash, __callStatic)
 	const EVP_MD *digest;
 	php_crypto_hash_object *intern;
 
-	if (zend_parse_parameters(ZEND_NUM_ARGS(), "sa",
-			&algorithm, &algorithm_len, &args) == FAILURE) {
+	if (zend_parse_parameters(ZEND_NUM_ARGS(), "sa", &algorithm, &algorithm_len, &args)
+			== FAILURE) {
 		return;
 	}
 	php_crypto_clear_openssl_errors();
@@ -309,8 +310,7 @@ PHP_METHOD(Crypto_Hash, __construct)
 	size_t algorithm_len;
 	const EVP_MD *digest;
 
-	if (zend_parse_parameters(ZEND_NUM_ARGS(), "s",
-			&algorithm, &algorithm_len) == FAILURE) {
+	if (zend_parse_parameters(ZEND_NUM_ARGS(), "s", &algorithm, &algorithm_len) == FAILURE) {
 		return;
 	}
 	php_crypto_clear_openssl_errors();

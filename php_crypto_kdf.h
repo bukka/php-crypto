@@ -49,4 +49,4 @@ extern PHP_CRYPTO_API zend_class_entry *php_crypto_kdf_ce;
 /* Module init for Crypto KDF */
 PHP_MINIT_FUNCTION(crypto_kdf);
 
-#endif	/* PHP_CRYPTO_KDF_H */
+#endif /* PHP_CRYPTO_KDF_H */

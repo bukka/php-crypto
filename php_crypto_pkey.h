@@ -14,7 +14,6 @@
   +----------------------------------------------------------------------+
 */
 
-
 #ifndef PHP_CRYPTO_PKEY_H
 #define PHP_CRYPTO_PKEY_H
 
@@ -54,4 +53,4 @@ extern PHP_CRYPTO_API zend_class_entry *php_crypto_domain_parameters_ce;
 PHP_MINIT_FUNCTION(crypto_pkey);
 PHP_MSHUTDOWN_FUNCTION(crypto_pkey);
 
-#endif	/* PHP_CRYPTO_PKEY_H */
+#endif /* PHP_CRYPTO_PKEY_H */

@@ -35,14 +35,14 @@ PHP_MINIT_FUNCTION(crypto_params);
  * returned. The error info has to contain PARAM_NOT_SUPPORTED, PARAM_TYPE_INVALID and
  * PARAM_VALUE_INVALID that accept the parameter name. The second optional argument of
  * PARAM_NOT_SUPPORTED is a list of supported parameters. */
-PHP_CRYPTO_API OSSL_PARAM *php_crypto_params_create(
-		const OSSL_PARAM *settable, const char *const *excluded, HashTable *values,
-		const php_crypto_error_info *info, zend_class_entry *exc_ce);
+PHP_CRYPTO_API OSSL_PARAM *php_crypto_params_create(const OSSL_PARAM *settable,
+		const char *const *excluded, HashTable *values, const php_crypto_error_info *info,
+		zend_class_entry *exc_ce);
 
 /* Emits PARAM_NOT_SUPPORTED error with the name and the list of supported parameters */
-PHP_CRYPTO_API void php_crypto_params_error_not_supported(
-		const OSSL_PARAM *settable, const char *const *excluded, const char *name,
-		const php_crypto_error_info *info, zend_class_entry *exc_ce);
+PHP_CRYPTO_API void php_crypto_params_error_not_supported(const OSSL_PARAM *settable,
+		const char *const *excluded, const char *name, const php_crypto_error_info *info,
+		zend_class_entry *exc_ce);
 
 /* Converts the OpenSSL parameter to the type that php_crypto_params_create accepts for
  * the supplied parameter definition */
@@ -67,4 +67,4 @@ PHP_CRYPTO_API void php_crypto_names_add(const char *name, void *arg);
 PHP_CRYPTO_API void php_crypto_fn_get_provided_names(
 		INTERNAL_FUNCTION_PARAMETERS, php_crypto_do_all_provided_t do_all_provided);
 
-#endif	/* PHP_CRYPTO_PARAMS_H */
+#endif /* PHP_CRYPTO_PARAMS_H */

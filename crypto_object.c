@@ -31,8 +31,8 @@ typedef struct {
 static void php_crypto_object_do_all(const OBJ_NAME *name, void *arg)
 {
 	php_crypto_object_do_all_param *pp = (php_crypto_object_do_all_param *) arg;
-	if ((pp->aliases || name->alias == 0) &&
-			(!pp->prefix || !strncasecmp(name->name, pp->prefix, pp->prefix_len))) {
+	if ((pp->aliases || name->alias == 0)
+			&& (!pp->prefix || !strncasecmp(name->name, pp->prefix, pp->prefix_len))) {
 		add_next_index_string(pp->return_value, name->name);
 	}
 }
@@ -41,8 +41,9 @@ PHP_CRYPTO_API void php_crypto_object_fn_get_names(INTERNAL_FUNCTION_PARAMETERS,
 {
 	php_crypto_object_do_all_param param = { 0, NULL, 0, return_value };
 
-	if (zend_parse_parameters(ZEND_NUM_ARGS(), "|bs",
-			&param.aliases, &param.prefix, &param.prefix_len) == FAILURE) {
+	if (zend_parse_parameters(
+				ZEND_NUM_ARGS(), "|bs", &param.aliases, &param.prefix, &param.prefix_len)
+			== FAILURE) {
 		return;
 	}
 	array_init(return_value);

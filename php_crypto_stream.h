@@ -15,7 +15,7 @@
 */
 
 #ifndef PHP_CRYPTO_STREAM_H
-#define	PHP_CRYPTO_STREAM_H
+#define PHP_CRYPTO_STREAM_H
 
 #include "php_crypto.h"
 
@@ -31,12 +31,12 @@
 #define PHP_CRYPTO_STREAM_FILE_SCHEME_SIZE sizeof(PHP_CRYPTO_STREAM_FILE_SCHEME) - 1
 
 /* stream meta headers for cipher authentication */
-#define PHP_CRYPTO_STREAM_META_AUTH_TAG    "X-PHP-Crypto-Auth-Tag"
+#define PHP_CRYPTO_STREAM_META_AUTH_TAG "X-PHP-Crypto-Auth-Tag"
 #define PHP_CRYPTO_STREAM_META_AUTH_RESULT "X-PHP-Crypto-Auth-Result"
 
 /* Error info */
 PHP_CRYPTO_ERROR_INFO_EXPORT(Stream)
-		
+
 /* Stream error action */
 #define PHP_CRYPTO_STREAM_ERROR_ACTION PHP_CRYPTO_ERROR_ACTION_ERROR
 
@@ -51,5 +51,4 @@ void php_crypto_stream_emit_error(const php_crypto_error_info *ei, const char *m
 PHP_MINIT_FUNCTION(crypto_stream);
 PHP_MSHUTDOWN_FUNCTION(crypto_stream);
 
-#endif	/* PHP_CRYPTO_STREAM_H */
-
+#endif /* PHP_CRYPTO_STREAM_H */

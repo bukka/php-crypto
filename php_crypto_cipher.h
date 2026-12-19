@@ -22,7 +22,6 @@
 
 #include <openssl/evp.h>
 
-
 typedef enum {
 	PHP_CRYPTO_CIPHER_STATUS_CLEAR,
 	PHP_CRYPTO_CIPHER_STATUS_ENCRYPT_INIT,
@@ -53,25 +52,24 @@ static inline php_crypto_cipher_object *php_crypto_cipher_from_obj(zend_object *
 
 /* Cipher status accessors */
 #define PHP_CRYPTO_CIPHER_IS_IN_INIT_STATE(pobj) \
-	((pobj)->status == PHP_CRYPTO_CIPHER_STATUS_ENCRYPT_INIT || \
-	(pobj)->status == PHP_CRYPTO_CIPHER_STATUS_DECRYPT_INIT)
+	((pobj)->status == PHP_CRYPTO_CIPHER_STATUS_ENCRYPT_INIT \
+			|| (pobj)->status == PHP_CRYPTO_CIPHER_STATUS_DECRYPT_INIT)
 #define PHP_CRYPTO_CIPHER_IS_INITIALIZED_FOR_ENCRYPTION(pobj) \
-	((pobj)->status == PHP_CRYPTO_CIPHER_STATUS_ENCRYPT_INIT || \
-	(pobj)->status == PHP_CRYPTO_CIPHER_STATUS_ENCRYPT_UPDATE)
+	((pobj)->status == PHP_CRYPTO_CIPHER_STATUS_ENCRYPT_INIT \
+			|| (pobj)->status == PHP_CRYPTO_CIPHER_STATUS_ENCRYPT_UPDATE)
 #define PHP_CRYPTO_CIPHER_IS_INITIALIZED_FOR_DECRYPTION(pobj) \
-	((pobj)->status == PHP_CRYPTO_CIPHER_STATUS_DECRYPT_INIT || \
-	(pobj)->status == PHP_CRYPTO_CIPHER_STATUS_DECRYPT_UPDATE)
+	((pobj)->status == PHP_CRYPTO_CIPHER_STATUS_DECRYPT_INIT \
+			|| (pobj)->status == PHP_CRYPTO_CIPHER_STATUS_DECRYPT_UPDATE)
 #define PHP_CRYPTO_CIPHER_SET_STATUS(pobj, is_enc, status_name) \
-	(pobj)->status = ((is_enc) ? \
-		PHP_CRYPTO_CIPHER_STATUS_ENCRYPT_ ## status_name : \
-		PHP_CRYPTO_CIPHER_STATUS_DECRYPT_ ## status_name)
+	(pobj)->status = ((is_enc) ? PHP_CRYPTO_CIPHER_STATUS_ENCRYPT_##status_name \
+							   : PHP_CRYPTO_CIPHER_STATUS_DECRYPT_##status_name)
 
 /* Algorithm object accessors */
-#define PHP_CRYPTO_CIPHER_CTX(pobj)     (pobj)->cipher
-#define PHP_CRYPTO_CIPHER_ALG(pobj)     (pobj)->alg
-#define PHP_CRYPTO_CIPHER_AAD(pobj)     (pobj)->aad
+#define PHP_CRYPTO_CIPHER_CTX(pobj) (pobj)->cipher
+#define PHP_CRYPTO_CIPHER_ALG(pobj) (pobj)->alg
+#define PHP_CRYPTO_CIPHER_AAD(pobj) (pobj)->aad
 #define PHP_CRYPTO_CIPHER_AAD_LEN(pobj) (pobj)->aad_len
-#define PHP_CRYPTO_CIPHER_TAG(pobj)     (pobj)->tag
+#define PHP_CRYPTO_CIPHER_TAG(pobj) (pobj)->tag
 #define PHP_CRYPTO_CIPHER_TAG_LEN(pobj) (pobj)->tag_len
 
 /* Exception */
@@ -102,10 +100,10 @@ typedef struct {
 } php_crypto_cipher_mode;
 
 /* Cipher mode value (EVP code) */
-#define PHP_CRYPTO_CIPHER_MODE_VALUE(pobj) \
-	EVP_CIPHER_get_mode(PHP_CRYPTO_CIPHER_ALG(pobj))
+#define PHP_CRYPTO_CIPHER_MODE_VALUE(pobj) EVP_CIPHER_get_mode(PHP_CRYPTO_CIPHER_ALG(pobj))
 
 /* Macros for cipher mode lookup table */
+/* clang-format off */
 #define PHP_CRYPTO_CIPHER_MODE_ENTRY_EX( \
 	mode_name, \
 	mode_value, \
@@ -130,18 +128,17 @@ typedef struct {
 	{ mode_name, mode_value, 0, 0, 0, 0, 0, 0, 0, 0 }
 #define PHP_CRYPTO_CIPHER_MODE_ENTRY_END \
 	{ NULL, 0, 0, 0, 0, 0, 0, 0, 0, 0 }
+/* clang-format on */
 
 /* Cipher authentication tag length max, min and default */
-#define PHP_CRYPTO_CIPHER_AUTH_TAG_LENGTH_MIN      4
-#define PHP_CRYPTO_CIPHER_AUTH_TAG_LENGTH_MAX     16
+#define PHP_CRYPTO_CIPHER_AUTH_TAG_LENGTH_MIN 4
+#define PHP_CRYPTO_CIPHER_AUTH_TAG_LENGTH_MAX 16
 #define PHP_CRYPTO_CIPHER_AUTH_TAG_LENGTH_DEFAULT 16
-
 
 /* CLASSES */
 
 /* Class entry */
 extern PHP_CRYPTO_API zend_class_entry *php_crypto_cipher_ce;
-
 
 /* USER METHODS */
 
@@ -152,43 +149,28 @@ PHP_MINIT_FUNCTION(crypto_cipher);
 
 /* The returned cipher has to be freed using EVP_CIPHER_free */
 PHP_CRYPTO_API EVP_CIPHER *php_crypto_get_cipher_algorithm(
-		const char *algorithm,
-		size_t algorithm_len);
+		const char *algorithm, size_t algorithm_len);
 
 /* The returned cipher has to be freed using EVP_CIPHER_free */
 PHP_CRYPTO_API EVP_CIPHER *php_crypto_get_cipher_algorithm_from_params(
-		const char *algorithm,
-		size_t algorithm_len,
-		zval *pz_mode,
-		zval *pz_key_size);
+		const char *algorithm, size_t algorithm_len, zval *pz_mode, zval *pz_key_size);
 
-PHP_CRYPTO_API const php_crypto_cipher_mode *php_crypto_get_cipher_mode_ex(
-		long mode_value);
+PHP_CRYPTO_API const php_crypto_cipher_mode *php_crypto_get_cipher_mode_ex(long mode_value);
 
 /* Returns NULL if the cipher mode is not supported */
-PHP_CRYPTO_API const php_crypto_cipher_mode *php_crypto_get_cipher_mode(
-		const EVP_CIPHER *cipher);
+PHP_CRYPTO_API const php_crypto_cipher_mode *php_crypto_get_cipher_mode(const EVP_CIPHER *cipher);
 
 PHP_CRYPTO_API int php_crypto_cipher_check_tag_len(
-		const php_crypto_cipher_mode *mode,
-		zend_long tag_len);
+		const php_crypto_cipher_mode *mode, zend_long tag_len);
 
-PHP_CRYPTO_API int php_crypto_cipher_set_tag(
-		EVP_CIPHER_CTX *cipher_ctx,
-		const php_crypto_cipher_mode *mode,
-		unsigned char *tag,
-		int tag_len);
+PHP_CRYPTO_API int php_crypto_cipher_set_tag(EVP_CIPHER_CTX *cipher_ctx,
+		const php_crypto_cipher_mode *mode, unsigned char *tag, int tag_len);
 
 /* It does not emit any error */
 PHP_CRYPTO_API int php_crypto_cipher_set_iv_len(
-		EVP_CIPHER_CTX *cipher_ctx,
-		const php_crypto_cipher_mode *mode,
-		int iv_len);
+		EVP_CIPHER_CTX *cipher_ctx, const php_crypto_cipher_mode *mode, int iv_len);
 
 PHP_CRYPTO_API int php_crypto_cipher_write_aad(
-		EVP_CIPHER_CTX *cipher_ctx,
-		unsigned char *aad,
-		int aad_len);
+		EVP_CIPHER_CTX *cipher_ctx, unsigned char *aad, int aad_len);
 
-
-#endif	/* PHP_CRYPTO_CIPHER_H */
+#endif /* PHP_CRYPTO_CIPHER_H */

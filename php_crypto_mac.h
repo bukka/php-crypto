@@ -52,4 +52,4 @@ extern PHP_CRYPTO_API zend_class_entry *php_crypto_mac_ce;
 /* Module init for Crypto MAC */
 PHP_MINIT_FUNCTION(crypto_mac);
 
-#endif	/* PHP_CRYPTO_MAC_H */
+#endif /* PHP_CRYPTO_MAC_H */
