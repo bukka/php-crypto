@@ -52,7 +52,7 @@ foreach ($tests as $name => $params) {
 echo "# data\n";
 $tests = array(
 	'empty' => '',
-	'short' => substr($encrypted, 1),
+	'short' => substr($encrypted, 0, -1),
 	'long' => $encrypted . 'a',
 	'changed' => substr_replace($encrypted, chr(ord($encrypted[60]) ^ 1), 60, 1),
 	'higher than modulus' => str_repeat("\xff", 128),
