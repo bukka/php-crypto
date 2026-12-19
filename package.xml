@@ -259,6 +259,7 @@
     <file role="test" name="stream_file_plain_read.phpt"/>
     <file role="test" name="stream_file_plain_seek.phpt"/>
     <file role="test" name="stream_file_plain_write.phpt"/>
+    <file role="test" name="stream_file_seek_offset_high.phpt"/>
     <file role="test" name="stream_filters_cipher_aead.phpt"/>
     <file role="test" name="stream_filters_cipher_cbc_dec_failed.phpt"/>
     <file role="test" name="stream_filters_cipher_cbc_dec_read.phpt"/>

@@ -39,7 +39,7 @@ test(function() use ($stream) {
 	fread($stream, 10);
 });
 test(function() use ($stream) {
-	fseek($stream, PHP_INT_MAX);
+	fseek($stream, 0, SEEK_END);
 });
 
 // failed authentication
@@ -79,7 +79,7 @@ test(function() use ($filename, $context) {
 --EXPECTF--
 OpenFailed: %SNo such file or directory
 ReadFailed: Reading from the crypto stream failed (wrong final block length)
-SeekFailed: The offset greater than 2147483647 is not allowed
+SeekFailed: Requested seek operation is forbidden (only SEEK_SET is allowed)
 ReadFailed: Reading from the crypto stream failed (authentication failed)
 FlushFailed: Flushing of the crypto stream failed (authentication failed)
 FilterFailed: The cipher context parameter 'tag' is required for decryption in authenticated mode
