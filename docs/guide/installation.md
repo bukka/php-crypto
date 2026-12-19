@@ -22,6 +22,18 @@ by executing following command:
 $ sudo yum --enablerepo=remi install php-pecl-crypto
 ```
 
+### PIE
+
+The extension can be installed using [PIE](https://github.com/php/pie) which downloads the source
+code and compiles it.
+
+```
+$ pie install pecl/crypto
+```
+
+The development package of OpenSSL and the tools for compiling of PHP extensions have to be
+installed.
+
 ### PECL
 
 This extension is available on PECL. The package is not currently stable.
@@ -60,8 +72,14 @@ You can see examples for more details.
 
 ## Windows
 
-Precompiled binary `dll` libraries for php-crypto are available
-on [the PECL crypto page](http://pecl.php.net/package/crypto).
+Precompiled binary `dll` libraries for PHP 8.2 and higher are attached to
+[the releases on GitHub](https://github.com/bukka/php-crypto/releases) since version 0.4.0. They
+use the OpenSSL library that is part of PHP. The right one is downloaded and installed by
+[PIE](https://github.com/php/pie).
 
-The php-crypto `dll` is also available in Jan-E Windows builds
-on [Apache Lounge](https://www.apachelounge.com/viewforum.php?f=6).
+```
+pie install pecl/crypto
+```
+
+The libraries for older versions are available
+on [the PECL crypto page](http://pecl.php.net/package/crypto).
