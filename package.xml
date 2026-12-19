@@ -219,6 +219,7 @@
     <file role="test" name="PrivateKey_decrypt_implicit_rejection.phpt"/>
     <file role="test" name="PrivateKey_derive_basic.phpt"/>
     <file role="test" name="PrivateKey_derive_errors.phpt"/>
+    <file role="test" name="PrivateKey_derive_length_high.phpt"/>
     <file role="test" name="PrivateKey_fromParams_basic.phpt"/>
     <file role="test" name="PrivateKey_fromString_basic.phpt"/>
     <file role="test" name="PrivateKey_fromString_passphrase.phpt"/>

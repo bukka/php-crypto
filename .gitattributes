@@ -1,0 +1,2 @@
+# The test data are compared byte by byte so the line endings must not be changed on Windows.
+/tests/* eol=lf

@@ -46,7 +46,6 @@ $tests = array(
 	'missing length' => array_diff_key($kdf, array('kdf-outlen' => 1)),
 	'zero length' => array('kdf-outlen' => 0) + $kdf,
 	'negative length' => array('kdf-outlen' => -1) + $kdf,
-	'high length' => array('kdf-outlen' => PHP_INT_MAX) + $kdf,
 	'missing digest' => array_diff_key($kdf, array('kdf-digest' => 1)),
 );
 foreach ($tests as $name => $params) {
@@ -80,6 +79,5 @@ unknown digest: DERIVE_FAILED: Deriving of the shared secret failed (invalid par
 missing length: DERIVE_FAILED: Deriving of the shared secret failed (invalid parameters or peer public key)
 zero length: DERIVE_FAILED: Deriving of the shared secret failed (invalid parameters or peer public key)
 negative length: DERIVE_FAILED: Deriving of the shared secret failed (invalid parameters or peer public key)
-high length: DERIVE_FAILED: Deriving of the shared secret failed (invalid parameters or peer public key)
 missing digest: DERIVE_FAILED: Deriving of the shared secret failed (invalid parameters or peer public key)
 X25519: PARAM_NOT_SUPPORTED: Parameter 'kdf-type' is not supported (supported parameters: none)

@@ -2,7 +2,8 @@
 Crypto\Rand::loadFile and Crypto\Rand::writeFile errors.
 --FILE--
 <?php
-$filename = __DIR__ . '/nonexistent/rand_file';
+// the path is expanded so the directory separators are changed on Windows
+$filename = __DIR__ . DIRECTORY_SEPARATOR . 'nonexistent' . DIRECTORY_SEPARATOR . 'rand_file';
 foreach (array('loadFile' => $filename, 'writeFile' => $filename) as $method => $path) {
 	try {
 		Crypto\Rand::$method($path);
