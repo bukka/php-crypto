@@ -186,6 +186,9 @@ jobs:
           diff <(php utils/package_files.php) \
             <(sed -n '/<dir name="\/">/,/^ <\/contents>/p' package.xml | sed '1d;$d' | sed '$d')
 
+      - name: Check the reference documentation
+        run: php utils/docs_check.php
+
       - name: Create package
         run: |
           pecl package

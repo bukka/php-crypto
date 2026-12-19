@@ -58,6 +58,21 @@ The parts that are not formatted well (e.g. tables of errors) are excluded using
 the `clang-format off` and `clang-format on` comments.
 
 
+### Documentation
+
+The documentation is written in Markdown. Each class has its own page in `docs/reference` where
+each method has a section with its signature, parameters, return value, errors and examples.
+The following script checks that all methods, constants and properties of the stub files are
+documented and that the signatures match.
+```
+php utils/docs_check.php
+```
+The signatures in the format that is used in the documentation are printed by
+```
+php utils/docs_check.php --signatures
+```
+
+
 ## Examples
 
 The examples can be found in [the example directory](examples).
