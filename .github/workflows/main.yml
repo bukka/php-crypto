@@ -1,76 +1,201 @@
-name: CI
+name: Linux
 
 on:
   push:
   pull_request:
   workflow_dispatch:
 
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  # The latest release of each series is used.
+  PHP_SERIES: '7.4 8.0 8.1 8.2 8.3 8.4 8.5 8.6'
+  OPENSSL_SERIES: '3.0 3.5 4.1'
+  # The thread safe builds of PHP are tested only with this OpenSSL series.
+  ZTS_OPENSSL_SERIES: '3.5'
+  # The runner for OpenSSL built from the source.
+  OS: ubuntu-24.04
+  # The runner for OpenSSL of the system (Ubuntu 22.04 has OpenSSL 3.0.2).
+  SYSTEM_OPENSSL_OS: ubuntu-22.04
+
 jobs:
-  build:
-    name: PHP ${{ matrix.php }}, ZTS=${{ matrix.zts }}
-    runs-on: ubuntu-22.04
-    
+  matrix:
+    name: Matrix
+    runs-on: ubuntu-latest
+    outputs:
+      openssl: ${{ steps.matrix.outputs.openssl }}
+      tests: ${{ steps.matrix.outputs.tests }}
+    steps:
+      - name: Find the latest releases
+        id: matrix
+        run: |
+          # usage: latest <repository> <tag prefix> <series>
+          latest() {
+            git ls-remote --tags --refs "https://github.com/$1" "$2$3.*" \
+              | sed "s#.*refs/tags/$2##" | grep -E '^[0-9]+\.[0-9]+\.[0-9]+$' | sort -V | tail -n 1 \
+              || true
+          }
+          # usage: job <os> <php> <nts|zts> <openssl>
+          job() {
+            jq -cn --arg os "$1" --arg php "$2" --arg ts "$3" --arg openssl "$4" '$ARGS.named'
+          }
+
+          declare -A openssl_versions
+          for series in $OPENSSL_SERIES; do
+            openssl_versions[$series]=$(latest openssl/openssl openssl- "$series")
+            if [ -z "${openssl_versions[$series]}" ]; then
+              echo "::error::No release of OpenSSL $series found"
+              exit 1
+            fi
+          done
+
+          tests=()
+          for series in $PHP_SERIES; do
+            php=$(latest php/php-src php- "$series")
+            if [ -z "$php" ]; then
+              echo "::error::No release of PHP $series found"
+              exit 1
+            fi
+            for openssl_series in $OPENSSL_SERIES; do
+              tests+=("$(job "$OS" "$php" nts "${openssl_versions[$openssl_series]}")")
+              if [[ " $ZTS_OPENSSL_SERIES " == *" $openssl_series "* ]]; then
+                tests+=("$(job "$OS" "$php" zts "${openssl_versions[$openssl_series]}")")
+              fi
+            done
+            oldest_php=${oldest_php:-$php}
+          done
+          tests+=("$(job "$SYSTEM_OPENSSL_OS" "$oldest_php" nts system)")
+          tests+=("$(job "$SYSTEM_OPENSSL_OS" "$php" zts system)")
+
+          {
+            echo "openssl=$(printf '%s\n' "${openssl_versions[@]}" | sort -V \
+              | jq -cRn --arg os "$OS" '{include: [inputs | {os: $os, version: .}]}')"
+            echo "tests=$(printf '%s\n' "${tests[@]}" | jq -cs '{include: .}')"
+          } | tee -a "$GITHUB_OUTPUT"
+
+  openssl:
+    name: OpenSSL ${{ matrix.version }}
+    needs: matrix
+    runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
-      matrix:
-        php:
-          - 7.4.33
-          - 8.0.30
-          - 8.1.34
-          - 8.2.30
-          - 8.3.29
-          - 8.4.16
-          - 8.5.10
-        zts: [enable, disable]
+      matrix: ${{ fromJson(needs.matrix.outputs.openssl) }}
     steps:
-      - uses: actions/checkout@v4
+      - name: Check OpenSSL build cache
+        id: cache
+        uses: actions/cache@v5
+        with:
+          path: ~/openssl
+          key: openssl-${{ matrix.version }}-${{ matrix.os }}
+          lookup-only: true
+
+      - name: Build OpenSSL
+        if: steps.cache.outputs.cache-hit != 'true'
+        run: |
+          curl -fsSL https://github.com/openssl/openssl/archive/refs/tags/openssl-${{ matrix.version }}.tar.gz \
+            | tar -xz -C "$RUNNER_TEMP"
+          cd "$RUNNER_TEMP/openssl-openssl-${{ matrix.version }}"
+          ./Configure --prefix="$HOME/openssl" --libdir=lib no-tests
+          make -j"$(nproc)"
+          make install_sw install_ssldirs
+
+  tests:
+    name: PHP ${{ matrix.php }} ${{ matrix.ts }}, OpenSSL ${{ matrix.openssl }}
+    needs: [matrix, openssl]
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJson(needs.matrix.outputs.tests) }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
 
       - name: Restore PHP build cache
-        uses: actions/cache@v3
-        id: php-build-cache
+        id: php-cache
+        uses: actions/cache@v5
         with:
-          path: ${{ github.workspace }}/php
-          key: php-${{ matrix.php }}-zts-${{ matrix.zts }}
+          path: ~/php
+          key: php-${{ matrix.php }}-${{ matrix.ts }}-debug-${{ matrix.os }}
 
-      - name: Install PHP build dependencies
-        if: steps.php-build-cache.outputs.cache-hit != 'true'
+      - name: Build PHP
+        if: steps.php-cache.outputs.cache-hit != 'true'
         run: |
-          sudo apt-get update && sudo apt-get install \
-            re2c
-
-      - name: Get number of CPU cores
-        if: steps.php-build-cache.outputs.cache-hit != 'true'
-        uses: SimenB/github-actions-cpu-cores@v1
-        id: cpu-cores
-
-      - name: Download PHP
-        if: steps.php-build-cache.outputs.cache-hit != 'true'
-        run: curl -L https://github.com/php/php-src/archive/refs/tags/php-${{ matrix.php }}.tar.gz | tar -xz
-
-      - name: Compile PHP
-        if: steps.php-build-cache.outputs.cache-hit != 'true'
-        working-directory: php-src-php-${{ matrix.php }}
-        run: |
+          sudo apt-get update
+          sudo apt-get install -y bison re2c
+          curl -fsSL https://github.com/php/php-src/archive/refs/tags/php-${{ matrix.php }}.tar.gz \
+            | tar -xz -C "$RUNNER_TEMP"
+          cd "$RUNNER_TEMP/php-src-php-${{ matrix.php }}"
+          # the name of the option for the thread safe build was changed in PHP 8.0
+          zts=${{ matrix.ts == 'zts' && '"--enable-zts --enable-maintainer-zts"' || '' }}
           ./buildconf --force
-          ./configure \
-              --disable-all \
-              --disable-debug \
-              --enable-cli \
-              --with-zlib \
-              --with-zlib-dir=/usr \
-              --${{ matrix.zts }}-zts \
-              --${{ matrix.zts }}-maintainer-zts \
-              --prefix="${{ github.workspace }}/php"
-          make -j ${{ steps.cpu-cores.outputs.count }} install
+          ./configure --disable-all --enable-cli --enable-debug $zts --prefix="$HOME/php"
+          make -j"$(nproc)"
+          make install
 
-      - name: Install extension
-        run: |
-          cd ${{ github.workspace }}
-          ${{ github.workspace }}/php/bin/phpize
-          ./configure --with-php-config=${{ github.workspace }}/php/bin/php-config
-          make -j8 install
+      - name: Restore OpenSSL build cache
+        if: matrix.openssl != 'system'
+        uses: actions/cache/restore@v5
+        with:
+          path: ~/openssl
+          key: openssl-${{ matrix.openssl }}-${{ matrix.os }}
+          fail-on-cache-miss: true
 
-      - name: Run PHPT tests
+      - name: Build extension
         run: |
-          cd ${{ github.workspace }}
+          if [ "${{ matrix.openssl }}" != system ]; then
+            export PKG_CONFIG_PATH="$HOME/openssl/lib/pkgconfig"
+          fi
+          ~/php/bin/phpize
+          ./configure --with-php-config="$HOME/php/bin/php-config" --with-crypto
+          make -j"$(nproc)"
+
+      - name: Check OpenSSL version
+        run: |
+          ~/php/bin/php -n -d extension=modules/crypto.so --ri crypto | tee info.txt
+          if [ "${{ matrix.openssl }}" != system ]; then
+            grep -F "OpenSSL Library Version => OpenSSL ${{ matrix.openssl }} " info.txt
+          fi
+
+      - name: Run tests
+        run: REPORT_EXIT_STATUS=1 NO_INTERACTION=1 TEST_PHP_ARGS='--show-diff' make test
+
+  package:
+    name: PECL package
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          tools: pecl, phpize, php-config
+
+      - name: Check the list of files in package.xml
+        run: |
+          diff <(php utils/package_files.php) \
+            <(sed -n '/<dir name="\/">/,/^ <\/contents>/p' package.xml | sed '1d;$d' | sed '$d')
+
+      - name: Create package
+        run: |
+          pecl package
+          mkdir "$RUNNER_TEMP/package"
+          tar -xzf crypto-*.tgz -C "$RUNNER_TEMP/package"
+
+      - name: Build and test the extension from the package
+        run: |
+          cd "$RUNNER_TEMP"/package/crypto-*
+          phpize
+          ./configure --with-crypto
+          make -j"$(nproc)"
           REPORT_EXIT_STATUS=1 NO_INTERACTION=1 TEST_PHP_ARGS='--show-diff' make test
