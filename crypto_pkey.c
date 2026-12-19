@@ -431,12 +431,13 @@ static const char *php_crypto_pkey_get_uri_path(const char *uri)
 			if (!strncasecmp(p, "localhost/", sizeof("localhost/") - 1)) {
 				p += sizeof("localhost") - 1;
 			}
-#ifdef PHP_WIN32
-			if (p[0] == '/' && isalpha((unsigned char) p[1]) && p[2] == ':') {
-				p++;
-			}
-#endif
 		}
+#ifdef PHP_WIN32
+		/* the path with a drive starts with a slash */
+		if (p[0] == '/' && isalpha((unsigned char) p[1]) && p[2] == ':') {
+			p++;
+		}
+#endif
 		return p;
 	}
 
