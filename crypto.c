@@ -103,6 +103,7 @@ PHP_GINIT_FUNCTION(crypto)
 #endif
 	crypto_globals->error_action = PHP_CRYPTO_ERROR_ACTION_EXCEPTION;
 	crypto_globals->stream_context = NULL;
+	crypto_globals->passphrase_missing = 0;
 }
 
 PHP_RINIT_FUNCTION(crypto)
@@ -113,6 +114,7 @@ PHP_RINIT_FUNCTION(crypto)
 	/* the previous request might have bailed out before the action was restored */
 	PHP_CRYPTO_G(error_action) = PHP_CRYPTO_ERROR_ACTION_EXCEPTION;
 	PHP_CRYPTO_G(stream_context) = NULL;
+	PHP_CRYPTO_G(passphrase_missing) = 0;
 
 	return SUCCESS;
 }

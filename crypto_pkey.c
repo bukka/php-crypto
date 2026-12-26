@@ -165,6 +165,10 @@ static zend_object_handlers php_crypto_pkey_object_handlers;
 /* method for getting of the passphrase */
 static UI_METHOD *php_crypto_pkey_ui_method;
 
+/* default method of OpenSSL that is replaced so that the terminal is never used */
+static UI_METHOD *php_crypto_pkey_default_ui_method;
+static const UI_METHOD *php_crypto_pkey_orig_default_ui_method;
+
 /* Properties of the class */
 typedef struct {
 	zend_class_entry **ce;
@@ -275,6 +279,7 @@ static EVP_PKEY *php_crypto_pkey_get(zval *object)
 		zend_throw_error(NULL, "The key object is not initialized");
 	}
 	php_crypto_clear_openssl_errors();
+	PHP_CRYPTO_G(passphrase_missing) = 0;
 
 	return pkey;
 }
@@ -340,6 +345,71 @@ static int php_crypto_pkey_passphrase_callback(char *buf, int size, int rwflag, 
 	return (int) ZSTR_LEN(passphrase->value);
 }
 
+/* DEFAULT UI */
+
+/* The default method is used by a provider that asks for the passphrase (PIN) on its own. It is
+ * done by the PKCS#11 provider if the passphrase is not supplied when the key is loaded and
+ * if it is needed later (e.g. the key that requires authentication for each operation). The
+ * method of OpenSSL would wait for the input from the terminal or the standard input. */
+static int php_crypto_pkey_default_ui_write(UI *ui, UI_STRING *uis)
+{
+	return 1;
+}
+
+static int php_crypto_pkey_default_ui_read(UI *ui, UI_STRING *uis)
+{
+	switch (UI_get_string_type(uis)) {
+		case UIT_INFO:
+		case UIT_ERROR:
+			return 1;
+		default:
+			/* the input is cancelled */
+			PHP_CRYPTO_G(passphrase_missing) = 1;
+			return -1;
+	}
+}
+
+/* Emits error if the operation failed after the passphrase was requested by the provider. The
+ * provider does not report the reason so it is supposed that it failed because of that. */
+static bool php_crypto_pkey_passphrase_missing(void)
+{
+	if (!PHP_CRYPTO_G(passphrase_missing)) {
+		return false;
+	}
+	PHP_CRYPTO_G(passphrase_missing) = 0;
+	php_crypto_error(PHP_CRYPTO_ERROR_ARGS(PKey, PASSPHRASE_REQUIRED));
+
+	return true;
+}
+
+static int php_crypto_pkey_default_ui_init(void)
+{
+	UI_METHOD *method = UI_create_method("PHP crypto");
+
+	if (!method || UI_method_set_writer(method, php_crypto_pkey_default_ui_write) < 0
+			|| UI_method_set_reader(method, php_crypto_pkey_default_ui_read) < 0) {
+		UI_destroy_method(method);
+		return FAILURE;
+	}
+	php_crypto_pkey_orig_default_ui_method = UI_get_default_method();
+	php_crypto_pkey_default_ui_method = method;
+	UI_set_default_method(method);
+
+	return SUCCESS;
+}
+
+static void php_crypto_pkey_default_ui_shutdown(void)
+{
+	if (!php_crypto_pkey_default_ui_method) {
+		return;
+	}
+	if (UI_get_default_method() == php_crypto_pkey_default_ui_method) {
+		UI_set_default_method(php_crypto_pkey_orig_default_ui_method);
+	}
+	UI_destroy_method(php_crypto_pkey_default_ui_method);
+	php_crypto_pkey_default_ui_method = NULL;
+}
+
 /* MODULE FUNCTIONS */
 
 static void php_crypto_pkey_class_init(zend_class_entry *ce)
@@ -381,11 +451,16 @@ PHP_MINIT_FUNCTION(crypto_pkey)
 	php_crypto_pkey_ui_method
 			= UI_UTIL_wrap_read_pem_callback(php_crypto_pkey_passphrase_callback, 0);
 
-	return php_crypto_pkey_ui_method ? SUCCESS : FAILURE;
+	if (!php_crypto_pkey_ui_method) {
+		return FAILURE;
+	}
+
+	return php_crypto_pkey_default_ui_init();
 }
 
 PHP_MSHUTDOWN_FUNCTION(crypto_pkey)
 {
+	php_crypto_pkey_default_ui_shutdown();
 	UI_destroy_method(php_crypto_pkey_ui_method);
 	php_crypto_pkey_ui_method = NULL;
 
@@ -560,6 +635,12 @@ static EVP_PKEY *php_crypto_pkey_load(const php_crypto_pkey_kind *kind, BIO *bio
 		EVP_PKEY_free(pkey);
 		pkey = NULL;
 	} else if (!pkey) {
+		/* The store of a provider (e.g. PKCS#11) does not have to raise any error if the passphrase
+		 * (PIN) is requested and not supplied. A wrong one cannot be recognized because the result
+		 * is the same as for the key that does not exist. */
+		if (!bio && passphrase.requested && !passphrase.value) {
+			undecrypted = true;
+		}
 		if (!undecrypted || kind != &php_crypto_pkey_kind_private) {
 			php_crypto_error_ex(PHP_CRYPTO_ERROR_ARGS(PKey, KEY_NOT_FOUND), kind->name);
 		} else if (!passphrase.value) {
@@ -659,8 +740,26 @@ static const OSSL_PARAM *php_crypto_pkey_settable(EVP_PKEY *pkey, int selection)
 	const OSSL_PARAM *settable = ctx ? EVP_PKEY_fromdata_settable(ctx, selection) : NULL;
 
 	EVP_PKEY_CTX_free(ctx);
+	if (!settable) {
+		/* The provider of the key does not have to support import (e.g. PKCS#11) so the list
+		 * of the implementation that is used for import of the exported parameters is used. */
+		ctx = EVP_PKEY_CTX_new_from_name(NULL, EVP_PKEY_get0_type_name(pkey), NULL);
+		settable = ctx ? EVP_PKEY_fromdata_settable(ctx, selection) : NULL;
+		EVP_PKEY_CTX_free(ctx);
+	}
 
 	return settable;
+}
+
+/* Returns whether the provider of the key can create keys from parameters. */
+static bool php_crypto_pkey_can_import(EVP_PKEY *pkey)
+{
+	EVP_PKEY_CTX *ctx = EVP_PKEY_CTX_new_from_pkey(NULL, pkey, NULL);
+	bool result = ctx && EVP_PKEY_fromdata_settable(ctx, EVP_PKEY_KEYPAIR) != NULL;
+
+	EVP_PKEY_CTX_free(ctx);
+
+	return result;
 }
 
 /* Returns exported parameters and sets settable to the list of those that can be imported. */
@@ -802,8 +901,11 @@ static void php_crypto_pkey_extract(
 	OSSL_PARAM *params = NULL;
 	EVP_PKEY_CTX *ctx;
 	EVP_PKEY *new_pkey = NULL;
+	/* The key of the provider that does not support import (e.g. PKCS#11) is checked after it is
+	 * imported by other provider because the export does not have to respect the selection. */
+	bool foreign = !php_crypto_pkey_can_import(pkey);
 
-	if (php_crypto_pkey_check_selection(kind, pkey) == FAILURE) {
+	if (!foreign && php_crypto_pkey_check_selection(kind, pkey) == FAILURE) {
 		return;
 	}
 
@@ -811,8 +913,13 @@ static void php_crypto_pkey_extract(
 	if (ctx && php_crypto_pkey_todata(pkey, kind->selection, &params)
 			&& EVP_PKEY_fromdata_init(ctx) > 0
 			&& EVP_PKEY_fromdata(ctx, &new_pkey, kind->selection, params) > 0) {
-		php_crypto_pkey_object_init(return_value, kind, new_pkey);
-	} else {
+		if (foreign && php_crypto_pkey_check_selection(kind, new_pkey) == FAILURE) {
+			EVP_PKEY_free(new_pkey);
+		} else {
+			php_crypto_pkey_object_init(return_value, kind, new_pkey);
+		}
+	} else if (!foreign || php_crypto_pkey_check_selection(kind, pkey) == SUCCESS) {
+		/* the other error is for the part that is not in the key */
 		php_crypto_error_ex(PHP_CRYPTO_ERROR_ARGS(PKey, EXPORT_FAILED), kind->name);
 	}
 	OSSL_PARAM_free(params);
@@ -1011,7 +1118,9 @@ static void php_crypto_pkey_ctx_generate(zval *return_value, EVP_PKEY_CTX *ctx,
 	}
 
 	if (EVP_PKEY_generate(ctx, &pkey) <= 0) {
-		php_crypto_error_ex(PHP_CRYPTO_ERROR_ARGS(PKey, GENERATE_FAILED), algorithm);
+		if (!php_crypto_pkey_passphrase_missing()) {
+			php_crypto_error_ex(PHP_CRYPTO_ERROR_ARGS(PKey, GENERATE_FAILED), algorithm);
+		}
 	} else if (kind == &php_crypto_pkey_kind_domain
 			&& php_crypto_pkey_check_selection(kind, pkey) == FAILURE) {
 		/* some algorithms without parameters can generate an empty object */
@@ -1036,6 +1145,7 @@ static void php_crypto_pkey_fn_generate(
 		return;
 	}
 	php_crypto_clear_openssl_errors();
+	PHP_CRYPTO_G(passphrase_missing) = 0;
 
 	ctx = php_crypto_pkey_ctx_create(algorithm, properties);
 	if (ctx) {
@@ -1166,7 +1276,7 @@ static zend_string *php_crypto_pkey_ctx_derive(EVP_PKEY_CTX *ctx)
 			secret = NULL;
 		}
 	}
-	if (!secret) {
+	if (!secret && !php_crypto_pkey_passphrase_missing()) {
 		php_crypto_error(PHP_CRYPTO_ERROR_ARGS(PKey, DERIVE_FAILED));
 	}
 
@@ -1337,6 +1447,8 @@ static void php_crypto_pkey_fn_crypt(INTERNAL_FUNCTION_PARAMETERS, bool encrypt)
 		if (result) {
 			php_crypto_clear_openssl_errors();
 			RETVAL_NEW_STR(result);
+		} else if (php_crypto_pkey_passphrase_missing()) {
+			/* the error is emitted */
 		} else if (encrypt) {
 			php_crypto_error(PHP_CRYPTO_ERROR_ARGS(PKey, ENCRYPT_FAILED));
 		} else {
@@ -1716,7 +1828,7 @@ PHP_METHOD(Crypto_PrivateKey, decapsulate)
 	if (secret) {
 		php_crypto_clear_openssl_errors();
 		RETVAL_NEW_STR(secret);
-	} else {
+	} else if (!php_crypto_pkey_passphrase_missing()) {
 		php_crypto_error(PHP_CRYPTO_ERROR_ARGS(PKey, DECAPSULATE_FAILED));
 	}
 	EVP_PKEY_CTX_free(ctx);
@@ -1754,7 +1866,7 @@ PHP_METHOD(Crypto_PrivateKey, sign)
 	if (signature) {
 		php_crypto_clear_openssl_errors();
 		RETVAL_NEW_STR(signature);
-	} else {
+	} else if (!php_crypto_pkey_passphrase_missing()) {
 		php_crypto_error(PHP_CRYPTO_ERROR_ARGS(PKey, SIGN_FAILED));
 	}
 	EVP_MD_CTX_free(ctx);

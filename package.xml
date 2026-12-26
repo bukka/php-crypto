@@ -136,6 +136,7 @@
     <file role="doc" name="stream_cipher_gcm.php"/>
    </dir>
    <dir name="tests">
+    <file role="test" name="pkcs11.inc"/>
     <file role="test" name="pkey_data.inc"/>
     <file role="test" name="001.phpt"/>
     <file role="test" name="Base64___clone_basic.phpt"/>
@@ -243,12 +244,17 @@
     <file role="test" name="PrivateKey_derive_basic.phpt"/>
     <file role="test" name="PrivateKey_derive_errors.phpt"/>
     <file role="test" name="PrivateKey_derive_length_high.phpt"/>
+    <file role="test" name="PrivateKey_derive_pkcs11.phpt"/>
     <file role="test" name="PrivateKey_fromParams_basic.phpt"/>
     <file role="test" name="PrivateKey_fromString_basic.phpt"/>
     <file role="test" name="PrivateKey_fromString_passphrase.phpt"/>
     <file role="test" name="PrivateKey_generate_basic.phpt"/>
+    <file role="test" name="PrivateKey_generate_pkcs11.phpt"/>
     <file role="test" name="PrivateKey_getPublicKey_basic.phpt"/>
     <file role="test" name="PrivateKey_load_basic.phpt"/>
+    <file role="test" name="PrivateKey_load_pkcs11.phpt"/>
+    <file role="test" name="PrivateKey_load_pkcs11_no_pin.phpt"/>
+    <file role="test" name="PrivateKey_pkcs11_basic.phpt"/>
     <file role="test" name="PrivateKey_sign_basic.phpt"/>
     <file role="test" name="PrivateKey_sign_ecdsa_deterministic.phpt"/>
     <file role="test" name="PrivateKey_sign_eddsa_instance.phpt"/>
@@ -263,6 +269,7 @@
     <file role="test" name="PublicKey_encapsulate_ml_kem.phpt"/>
     <file role="test" name="PublicKey_encrypt_basic.phpt"/>
     <file role="test" name="PublicKey_encrypt_errors.phpt"/>
+    <file role="test" name="PublicKey_load_pkcs11.phpt"/>
     <file role="test" name="PublicKey_verify_invalid.phpt"/>
     <file role="test" name="Rand_cleanup_basic.phpt"/>
     <file role="test" name="Rand_file_errors.phpt"/>

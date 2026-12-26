@@ -191,6 +191,8 @@ ZEND_BEGIN_MODULE_GLOBALS(crypto)
 	php_crypto_error_action error_action;
 	/* context of the currently processed stream (used only for errors) */
 	php_stream_context *stream_context;
+	/* the passphrase (PIN) was requested by a provider using the default UI of OpenSSL */
+	zend_bool passphrase_missing;
 ZEND_END_MODULE_GLOBALS(crypto)
 /* clang-format on */
 

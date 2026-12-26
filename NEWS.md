@@ -2,6 +2,17 @@
 
 List of all features for the release
 
+## 0.5.0
+- Fixed PrivateKey::getPublicKey and PKey::getDomainParameters for keys of providers that
+  cannot import keys (e.g. keys on a PKCS#11 token)
+- Changed loading of a private key from a provider store (e.g. PKCS#11 URI) without the
+  passphrase (PIN) to fail with PASSPHRASE_REQUIRED instead of KEY_NOT_FOUND
+- Changed the default user interface of OpenSSL so that the passphrase (PIN) is never
+  requested on the terminal or the standard input by a provider
+- Changed the error of the key operations and key generating that fail after a provider
+  requested the passphrase (PIN) to PASSPHRASE_REQUIRED
+- Added tests for keys on a PKCS#11 token (SoftHSM and the PKCS#11 provider are required)
+
 ## 0.4.0
 - Set minimal OpenSSL version to 3.0
 - Set minimal PHP version to 7.4

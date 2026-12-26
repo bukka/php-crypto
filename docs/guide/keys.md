@@ -94,3 +94,63 @@ a file if there is a provider with such store. For example the `pkcs11:` URIs ar
 PKCS#11 provider. If there is a file with the name that is the same as the URI, then the file is
 used and `open_basedir` is checked for it. The providers have to be configured in the OpenSSL
 configuration file. Such URIs must not be taken from an untrusted source.
+
+### PKCS#11
+
+The keys on a PKCS#11 token (HSM, smart card) can be used if the
+[PKCS#11 provider](https://github.com/latchset/pkcs11-provider) is installed and loaded in the
+OpenSSL configuration file together with the default provider:
+
+```ini
+openssl_conf = openssl_init
+
+[openssl_init]
+providers = provider_sect
+
+[provider_sect]
+default = default_sect
+pkcs11 = pkcs11_sect
+
+[default_sect]
+activate = 1
+
+[pkcs11_sect]
+pkcs11-module-path = /usr/lib/softhsm/libsofthsm2.so
+activate = 1
+```
+
+```php
+$key = Crypto\PrivateKey::load('pkcs11:token=mytoken;object=mykey;type=private', $pin);
+$signature = $key->sign($data, 'SHA256');
+```
+
+The PIN is the passphrase (a string or a callback) or the `pin-value` attribute of the URI. There
+are differences from the keys in files:
+
+- The private key does not leave the token so it cannot be exported (`toPEM`, `toDER` and
+  `getParams` fail). The operations are executed by the token and it depends on the token which
+  algorithms and parameters are supported. The public key can be exported and it is returned by
+  `getPublicKey` as a key of the default provider.
+- The token stays logged in until the end of the process once the right PIN is supplied. It means
+  that the PIN is not requested and not checked for the other keys that are loaded later by the same
+  process (e.g. by the next requests that are handled by the same PHP-FPM worker).
+- If the PIN is needed and not supplied, the exception with the code `PASSPHRASE_REQUIRED` is
+  thrown. The provider would ask for it on the terminal but the extension replaces the default user
+  interface of OpenSSL for the whole process so that nothing is ever read from the terminal or the
+  standard input. The same code is used if an operation with the key or generating of a key fails
+  after the provider asked for the PIN.
+- The key that requires the PIN for each operation (`CKA_ALWAYS_AUTHENTICATE`) can be used only if
+  the provider knows the PIN. It has to be configured in the section of the provider in the OpenSSL
+  configuration file either by `pkcs11-module-cache-pins = cache` (the PIN that is supplied when
+  the key is loaded is remembered) or by `pkcs11-module-token-pin`.
+- The wrong PIN cannot be distinguished from a key that does not exist so the code of the exception
+  is `KEY_NOT_FOUND`. The failed attempts are counted by the token and it can be locked.
+- The key can be generated on the token if `provider=pkcs11` is used as the properties. The label,
+  the identifier and the PIN can be set by the `pkcs11_uri` parameter:
+
+```php
+$key = Crypto\PrivateKey::generate('EC', [
+    'group' => 'P-256',
+    'pkcs11_uri' => 'pkcs11:object=mykey;id=%01?pin-value=1234',
+], 'provider=pkcs11');
+```

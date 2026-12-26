@@ -24,6 +24,10 @@ env:
   OPENSSL_SERIES: '3.0 3.5 4.1'
   # The thread safe builds of PHP are tested only with this OpenSSL series.
   ZTS_OPENSSL_SERIES: '3.5'
+  # The release of the PKCS#11 provider that is built for OpenSSL 3. It is used with SoftHSM of
+  # the system for the tests of the keys on a PKCS#11 token (SoftHSM is linked with OpenSSL 3 so
+  # these tests are skipped for the other versions).
+  PKCS11_PROVIDER_VERSION: '1.3.0'
   # The runner for OpenSSL built from the source.
   OS: ubuntu-24.04
   # The runner for OpenSSL of the system (Ubuntu 22.04 has OpenSSL 3.0.2).
@@ -97,7 +101,7 @@ jobs:
         uses: actions/cache@v5
         with:
           path: ~/openssl
-          key: openssl-${{ matrix.version }}-${{ matrix.os }}
+          key: openssl-${{ matrix.version }}-pkcs11-${{ env.PKCS11_PROVIDER_VERSION }}-${{ matrix.os }}
           lookup-only: true
 
       - name: Build OpenSSL
@@ -109,6 +113,18 @@ jobs:
           ./Configure --prefix="$HOME/openssl" --libdir=lib no-tests
           make -j"$(nproc)"
           make install_sw install_ssldirs
+
+      - name: Build PKCS#11 provider
+        if: steps.cache.outputs.cache-hit != 'true' && startsWith(matrix.version, '3.')
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y meson ninja-build
+          curl -fsSL https://github.com/latchset/pkcs11-provider/archive/refs/tags/v$PKCS11_PROVIDER_VERSION.tar.gz \
+            | tar -xz -C "$RUNNER_TEMP"
+          cd "$RUNNER_TEMP/pkcs11-provider-$PKCS11_PROVIDER_VERSION"
+          PKG_CONFIG_PATH="$HOME/openssl/lib/pkgconfig" meson setup build
+          ninja -C build src/pkcs11.so
+          cp build/src/pkcs11.so "$HOME/openssl/lib/ossl-modules/"
 
   tests:
     name: PHP ${{ matrix.php }} ${{ matrix.ts }}, OpenSSL ${{ matrix.openssl }}
@@ -148,8 +164,16 @@ jobs:
         uses: actions/cache/restore@v5
         with:
           path: ~/openssl
-          key: openssl-${{ matrix.openssl }}-${{ matrix.os }}
+          key: openssl-${{ matrix.openssl }}-pkcs11-${{ env.PKCS11_PROVIDER_VERSION }}-${{ matrix.os }}
           fail-on-cache-miss: true
+
+      - name: Install SoftHSM
+        if: startsWith(matrix.openssl, '3.')
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y softhsm2
+          # the tests of the keys on a PKCS#11 token fail instead of being skipped
+          echo PHP_CRYPTO_TEST_PKCS11_REQUIRED=1 >> "$GITHUB_ENV"
 
       - name: Build extension
         run: |
